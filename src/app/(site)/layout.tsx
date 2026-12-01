@@ -34,7 +34,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={vcr.variable}
     >
       <body className="min-h-dvh">
-        <div data-page data-nosnippet="" className="relative flex min-h-dvh flex-col">
+        {/* The page paints the blue over the black body. The clip keeps the
+            fixed grid inside the page, so a pull past the footer shows only
+            black. */}
+        <div data-page data-nosnippet="" className="relative flex min-h-dvh flex-col bg-(--background) [clip-path:inset(0)]">
           <PerspectiveGrid />
           <a
             href="#content"

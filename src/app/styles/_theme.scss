@@ -27,8 +27,11 @@ html {
   color-scheme: dark;
 }
 
+// Black like the navbar and footer. iOS Safari tints its toolbar from the
+// body and fills a pull past the page with it. The page wrapper paints the
+// blue.
 body {
-  background-color: var(--background);
+  background-color: #000;
   color: var(--foreground);
   font-family: $vcr-font;
   letter-spacing: $vcr-tracking;
