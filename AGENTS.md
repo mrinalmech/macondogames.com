@@ -8,6 +8,24 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
+## Project overview
+
+The Macondo Games site: Next.js 16 (App Router, `cacheComponents`), Sass modules with Tailwind 4, and Sanity for the blog.
+
+- `src/app/(site)` is the public site: home, press, blog, contact, privacy. `src/app/(studio)` serves Sanity Studio at `/admin`.
+- Blog posts come from Sanity through `src/sanity/lib/posts.ts`. Reads are cached with the `"sanity"` tag. Publishing from the Studio clears it through `bustSanityCache`, and `<SanityLive>` in the site layout refreshes the rest.
+- The blog tube's Steam and Instagram feed is `src/components/blog/feed/load-feed.ts`. It has its own one-minute cache.
+- `npm run dev` and `npm run build` regenerate `src/lib/static-routes.ts` before starting Next. Run them through npm, not `next` directly.
+- Deploys go from `main` through `.github/workflows/deploy.yml` to a Docker image on AWS ECS.
+
+Environment variables, kept in `.env.local` locally:
+
+- `SANITY_API_READ_TOKEN` (required). The site fails to start without it, because the root layout imports the Sanity client.
+- `REVALIDATE_SECRET` guards `/api/revalidate`. Locally it also lets a Studio publish clear the live site's cache.
+- `INSTAGRAM_ACCESS_TOKEN` (optional). Without it the feed shows Steam only.
+
+Local dev reads and writes the same `production` dataset as the live site.
+
 ## Component layout
 
 Place a component by who imports it now. When that set of callers changes, move the component and its module in the same change. This applies to existing components as well as new ones.
@@ -65,6 +83,26 @@ Styles for one component live in a CSS module beside that component, for example
 
 `next.config.ts` compiles `globals.scss` through Sass and Tailwind. It compiles `*.module.scss` with `sass-loader` and `as: "*.module.css"`. The `*.css` rule must exclude `*.module.css`. That pattern also matches module files, and treating one as plain CSS drops the class-name exports.
 
+## Images
+
+A content picture uses `next/image`. In the same change, allow its host in `images.remotePatterns` in `next.config.ts`. Set `protocol`, `hostname`, and a `pathname` that covers the files. A signed URL needs its query string, so leave `search` unset. Pass `sizes` for the width the layout actually paints. Use `fill` when a frame sets the box.
+
+```tsx
+<Image src={src} alt="" fill sizes="14rem" className={styles.image} />
+```
+
+```ts
+{
+  protocol: "https",
+  hostname: "**.cdninstagram.com",
+  pathname: "/v/**",
+}
+```
+
+A host that cannot be allowlisted stays a plain `img`, with the eslint exception that says why, so the picture still renders. Do not point `next/image` at a host that is missing from `remotePatterns`. That request fails.
+
+A `quality` other than 75 must be listed in `images.qualities`. Logos use 90, which is already listed.
+
 ## Unused styles
 
 When you add, change, or remove styles, fonts, or theme tokens, also remove the unused ones in the same change. Do this without being asked. Leave styles alone on a task that does not touch them.
@@ -79,13 +117,26 @@ A length, time, or rate used in more than one file is a Sass variable in `src/ap
 
 `_theme.scss` publishes a shared value as a custom property when a stylesheet or a client component needs it at runtime. JavaScript reads that property. It does not redeclare the number.
 
-Keyframe offsets stay Sass values. A custom property cannot be a keyframe stop. Modules and partials `@use "motion"`. One-off measurements, such as a logo's pixel gap, stay in the component that measures them.
+Keyframe offsets stay Sass values. A custom property cannot be a keyframe stop.
+
+```scss
+@use "motion";
+
+padding-top: motion.$edge-gap;
+```
+
+`src/app/styles` is on the Sass load path, so modules and partials both `@use "motion"`. One-off measurements, such as a logo's pixel gap, stay in the component that measures them.
 
 ## Shared names
 
 A Sass variable, a custom property, or a JavaScript constant used in more than one file is named for the value. The name has to make sense in every file that reads it.
 
-When a second file starts reading a value, rename it in that change if the old name only fits the first file. `$row-width` is the row the press page, the blog, and the feature band share. `$holder-width` is the side tube on the press page and the blog. `$monitor-bezel-w` is the monitor frame the blog cover, the press screenshots, and the Steam card all slice.
+```scss
+// Press, the blog, and the feature band share this row.
+$row-width: 72rem;
+```
+
+When a second file starts reading a value, rename it in that change if the old name only fits the first file. `$holder-width` is the side tube on the press page and the blog. `$monitor-bezel-w` is the monitor frame the blog cover, the press screenshots, and the Steam card all slice.
 
 A value that one file uses keeps that file's name. `$shots-pair` is where the press screenshots sit side by side.
 
@@ -94,3 +145,10 @@ A value that one file uses keeps that file's name. `$shots-pair` is where the pr
 `npm run lint` must pass with no errors and no warnings. A change is not done while lint fails. Run it on the files you touched before finishing, and fix what it reports.
 
 Fix the code. Do not silence a rule with a disable comment unless the rule cannot see a real constraint, and then say why in the comment.
+
+```tsx
+// Escaping the apostrophe satisfies react/no-unescaped-entities.
+SHOOT &apos;EM UP.
+```
+
+In Claude Code, a hook in `.claude/settings.json` runs eslint on each file Claude edits and reports what fails.
