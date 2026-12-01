@@ -1,18 +1,15 @@
-@use "sass:math";
 @use "motion" as *;
 
-// The frame sits just over the widget's 1px border. The source rail's inner
-// pixel is a soft dark fringe, so the slice leaves it out and the metal edge
-// stays solid. The green purchase bar hangs off the card inside the same
-// iframe, so the front rail is opened there. The cut piece sits behind the
-// widget and completes the rail until the bar covers it. The page sets
-// color-scheme: dark, which paints this iframe's transparent canvas white,
-// so the frame opts back out.
-$lip: 2;
-$slice-top: $monitor-bezel-top - $lip;
-$slice-right: $monitor-bezel-w - $monitor-bezel-left - $monitor-bezel-glass-w - $lip;
-$slice-bottom: $monitor-bezel-h - $monitor-bezel-top - $monitor-bezel-glass-h - $lip;
-$slice-left: $monitor-bezel-left - $lip;
+// The frame sits just over the widget's 1px border. The green purchase bar
+// hangs off the card inside the same iframe, so the front rail is opened
+// there. The back piece sits behind the widget and completes the rail until
+// the bar covers it. The page sets color-scheme: dark, which paints this
+// iframe's transparent canvas white, so the frame opts back out.
+//
+// Both rails are baked images at 2x, cut from the monitor bezel art with the
+// edges and notch below. A border-image would be lighter, but iOS Safari
+// paints nothing for one while the shine or a fade puts the rail on its own
+// layer.
 $card-w: 646px;
 $card-h: 166px;
 $glass-w: 646px;
@@ -54,35 +51,25 @@ $notch-bottom: ($edge-top - $cover) + $bar-bottom;
 
 .bezel {
   position: absolute;
-  inset: 0;
-  box-sizing: border-box;
   pointer-events: none;
-  border-style: solid;
-  border-color: transparent;
-  border-width: $edge-top $edge-right $edge-bottom $edge-left;
-  border-image-source: url("./bezel.png");
-  border-image-slice: $slice-top $slice-right $slice-bottom $slice-left;
-  border-image-width: $edge-top $edge-right $edge-bottom $edge-left;
-  border-image-repeat: stretch;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
 }
 
 .bezelBack {
   z-index: 1;
   // Tucked a couple of pixels under the front rail so the join does not read.
-  clip-path: inset(
-    #{$notch-top - 2px}
-    #{$frame-w - $notch-right - 2px}
-    #{$frame-h - $notch-bottom}
-    #{$notch-left - 2px}
-  );
+  top: $notch-top - 2px;
+  left: $notch-left - 2px;
+  width: $notch-right - $notch-left + 4px;
+  height: $notch-bottom - $notch-top + 2px;
+  background-image: url("./frame-back.webp");
 }
 
 .bezelFront {
   z-index: 3;
-  clip-path: path(
-    evenodd,
-    "M0 0H#{math.div($frame-w, 1px)}V#{math.div($frame-h, 1px)}H0ZM#{math.div($notch-left, 1px)} #{math.div($notch-top, 1px)}H#{math.div($notch-right, 1px)}V#{math.div($notch-bottom, 1px)}H#{math.div($notch-left, 1px)}Z"
-  );
+  inset: 0;
+  background-image: url("./frame-front.webp");
 }
 
 .glass {
