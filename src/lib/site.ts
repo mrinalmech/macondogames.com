@@ -1,8 +1,10 @@
 export const site = {
   name: "Macondo Games",
   url: "https://macondogames.com",
+  // The one address the site shows. press@ is an alias of the same mailbox.
+  email: "info@macondogames.com",
   description:
-    "Macondo Games is an independent game studio in Panjim, Goa. Global Steel is a 2D run-and-gun platformer inspired by 1980s cartoons and arcade shooters.",
+    "Macondo Games is an independent game studio in India. Global Steel is a 2D run-and-gun platformer inspired by 1980s cartoons and arcade shooters.",
   featuredGame: {
     title: "Global Steel",
   },

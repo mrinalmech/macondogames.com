@@ -25,10 +25,12 @@ jobs:
       - name: Build and push
         env:
           SANITY_API_READ_TOKEN: ${{ secrets.SANITY_API_READ_TOKEN }}
+          RECAPTCHA_SITE_KEY: ${{ vars.RECAPTCHA_SITE_KEY }}
           IMAGE: ${{ steps.ecr.outputs.registry }}/macondogames
         run: |
           docker build \
             --secret id=SANITY_API_READ_TOKEN,env=SANITY_API_READ_TOKEN \
+            --build-arg NEXT_PUBLIC_RECAPTCHA_SITE_KEY="$RECAPTCHA_SITE_KEY" \
             -t "$IMAGE:${{ github.sha }}" \
             -t "$IMAGE:latest" \
             .
@@ -40,6 +42,8 @@ jobs:
           SANITY_API_READ_TOKEN: ${{ secrets.SANITY_API_READ_TOKEN }}
           REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
           INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          RECAPTCHA_SECRET_KEY: ${{ secrets.RECAPTCHA_SECRET_KEY }}
+          CONTACT_TO: ${{ secrets.CONTACT_TO }}
           IMAGE: ${{ steps.ecr.outputs.registry }}/macondogames:${{ github.sha }}
         run: |
           aws ecs update-express-gateway-service \
@@ -50,4 +54,6 @@ jobs:
               --arg token "$SANITY_API_READ_TOKEN" \
               --arg revalidate "$REVALIDATE_SECRET" \
               --arg instagram "$INSTAGRAM_ACCESS_TOKEN" \
-              '{image:$image,containerPort:3000,environment:[{name:"SANITY_API_READ_TOKEN",value:$token},{name:"REVALIDATE_SECRET",value:$revalidate},{name:"INSTAGRAM_ACCESS_TOKEN",value:$instagram}]}')"
+              --arg recaptcha "$RECAPTCHA_SECRET_KEY" \
+              --arg contact "$CONTACT_TO" \
+              '{image:$image,containerPort:3000,environment:[{name:"SANITY_API_READ_TOKEN",value:$token},{name:"REVALIDATE_SECRET",value:$revalidate},{name:"INSTAGRAM_ACCESS_TOKEN",value:$instagram},{name:"RECAPTCHA_SECRET_KEY",value:$recaptcha},{name:"CONTACT_TO",value:$contact}]}')"

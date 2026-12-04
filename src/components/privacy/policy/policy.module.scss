@@ -1,0 +1,85 @@
+@use "copy" as *;
+@use "motion" as *;
+@use "tokens" as *;
+
+// A single column of legal copy reads best at about seventy characters.
+$measure: 48rem;
+
+.body {
+  max-width: $measure;
+  margin-inline: auto;
+  min-width: 0;
+  // Same as the press kit body: the cached document face does not reach here.
+  font-family: $vcr-font;
+  letter-spacing: $vcr-tracking;
+  -webkit-font-smoothing: none;
+  @include reading-copy(1.45);
+
+  p {
+    margin: 0.7rem 0 0;
+  }
+}
+
+.updated {
+  color: glow($nav-rest, 0.65);
+
+  &:first-child {
+    margin-top: 0;
+  }
+}
+
+.section + .section,
+.updated + .section {
+  margin-top: 2.25rem;
+}
+
+.heading {
+  margin: 0;
+  color: $signal;
+  font-family: $vcr-font;
+  font-size: 1.6rem;
+  font-weight: 400;
+  letter-spacing: $vcr-tracking;
+  line-height: 1;
+  text-transform: uppercase;
+  -webkit-font-smoothing: none;
+}
+
+.subheading {
+  margin: 1.25rem 0 0;
+  color: $signal;
+  font-size: 1.15rem;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.list {
+  margin: 0.7rem 0 0;
+  padding-left: 1.15rem;
+  list-style: disc;
+
+  li + li {
+    margin-top: 0.4rem;
+  }
+
+  strong {
+    color: $nav-hover;
+    font-weight: 400;
+  }
+}
+
+.link {
+  color: $signal;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  overflow-wrap: anywhere;
+
+  &:hover {
+    color: $nav-hover;
+  }
+
+  &:focus-visible {
+    outline: $focus-ring solid $signal;
+    outline-offset: $focus-offset;
+  }
+}

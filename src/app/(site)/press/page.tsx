@@ -7,7 +7,7 @@ import styles from "./page.module.scss";
 export const metadata: Metadata = {
   title: "Press",
   description:
-    "Press kit for Global Steel, a 2D run-and-gun from Macondo Games in Panjim, Goa.",
+    "Press kit for Global Steel, a 2D run-and-gun from Macondo Games in India.",
 };
 
 export default function PressPage() {

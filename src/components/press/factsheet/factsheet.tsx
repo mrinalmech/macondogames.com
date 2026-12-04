@@ -1,4 +1,5 @@
 import { Holder } from "@/components/shared/holder/holder";
+import { site } from "@/lib/site";
 import styles from "./factsheet.module.scss";
 
 const facts = [
@@ -6,7 +7,7 @@ const facts = [
   { label: "Release date", value: "TBA" },
   { label: "Platforms", value: "PC", href: "https://store.steampowered.com/app/1073970/" },
   { label: "Website", value: "macondogames.com", href: "https://macondogames.com" },
-  { label: "Press", value: "press@macondogames.com", href: "mailto:press@macondogames.com" },
+  { label: "Email", value: site.email, href: `mailto:${site.email}` },
 ];
 
 function FactText({ value }: { value: string }) {

@@ -1,0 +1,275 @@
+@use "copy" as *;
+@use "motion" as *;
+@use "tokens" as *;
+@use "vcr-button" as *;
+
+// Each field keeps an empty line for its error, so the gap between fields
+// is small and the error line supplies the rest of the space.
+$field-gap: 0.5rem;
+$block-gap: 1.4rem;
+$error-size: 1.05rem;
+$error-leading: 1.15;
+$control-rest: glow($signal, 0.45);
+$quiet-ink: glow($nav-rest, 0.65);
+
+.form {
+  position: relative;
+  display: grid;
+  gap: $field-gap;
+  max-width: 44rem;
+  min-width: 0;
+  // Same as the press kit body: the cached document face does not reach here.
+  font-family: $vcr-font;
+  letter-spacing: $vcr-tracking;
+  -webkit-font-smoothing: none;
+  @include reading-copy(1.35);
+}
+
+.intro {
+  margin: 0 0 ($block-gap - $field-gap);
+}
+
+.pair {
+  display: grid;
+  gap: $field-gap;
+
+  @media (min-width: $reading-wide) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.field {
+  display: grid;
+  gap: 0.3rem;
+  min-width: 0;
+  // The topic group is a fieldset. Without its frame it lines up with the rest.
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  // A legend is not a grid item, so the gap below it is a margin.
+  > legend {
+    margin-bottom: 0.3rem;
+    padding: 0;
+  }
+}
+
+.labelRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.label {
+  color: $signal;
+  font-size: 1.15rem;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.count,
+.countOver {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.count {
+  color: $quiet-ink;
+}
+
+.countOver {
+  color: $chroma;
+}
+
+.control {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.45rem 0.7rem 0.35rem;
+  border: 2px solid $control-rest;
+  border-radius: 0;
+  background: var(--panel);
+  color: var(--foreground);
+  font: inherit;
+  letter-spacing: inherit;
+
+  &:hover {
+    border-color: $signal;
+  }
+
+  &:focus-visible {
+    border-color: $signal;
+    outline: none;
+    box-shadow: 0 0 $focus-glow glow($signal, $focus-alpha);
+  }
+
+  &[aria-invalid="true"] {
+    border-color: $chroma;
+
+    &:focus-visible {
+      box-shadow: 0 0 $focus-glow glow($chroma, $focus-alpha);
+    }
+  }
+}
+
+.message {
+  min-height: 12rem;
+  resize: vertical;
+}
+
+// The topic radios read as a row of tags. The input stays over its tag,
+// invisible, so a click, the keyboard, and a screen reader all reach the
+// real control.
+.topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.topic {
+  position: relative;
+  display: inline-flex;
+
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  span {
+    padding: 0.4rem 0.75rem 0.3rem;
+    border: 2px solid $control-rest;
+    background: var(--panel);
+    color: var(--foreground);
+    font-size: 1.15rem;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  input:hover + span {
+    border-color: $signal;
+  }
+
+  input:focus-visible + span {
+    outline: $focus-ring solid $signal;
+    outline-offset: $focus-offset;
+  }
+
+  input:checked + span {
+    border-color: $signal;
+    background: $signal;
+    color: var(--panel);
+  }
+}
+
+.topics[data-invalid] span {
+  border-color: $chroma;
+}
+
+.error,
+.alert {
+  margin: 0;
+  color: $chroma;
+  font-size: $error-size;
+  line-height: $error-leading;
+}
+
+// One line is held open whether or not the field has an error.
+.error {
+  min-height: $error-size * $error-leading;
+}
+
+.alert a {
+  color: inherit;
+  text-underline-offset: 0.18em;
+  overflow-wrap: anywhere;
+
+  &:hover {
+    color: $nav-hover;
+  }
+
+  &:focus-visible {
+    outline: $focus-ring solid $signal;
+    outline-offset: $focus-offset;
+  }
+}
+
+.actions {
+  margin-top: 0.4rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+
+.submit {
+  @include vcr-button;
+  background: none;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: progress;
+    opacity: 0.6;
+  }
+}
+
+.legal {
+  margin: 0.4rem 0 0;
+  color: $quiet-ink;
+  font-size: 0.95rem;
+  line-height: 1.2;
+
+  a {
+    color: inherit;
+    text-underline-offset: 0.18em;
+
+    &:hover {
+      color: $nav-hover;
+    }
+
+    &:focus-visible {
+      outline: $focus-ring solid $signal;
+      outline-offset: $focus-offset;
+    }
+  }
+}
+
+.trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.sent {
+  max-width: 44rem;
+  padding: 1.25rem 1.4rem 1.1rem;
+  border: 2px solid $signal;
+  background: var(--panel);
+  font-family: $vcr-font;
+  letter-spacing: $vcr-tracking;
+  -webkit-font-smoothing: none;
+  @include reading-copy(1.35);
+  // Focus lands here only by script, to announce the send.
+  outline: none;
+  scroll-margin-top: calc(var(--header-block) + #{$page-inset-top});
+
+  p {
+    margin: 0.6rem 0 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.sentHeading {
+  margin: 0;
+  color: $signal;
+  font-size: 1.6rem;
+  font-weight: 400;
+  line-height: 1;
+  text-transform: uppercase;
+}

@@ -39,16 +39,23 @@
   --star-right: calc(0.023em + var(--star-inset));
 }
 
-// The glyph's sidebearing starts outside its own box, and background-clip
-// cuts anything past that box. The same inset on the plate and the fill
-// keeps the face inside the box; the margins put the letters back.
+// Commando's ink runs past each glyph's box: the P's sidebearing on the
+// left, and the slanted top of a Y or T on the right (the Y's arm reaches
+// 0.072em past it). The plate, the fill, and the sheens clip to their own
+// box, so each pads out by this much and the margins put the letters back.
+@mixin ink-inset {
+  padding: 0.02em 0.09em 0.08em 0.14em;
+  margin: -0.02em -0.09em -0.08em -0.14em;
+}
+
+// background-clip cuts anything past the box, so the plate and the fill
+// share the inset and the face stays whole.
 .plate {
   position: relative;
   display: inline-block;
   box-sizing: content-box;
   max-width: 100%;
-  padding: 0.02em 0.06em 0.08em 0.14em;
-  margin: -0.02em -0.06em -0.08em -0.14em;
+  @include ink-inset;
   // The stars stay outside this box so the bevel does not reach them.
   // Firefox paints a line at the filter region edge. The bevel stays inside the glyphs.
   filter: url("#feature-heading-smooth");
@@ -65,8 +72,7 @@
 .fill {
   position: relative;
   box-sizing: content-box;
-  padding: 0.02em 0.06em 0.08em 0.14em;
-  margin: -0.02em -0.06em -0.08em -0.14em;
+  @include ink-inset;
   // Copies of the bright ribbon step upward and thin out, so the
   // horizon fades into the blue instead of ending in a hard line.
   background-image:
@@ -91,8 +97,7 @@
   box-sizing: content-box;
   // The mask clips to this box. The same inset as the fill lets the
   // P's left sidebearing stay inside the mask instead of being cut off.
-  padding: 0.02em 0.06em 0.08em 0.14em;
-  margin: -0.02em -0.06em -0.08em -0.14em;
+  @include ink-inset;
   pointer-events: none;
   // The band sits in the middle of a 200% image, so 0%–100% would park
   // it on the title. The mask keeps both the outline and the wash inside it.

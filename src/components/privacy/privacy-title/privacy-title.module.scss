@@ -1,0 +1,32 @@
+@use "motion" as *;
+
+.title {
+  margin-bottom: $chrome-title-gap;
+  text-align: center;
+
+  h1 {
+    font-size: min($chrome-title-size, calc((100vw - $chrome-title-gutter) / $chrome-title-fit));
+  }
+
+  // PRIVACY starts on a P and ends on a Y. The spark centers sit on the
+  // outer corner of the P's foot and the upper-right tip of the Y. Measured
+  // on the Commando ink, inside the line box, and corrected for the sparks'
+  // smaller scale.
+  [data-letters] {
+    --star-left: -0.0368em;
+    --star-bottom: 0.2274em;
+    --star-right: -0.0693em;
+    --star-top: 0.0473em;
+  }
+
+  .line {
+    width: max-content;
+    max-width: none;
+    white-space: nowrap;
+  }
+}
+
+.bigStar,
+.smallStar {
+  scale: $chrome-star-scale;
+}
