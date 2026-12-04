@@ -42,11 +42,15 @@ $card-stack-width: 28rem;
   }
 }
 
-// LATEST INTEL starts and ends on an L. The sparks sit on the first L's foot
-// and the top of the last L's stem.
-.letters {
-  --star-left: calc(0.02em + var(--star-shift));
-  --star-right: calc(0.33em + var(--star-inset));
+// LATEST INTEL starts and ends on an L. Measured on the Commando ink: the
+// lower spark centers on the bevel at the first L's bottom-left corner, and
+// the upper spark sits on the top-right corner of the last L's stem.
+// The parent class outranks the defaults on the same element.
+.head .letters {
+  --star-left: var(--star-shift);
+  --star-bottom: calc(0.258em + var(--star-lift));
+  --star-right: calc(0.213em + var(--star-inset));
+  --star-top: calc(0.038em + var(--star-drop));
 }
 
 .blogLink {
