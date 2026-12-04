@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { VT323 } from "next/font/google";
 import { Suspense } from "react";
+import { ConsentBanner } from "@/components/shared/consent-banner/consent-banner";
 import { CopyrightYear, YearFallback } from "@/components/shared/footer/copyright-year";
 import { Footer } from "@/components/shared/footer/footer";
+import { GoogleAnalytics } from "@/components/shared/google-analytics/google-analytics";
 import { Navbar } from "@/components/shared/navbar/navbar";
 import { PerspectiveGrid } from "@/components/shared/perspective-grid/perspective-grid";
 import { site } from "@/lib/site";
@@ -63,6 +65,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             }
           />
         </div>
+        <ConsentBanner />
+        <GoogleAnalytics />
         <SanityLive includeDrafts={false} />
       </body>
     </html>

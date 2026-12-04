@@ -33,6 +33,11 @@ $measure: 48rem;
   margin-top: 2.25rem;
 }
 
+// The cookie banner links to #cookies. The heading lands below the fixed header.
+.section {
+  scroll-margin-top: calc(#{$header-block} + 1rem);
+}
+
 .heading {
   margin: 0;
   color: $signal;

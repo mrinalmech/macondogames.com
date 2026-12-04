@@ -26,11 +26,13 @@ jobs:
         env:
           SANITY_API_READ_TOKEN: ${{ secrets.SANITY_API_READ_TOKEN }}
           RECAPTCHA_SITE_KEY: ${{ vars.RECAPTCHA_SITE_KEY }}
+          GA_ID: ${{ vars.GA_ID }}
           IMAGE: ${{ steps.ecr.outputs.registry }}/macondogames
         run: |
           docker build \
             --secret id=SANITY_API_READ_TOKEN,env=SANITY_API_READ_TOKEN \
             --build-arg NEXT_PUBLIC_RECAPTCHA_SITE_KEY="$RECAPTCHA_SITE_KEY" \
+            --build-arg NEXT_PUBLIC_GA_ID="$GA_ID" \
             -t "$IMAGE:${{ github.sha }}" \
             -t "$IMAGE:latest" \
             .

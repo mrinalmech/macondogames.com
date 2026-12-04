@@ -19,7 +19,98 @@ const sassLoader = {
   },
 };
 
+const isDev = process.env.NODE_ENV === "development";
+
+// Report-Only until a week of reports from the live site comes back clean.
+// Then switch this to "Content-Security-Policy" to enforce the policy.
+const cspHeader = "Content-Security-Policy-Report-Only";
+
+const csp = {
+  "default-src": ["'self'"],
+  // Next writes each page's data as inline scripts that differ per page, so
+  // they cannot be hashed. A nonce would make every page render per request
+  // and give up the cached shells. React needs eval only in development.
+  "script-src": [
+    "'self'",
+    "'unsafe-inline'",
+    ...(isDev ? ["'unsafe-eval'"] : []),
+    "https://www.googletagmanager.com",
+    "https://www.google.com/recaptcha/",
+    "https://www.gstatic.com/recaptcha/",
+  ],
+  // React style props and next/font write inline styles.
+  "style-src": ["'self'", "'unsafe-inline'"],
+  // The feed falls back to a plain img for hosts next/image cannot allowlist,
+  // and GA sends some hits as image requests.
+  "img-src": ["'self'", "data:", "blob:", "https:"],
+  "font-src": ["'self'"],
+  "connect-src": [
+    "'self'",
+    // The dev server's hot-reload socket.
+    ...(isDev ? ["ws:"] : []),
+    // Sanity Live listens for new posts.
+    "https://*.api.sanity.io",
+    "https://*.apicdn.sanity.io",
+    "https://*.google-analytics.com",
+    "https://*.analytics.google.com",
+    "https://*.googletagmanager.com",
+    "https://www.google.com/recaptcha/",
+  ],
+  // The Steam card and the reCAPTCHA frame.
+  "frame-src": [
+    "https://store.steampowered.com",
+    "https://www.google.com/recaptcha/",
+    "https://recaptcha.google.com/recaptcha/",
+  ],
+  "object-src": ["'none'"],
+  "base-uri": ["'self'"],
+  "form-action": ["'self'"],
+  "frame-ancestors": ["'none'"],
+  // report-to is the Reporting API. Browsers without it use report-uri.
+  "report-uri": ["/api/csp-report"],
+  "report-to": ["csp"],
+};
+
+const cspValue = Object.entries(csp)
+  .map(([directive, sources]) => `${directive} ${sources.join(" ")}`)
+  .join("; ");
+
+const securityHeaders = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
+  // frame-ancestors does nothing while the policy is Report-Only.
+  { key: "X-Frame-Options", value: "DENY" },
+  // A year, apex only. Subdomains are left out until each one is known to serve HTTPS.
+  ...(isDev ? [] : [{ key: "Strict-Transport-Security", value: "max-age=31536000" }]),
+];
+
 const nextConfig: NextConfig = {
+  async headers() {
+    return [
+      {
+        // Everything but the Studio.
+        source: "/:path((?!admin(?:/|$)).*)",
+        headers: [
+          ...securityHeaders,
+          { key: cspHeader, value: cspValue },
+          { key: "Reporting-Endpoints", value: 'csp="/api/csp-report"' },
+        ],
+      },
+      {
+        // Sanity Studio loads its own scripts and styles and talks to
+        // Sanity's APIs, so it gets only the rules that cannot break it.
+        source: "/admin/:path*",
+        headers: [
+          ...securityHeaders,
+          {
+            key: "Content-Security-Policy",
+            value: "object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+          },
+        ],
+      },
+    ];
+  },
   // A minimal server for the container. public and .next/static are copied
   // in the image; server.js serves them.
   output: "standalone",
