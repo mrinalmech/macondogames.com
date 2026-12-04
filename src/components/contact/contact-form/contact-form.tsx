@@ -6,6 +6,7 @@ import {
   type FormEvent,
   startTransition,
   useActionState,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -29,7 +30,18 @@ const allTouched = Object.fromEntries(fieldNames.map((name) => [name, true])) as
   boolean
 >;
 
+// Next keeps a page it leaves mounted but hidden, so a half-written message
+// or the sent panel would still be there on return. Hiding runs this cleanup,
+// and the new key brings the form back blank on the next visit.
 export function ContactForm() {
+  const [visit, setVisit] = useState(0);
+
+  useLayoutEffect(() => () => setVisit((current) => current + 1), []);
+
+  return <Form key={visit} />;
+}
+
+function Form() {
   const [values, setValues] = useState(empty);
   const [touched, setTouched] = useState<Partial<Record<FieldName, boolean>>>({});
   const [verifying, setVerifying] = useState(false);
