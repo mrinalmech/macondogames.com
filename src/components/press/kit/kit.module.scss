@@ -2,6 +2,7 @@
 @use "copy" as *;
 @use "motion" as *;
 @use "tokens" as *;
+@use "vcr-button" as *;
 
 // The files include clear space. The frame is the ink, so a narrow column
 // scales the artwork. Side by side, the marks stay on the text edge. Stacked,
@@ -50,27 +51,7 @@ $logo-row: $company-ink-w + $logo-gap + $game-ink-w;
 }
 
 .download {
-  display: inline-block;
-  padding: 0.4rem 0.75rem 0.3rem;
-  border: 2px solid $signal;
-  color: $signal;
-  font-family: $vcr-font;
-  font-size: 1.2rem;
-  letter-spacing: $vcr-tracking;
-  line-height: 1;
-  text-transform: uppercase;
-  text-decoration: none;
-  -webkit-font-smoothing: none;
-
-  &:hover {
-    border-color: $nav-hover;
-    color: $nav-hover;
-  }
-
-  &:focus-visible {
-    outline: $focus-ring solid $signal;
-    outline-offset: $focus-offset;
-  }
+  @include vcr-button;
 }
 
 .section + .section {

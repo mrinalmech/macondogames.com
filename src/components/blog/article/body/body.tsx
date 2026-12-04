@@ -4,7 +4,7 @@ import {
   type PortableTextMarkComponentProps,
 } from "@portabletext/react";
 import type { PortableTextBlock } from "@portabletext/types";
-import { BlogImage } from "@/components/blog/blog-image/blog-image";
+import { BlogImage } from "@/components/shared/blog-image/blog-image";
 import type { SanityImage } from "@/sanity/types";
 import styles from "./body.module.scss";
 
