@@ -10,10 +10,13 @@ export function BlogImage({
   image,
   priority = false,
   frame = false,
+  sizes = "(min-width: 54rem) 45rem, 88vw",
 }: {
   image: SanityImage;
   priority?: boolean;
   frame?: boolean;
+  // Only a framed picture fills its box, so only it reads this.
+  sizes?: string;
 }) {
   const asset = image.asset;
 
@@ -29,7 +32,7 @@ export function BlogImage({
       src={asset.url}
       alt={image.alt ?? ""}
       {...(frame
-        ? { fill: true as const, sizes: "(min-width: 54rem) 45rem, 88vw" }
+        ? { fill: true as const, sizes }
         : { width: asset.width, height: asset.height })}
       className={className}
       quality={90}

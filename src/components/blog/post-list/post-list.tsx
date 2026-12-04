@@ -1,7 +1,7 @@
-import { Monitor } from "@/components/blog/monitor/monitor";
+import { Monitor } from "@/components/shared/monitor/monitor";
 import { formatPublished } from "@/sanity/lib/format";
 import type { PostCard } from "@/sanity/types";
-import { ReadMore } from "./read-more/read-more";
+import { ReadMore } from "@/components/shared/read-more/read-more";
 import styles from "./post-list.module.scss";
 
 export function PostList({ posts }: { posts: PostCard[] }) {

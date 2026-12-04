@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { Article } from "@/components/blog/article/article";
 import { BlogTitle } from "@/components/blog/blog-title/blog-title";
-import { Feed } from "@/components/blog/feed/feed";
+import { Feed } from "@/components/shared/feed/feed";
 import { Holder } from "@/components/shared/holder/holder";
 import { loadPost, loadPostSlugs } from "@/sanity/lib/posts";
 import styles from "../page.module.scss";

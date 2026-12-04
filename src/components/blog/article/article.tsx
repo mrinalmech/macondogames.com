@@ -1,4 +1,4 @@
-import { Monitor } from "@/components/blog/monitor/monitor";
+import { Monitor } from "@/components/shared/monitor/monitor";
 import { Body } from "@/components/blog/article/body/body";
 import { formatPublished } from "@/sanity/lib/format";
 import type { Post } from "@/sanity/types";

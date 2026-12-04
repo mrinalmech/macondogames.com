@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { BlogTitle } from "@/components/blog/blog-title/blog-title";
-import { Feed } from "@/components/blog/feed/feed";
+import { Feed } from "@/components/shared/feed/feed";
 import { PostList } from "@/components/blog/post-list/post-list";
 import { Holder } from "@/components/shared/holder/holder";
 import { loadPosts } from "@/sanity/lib/posts";

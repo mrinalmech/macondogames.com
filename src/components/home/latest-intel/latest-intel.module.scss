@@ -1,0 +1,118 @@
+@use "motion" as *;
+@use "tokens" as *;
+@use "vcr-button" as *;
+
+// Below this the two cards would be too narrow to sit beside the tube.
+$cards-beside-tube: 64rem;
+$card-gap: 1.5rem;
+// One card at a time, on a phone.
+$card-stack-width: 28rem;
+
+// The feature band ends with 4rem of padding, and 5rem from $nav-desktop.
+// This tops it up to 8rem, more than the gap between features, so the
+// heading reads as a new section.
+.latest {
+  padding: 4rem 1.25rem;
+}
+
+@media (min-width: $nav-desktop) {
+  .latest {
+    padding-top: 3rem;
+  }
+}
+
+.inner {
+  max-width: $row-width;
+  margin-inline: auto;
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: $stack-gap;
+  text-align: center;
+  container-type: inline-size;
+
+  h2 {
+    // LATEST INTEL is about 5.6em wide. 15cqi keeps it on one line.
+    font-size: min(4.75rem, 15cqi);
+    white-space: nowrap;
+  }
+}
+
+// LATEST INTEL starts and ends on an L. The sparks sit on the first L's foot
+// and the top of the last L's stem.
+.letters {
+  --star-left: calc(0.02em + var(--star-shift));
+  --star-right: calc(0.33em + var(--star-inset));
+}
+
+.blogLink {
+  @include vcr-button;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $stack-gap;
+  min-width: 0;
+}
+
+.posts {
+  display: flex;
+  flex-direction: column;
+  gap: $stack-gap;
+  width: 100%;
+  max-width: $card-stack-width;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.post {
+  display: flex;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.75rem;
+  line-height: 1.05;
+}
+
+.meta {
+  margin: 0;
+  color: $nav-rest;
+  font-size: 1.125rem;
+}
+
+.excerpt {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font-size: 1.125rem;
+  line-height: 1.3;
+  white-space: pre-wrap;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  line-clamp: 5;
+}
+
+@media (min-width: $nav-desktop) {
+  .posts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: $card-gap;
+    max-width: none;
+  }
+}
+
+@media (min-width: $cards-beside-tube) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: $side-gap;
+    align-items: start;
+  }
+}

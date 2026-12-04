@@ -3,7 +3,7 @@
 import Image, { type StaticImageData } from "next/image";
 import localFont from "next/font/local";
 import { useEffect, useRef } from "react";
-import { ChromeFilters, ChromeLetters } from "@/components/shared/chrome-letters/chrome-letters";
+import { ChromeLetters } from "@/components/shared/chrome-letters/chrome-letters";
 import enemies from "./enemies.webp";
 import players from "./players.webp";
 import { SteamWidget } from "./steam-widget/steam-widget";
@@ -82,7 +82,6 @@ export function Features() {
 
   return (
     <section className={`${styles.features} ${commando.variable}`}>
-      <ChromeFilters />
       <div className={styles.inner}>
         <div className={styles.widget}>
           <SteamWidget />
