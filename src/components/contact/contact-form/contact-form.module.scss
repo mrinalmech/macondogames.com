@@ -42,6 +42,16 @@ $quiet-ink: glow($nav-rest, 0.65);
   display: grid;
   gap: 0.3rem;
   min-width: 0;
+  // The topic group is a fieldset. Without its frame it lines up with the rest.
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  // A legend is not a grid item, so the gap below it is a margin.
+  > legend {
+    margin-bottom: 0.3rem;
+    padding: 0;
+  }
 }
 
 .labelRow {
@@ -107,30 +117,57 @@ $quiet-ink: glow($nav-rest, 0.65);
   resize: vertical;
 }
 
-.select {
-  position: relative;
+// The topic radios read as a row of tags. The input stays over its tag,
+// invisible, so a click, the keyboard, and a screen reader all reach the
+// real control.
+.topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
 
-  select {
-    padding-right: 2.5rem;
-    appearance: none;
+.topic {
+  position: relative;
+  display: inline-flex;
+
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
     cursor: pointer;
   }
 
-  option {
+  span {
+    padding: 0.4rem 0.75rem 0.3rem;
+    border: 2px solid $control-rest;
     background: var(--panel);
     color: var(--foreground);
+    font-size: 1.15rem;
+    line-height: 1;
+    text-transform: uppercase;
   }
 
-  &::after {
-    content: "▼";
-    position: absolute;
-    top: 50%;
-    right: 0.8rem;
-    color: $signal;
-    font-size: 0.75em;
-    pointer-events: none;
-    translate: 0 -50%;
+  input:hover + span {
+    border-color: $signal;
   }
+
+  input:focus-visible + span {
+    outline: $focus-ring solid $signal;
+    outline-offset: $focus-offset;
+  }
+
+  input:checked + span {
+    border-color: $signal;
+    background: $signal;
+    color: var(--panel);
+  }
+}
+
+.topics[data-invalid] span {
+  border-color: $chroma;
 }
 
 .error,

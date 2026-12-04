@@ -43,6 +43,7 @@ jobs:
           REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
           INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
           RECAPTCHA_SECRET_KEY: ${{ secrets.RECAPTCHA_SECRET_KEY }}
+          CONTACT_TO: ${{ secrets.CONTACT_TO }}
           IMAGE: ${{ steps.ecr.outputs.registry }}/macondogames:${{ github.sha }}
         run: |
           aws ecs update-express-gateway-service \
@@ -54,4 +55,5 @@ jobs:
               --arg revalidate "$REVALIDATE_SECRET" \
               --arg instagram "$INSTAGRAM_ACCESS_TOKEN" \
               --arg recaptcha "$RECAPTCHA_SECRET_KEY" \
-              '{image:$image,containerPort:3000,environment:[{name:"SANITY_API_READ_TOKEN",value:$token},{name:"REVALIDATE_SECRET",value:$revalidate},{name:"INSTAGRAM_ACCESS_TOKEN",value:$instagram},{name:"RECAPTCHA_SECRET_KEY",value:$recaptcha}]}')"
+              --arg contact "$CONTACT_TO" \
+              '{image:$image,containerPort:3000,environment:[{name:"SANITY_API_READ_TOKEN",value:$token},{name:"REVALIDATE_SECRET",value:$revalidate},{name:"INSTAGRAM_ACCESS_TOKEN",value:$instagram},{name:"RECAPTCHA_SECRET_KEY",value:$recaptcha},{name:"CONTACT_TO",value:$contact}]}')"

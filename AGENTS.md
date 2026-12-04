@@ -24,6 +24,7 @@ Environment variables, kept in `.env.local` locally:
 - `REVALIDATE_SECRET` guards `/api/revalidate`. Locally it also lets a Studio publish clear the live site's cache.
 - `INSTAGRAM_ACCESS_TOKEN` (optional). Without it the feed shows Steam only.
 - `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` and `RECAPTCHA_SECRET_KEY` (reCAPTCHA v3, score based) guard the contact form. The site key is read at build time; deploys take it from the `RECAPTCHA_SITE_KEY` repository variable. Locally, without either key, the form skips the check. In production, a missing secret makes the form refuse every message.
+- `CONTACT_TO` is the comma-separated list of addresses the contact form emails. Deploys take it from the `CONTACT_TO` repository secret. The form sends through Amazon SES in `ap-south-1` from `contact@macondogames.com`, with the ECS task role's permission. Locally, without `CONTACT_TO`, a message is accepted but not emailed; with it, sending needs AWS credentials on the machine.
 
 Local dev reads and writes the same `production` dataset as the live site.
 

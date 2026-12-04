@@ -50,7 +50,7 @@ export function ContactForm() {
       name,
       value: values[name],
       onChange: (
-        event: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
+        event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
       ) => {
         const { value } = event.target;
         setValues((current) => ({ ...current, [name]: value }));
@@ -163,24 +163,35 @@ export function ContactForm() {
         </div>
       </div>
 
-      <div className={styles.field}>
-        <label className={styles.label} htmlFor="contact-topic">
-          Topic
-        </label>
-        <div className={styles.select}>
-          <select {...field("topic")} className={styles.control} required>
-            <option value="" disabled>
-              Choose one
-            </option>
-            {topics.map((topic) => (
-              <option key={topic.value} value={topic.value}>
-                {topic.label}
-              </option>
-            ))}
-          </select>
+      {/* Four topics fit on screen, so they are radio buttons, not a
+          dropdown the browser draws in its own face. The group counts as
+          touched once focus leaves it. */}
+      <fieldset
+        className={styles.field}
+        aria-describedby={errorFor("topic") ? "contact-topic-error" : undefined}
+        onBlur={(event) => {
+          if (event.currentTarget.contains(event.relatedTarget)) return;
+          setTouched((current) => ({ ...current, topic: true }));
+        }}
+      >
+        <legend className={styles.label}>Topic</legend>
+        <div className={styles.topics} data-invalid={errorFor("topic") ? "" : undefined}>
+          {topics.map((topic) => (
+            <label key={topic.value} className={styles.topic}>
+              <input
+                type="radio"
+                name="topic"
+                value={topic.value}
+                checked={values.topic === topic.value}
+                onChange={() => setValues((current) => ({ ...current, topic: topic.value }))}
+                required
+              />
+              <span>{topic.label}</span>
+            </label>
+          ))}
         </div>
         {errorText("topic")}
-      </div>
+      </fieldset>
 
       <div className={styles.field}>
         <div className={styles.labelRow}>
@@ -217,7 +228,11 @@ export function ContactForm() {
         </button>
         {state.status === "failed" || captchaFailed ? (
           <p className={styles.alert} role="alert">
-            We couldn&apos;t verify this message. Email us at{" "}
+            We couldn&apos;t{" "}
+            {state.status === "failed" && state.reason === "unsent" && !captchaFailed
+              ? "send"
+              : "verify"}{" "}
+            this message. Email us at{" "}
             <a href={`mailto:${site.email}`}>{site.email}</a> instead.
           </p>
         ) : null}

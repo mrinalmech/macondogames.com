@@ -2,13 +2,15 @@
 
 import { headers } from "next/headers";
 import { type FieldErrors, fieldNames, type Fields, validate } from "./fields";
+import { deliver } from "./deliver";
 import { recaptchaAction, recaptchaMinScore } from "./recaptcha";
 
 export type SendState =
   | { status: "idle" }
   | { status: "invalid"; errors: FieldErrors }
-  // The visitor is shown the studio email instead.
-  | { status: "failed" }
+  // The spam check refused the message, or SES did not take it. Either
+  // way the visitor is shown the studio email instead.
+  | { status: "failed"; reason: "unverified" | "unsent" }
   | { status: "sent" };
 
 const verifyUrl = "https://www.google.com/recaptcha/api/siteverify";
@@ -70,10 +72,11 @@ export async function sendMessage(_previous: SendState, formData: FormData): Pro
   const errors = validate(fields);
   if (Object.keys(errors).length > 0) return { status: "invalid", errors };
 
-  if (!(await passesRecaptcha(text("g-recaptcha-response")))) return { status: "failed" };
+  if (!(await passesRecaptcha(text("g-recaptcha-response")))) {
+    return { status: "failed", reason: "unverified" };
+  }
 
-  // Delivery through SES comes next. Until then the message is only logged.
-  console.info("Contact form message", JSON.stringify(fields));
+  if (!(await deliver(fields))) return { status: "failed", reason: "unsent" };
 
   return { status: "sent" };
 }
