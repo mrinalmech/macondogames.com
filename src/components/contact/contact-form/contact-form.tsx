@@ -6,6 +6,7 @@ import {
   type FormEvent,
   startTransition,
   useActionState,
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -20,6 +21,7 @@ import {
 } from "./fields";
 import { type SendState, sendMessage } from "./send-message";
 import { getRecaptchaToken, recaptchaScript, recaptchaSiteKey } from "./recaptcha";
+import { trackEvent } from "@/lib/analytics";
 import { site } from "@/lib/site";
 import styles from "./contact-form.module.scss";
 
@@ -49,6 +51,12 @@ function Form() {
   const [state, formAction, sending] = useActionState(sendMessage, idle);
 
   const form = useRef<HTMLFormElement>(null);
+
+  // GA4's recommended name for a lead form. The topic is one of four fixed
+  // values, never anything the visitor typed. It does nothing without consent.
+  useEffect(() => {
+    if (state.status === "sent") trackEvent("generate_lead", { topic: values.topic });
+  }, [state.status, values.topic]);
 
   const errors = validate(values);
   const serverErrors = state.status === "invalid" ? state.errors : {};

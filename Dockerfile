@@ -11,6 +11,9 @@ COPY . .
 # The reCAPTCHA site key is public. Next writes it into the client bundle.
 ARG NEXT_PUBLIC_RECAPTCHA_SITE_KEY
 ENV NEXT_PUBLIC_RECAPTCHA_SITE_KEY=$NEXT_PUBLIC_RECAPTCHA_SITE_KEY
+# The GA4 measurement ID is public too.
+ARG NEXT_PUBLIC_GA_ID
+ENV NEXT_PUBLIC_GA_ID=$NEXT_PUBLIC_GA_ID
 # The token is required while pages prerender. It is not written into a layer.
 RUN --mount=type=secret,id=SANITY_API_READ_TOKEN \
   SANITY_API_READ_TOKEN="$(cat /run/secrets/SANITY_API_READ_TOKEN)" \

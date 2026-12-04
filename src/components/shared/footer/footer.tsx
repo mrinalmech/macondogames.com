@@ -15,6 +15,8 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { VcrMark } from "@/components/shared/vcr-mark";
 import { VcrNav } from "@/components/shared/vcr-nav-link";
+import { gaId } from "@/lib/analytics";
+import { reopenConsent } from "@/lib/consent";
 import { navLinks } from "@/lib/site";
 import styles from "./footer.module.scss";
 
@@ -78,6 +80,13 @@ export function Footer({ year }: { year: ReactNode }) {
           ))}
         </ul>
         <p className={styles.copy}>Copyright © {year} | Macondo Games Pvt. Ltd.</p>
+        {/* Withdrawing consent has to be as easy as giving it, so the
+            banner is one click away on every page. */}
+        {gaId ? (
+          <button type="button" className={styles.settings} onClick={reopenConsent}>
+            Cookie settings
+          </button>
+        ) : null}
       </div>
     </footer>
   );

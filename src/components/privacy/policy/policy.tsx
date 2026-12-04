@@ -34,9 +34,10 @@ export function Policy() {
           can ask us to do with it.
         </p>
         <p>
-          The short version: there are no accounts, no analytics, no ad trackers, and no
-          cookies of our own. The only personal information we collect is what you choose to
-          send us through the contact form.
+          The short version: there are no accounts and no ad trackers. If you accept cookies,
+          Google Analytics counts your visit. If you don&apos;t, it never loads. The only
+          personal information we collect directly is what you choose to send us through the
+          contact form.
         </p>
       </section>
 
@@ -58,6 +59,20 @@ export function Policy() {
           <External href="https://policies.google.com/privacy">Privacy Policy</External> and{" "}
           <External href="https://policies.google.com/terms">Terms of Service</External> apply
           to that check.
+        </p>
+        <h3 className={styles.subheading}>Analytics</h3>
+        <p>
+          If you accept cookies in the banner, the site loads Google Analytics. It records the
+          pages you view, how far you scroll, the links you follow off the site, the site that
+          sent you here, your country and region, and your browser and type of device. It also
+          records when a contact form message is sent, with the topic you picked but none of
+          what you wrote. We see only totals, and we don&apos;t use them to identify you.
+        </p>
+        <p>
+          We&apos;ve turned off Google signals, ads personalization, and city-level location in
+          Google Analytics, and we don&apos;t share this data with Google for its own products.
+          If you reject cookies, or never answer the banner, Google Analytics doesn&apos;t load
+          at all.
         </p>
         <h3 className={styles.subheading}>Server logs</h3>
         <p>
@@ -83,6 +98,11 @@ export function Policy() {
             <strong>Google reCAPTCHA</strong> runs the spam check on the contact page.
           </li>
           <li>
+            <strong>Google Analytics</strong> measures visits, only if you accept cookies.
+            Google processes this data for us under its data processing terms, and may do so
+            outside India and the EU, including in the United States.
+          </li>
+          <li>
             <strong>Sanity</strong> stores our blog posts. Your browser connects to Sanity to
             pick up new posts, and some blog images load from Sanity&apos;s servers.
           </li>
@@ -98,10 +118,47 @@ export function Policy() {
       </section>
 
       <section className={styles.section}>
+        <h2 className={styles.heading}>Why we&apos;re allowed to</h2>
+        <ul className={styles.list}>
+          <li>
+            <strong>Analytics</strong> runs only with your consent, which you can withdraw at
+            any time.
+          </li>
+          <li>
+            <strong>Your messages</strong> are used to answer you, which is what you asked us
+            to do by writing.
+          </li>
+          <li>
+            <strong>The spam check and server logs</strong> rely on our legitimate interest in
+            keeping the site working and free of abuse.
+          </li>
+        </ul>
+      </section>
+
+      <section id="cookies" className={styles.section}>
         <h2 className={styles.heading}>Cookies</h2>
+        <ul className={styles.list}>
+          <li>
+            <strong>consent</strong> is ours. It remembers whether you accepted or rejected
+            analytics, so the banner doesn&apos;t ask on every page. It lasts six months.
+          </li>
+          <li>
+            <strong>_ga</strong> and <strong>_ga_&lt;ID&gt;</strong> belong to Google
+            Analytics and tell one visitor from another. They&apos;re set only after you
+            accept, and last up to two years.
+          </li>
+          <li>
+            <strong>Google reCAPTCHA</strong> may set its own cookie on the contact page as
+            part of the spam check.
+          </li>
+          <li>
+            <strong>The Steam widget</strong> on the home page may set Valve&apos;s own
+            cookies, under Valve&apos;s policy.
+          </li>
+        </ul>
         <p>
-          We don&apos;t set any cookies. The Steam widget and Google reCAPTCHA may set their
-          own, under their own policies.
+          You can change your answer at any time with the Cookie settings link at the bottom
+          of every page. Rejecting deletes the Google Analytics cookies from this site.
         </p>
       </section>
 
@@ -109,8 +166,9 @@ export function Policy() {
         <h2 className={styles.heading}>How long we keep it</h2>
         <p>
           We keep your messages for as long as we need them to answer you and continue the
-          conversation, and delete them when you ask. Server logs are kept for a limited time
-          and then deleted.
+          conversation, and delete them when you ask. Google Analytics keeps visit data for two
+          months and then deletes it. Server logs are kept for a limited time and then
+          deleted.
         </p>
       </section>
 
@@ -119,8 +177,10 @@ export function Policy() {
         <p>
           Under India&apos;s Digital Personal Data Protection Act, 2023, and other laws that
           may apply where you live, you can ask us what personal information we hold about
-          you, and ask us to correct or delete it. You can also withdraw your consent at any
-          time. Email <Email /> and we&apos;ll respond as soon as we can.
+          you, and ask us to correct or delete it. If you&apos;re in the EU or the UK, the
+          GDPR also lets you restrict or object to how we use it, and ask for a copy you can
+          take elsewhere. You can withdraw your consent at any time. Email <Email /> and
+          we&apos;ll respond as soon as we can.
         </p>
         <p>
           If you&apos;re not happy with our answer, you can complain to the Data Protection

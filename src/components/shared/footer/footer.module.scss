@@ -1,3 +1,4 @@
+@use "motion" as *;
 @use "tokens" as *;
 
 .footer {
@@ -40,6 +41,31 @@
   text-transform: uppercase;
   color: var(--nav-rest);
   text-align: center;
+}
+
+.settings {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: $vcr-font;
+  font-size: 16px;
+  line-height: 1;
+  letter-spacing: $vcr-tracking;
+  text-transform: uppercase;
+  color: var(--nav-rest);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+
+  &:hover {
+    color: $nav-hover;
+  }
+
+  &:focus-visible {
+    outline: $focus-ring solid $signal;
+    outline-offset: $focus-offset;
+  }
 }
 
 // Five nav labels plus the copyright line are wider than a small phone.
