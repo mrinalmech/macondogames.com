@@ -1,0 +1,60 @@
+@use "tokens" as *;
+@use "motion" as *;
+@use "tube" as *;
+
+.heading {
+  margin: 0;
+  color: $signal;
+  font-family: $vcr-font;
+  font-size: tube-size(1.6rem);
+  font-weight: 400;
+  letter-spacing: $vcr-tracking;
+  line-height: 1;
+  text-transform: uppercase;
+  -webkit-font-smoothing: none;
+}
+
+.channels {
+  display: grid;
+  gap: tube-size(0.85rem);
+  margin: tube-size(1.1rem) 0 0;
+}
+
+.channel {
+  display: grid;
+  gap: tube-size(0.15rem);
+
+  dt {
+    color: $signal;
+    font-family: $vcr-font;
+    font-size: tube-size(1.15rem);
+    letter-spacing: $vcr-tracking;
+    line-height: 1;
+    -webkit-font-smoothing: none;
+  }
+
+  dd {
+    margin: 0;
+    font-family: $vcr-font;
+    font-size: tube-size($copy-size);
+    letter-spacing: $vcr-tracking;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+    -webkit-font-smoothing: none;
+  }
+}
+
+.link {
+  color: $signal;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+
+  &:hover {
+    color: $nav-hover;
+  }
+
+  &:focus-visible {
+    outline: $focus-ring solid $signal;
+    outline-offset: $focus-offset;
+  }
+}

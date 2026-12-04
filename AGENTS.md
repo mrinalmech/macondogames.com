@@ -23,6 +23,7 @@ Environment variables, kept in `.env.local` locally:
 - `SANITY_API_READ_TOKEN` (required). The site fails to start without it, because the root layout imports the Sanity client.
 - `REVALIDATE_SECRET` guards `/api/revalidate`. Locally it also lets a Studio publish clear the live site's cache.
 - `INSTAGRAM_ACCESS_TOKEN` (optional). Without it the feed shows Steam only.
+- `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` and `RECAPTCHA_SECRET_KEY` (reCAPTCHA v3, score based) guard the contact form. The site key is read at build time; deploys take it from the `RECAPTCHA_SITE_KEY` repository variable. Locally, without either key, the form skips the check. In production, a missing secret makes the form refuse every message.
 
 Local dev reads and writes the same `production` dataset as the live site.
 

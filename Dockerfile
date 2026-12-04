@@ -8,6 +8,9 @@ FROM node:22-alpine AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
+# The reCAPTCHA site key is public. Next writes it into the client bundle.
+ARG NEXT_PUBLIC_RECAPTCHA_SITE_KEY
+ENV NEXT_PUBLIC_RECAPTCHA_SITE_KEY=$NEXT_PUBLIC_RECAPTCHA_SITE_KEY
 # The token is required while pages prerender. It is not written into a layer.
 RUN --mount=type=secret,id=SANITY_API_READ_TOKEN \
   SANITY_API_READ_TOKEN="$(cat /run/secrets/SANITY_API_READ_TOKEN)" \

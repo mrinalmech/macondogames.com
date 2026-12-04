@@ -1,0 +1,6 @@
+// reCAPTCHA v3 adds its badge to <body>, outside any component. The contact
+// form prints Google's notice in its place, which Google allows. Hidden, not
+// removed: the script still needs the badge in the page.
+.grecaptcha-badge {
+  visibility: hidden;
+}
