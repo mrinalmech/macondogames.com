@@ -1,0 +1,141 @@
+import type { Page } from "@playwright/test";
+import { expect, test } from "./fixtures";
+
+// See "Reveals" and "Image loading" in AGENTS.md: a fade plays only on a
+// genuine first arrival, and a frame shows whole or not at all.
+
+function afterHero(page: Page) {
+  return page.locator("[data-hero] ~ *").first();
+}
+
+const opacity = (page: Page) =>
+  afterHero(page).evaluate((element) => getComputedStyle(element).opacity);
+
+async function scrollPastHero(page: Page) {
+  await expect(page.locator("[data-hero]")).toHaveAttribute("data-intro", "play");
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect
+    .poll(() =>
+      page.locator("[data-hero]").evaluate((hero) => hero.getBoundingClientRect().bottom),
+    )
+    .toBeLessThan(0);
+}
+
+test.describe("home page arrival", () => {
+  test("a fresh visit holds the page for the hero's opening, then shows it", async ({ page }) => {
+    await page.goto("/");
+
+    await expect(page.locator("html")).not.toHaveAttribute("data-midway");
+    await expect(page.locator("[data-hero]")).toHaveAttribute("data-intro", "play");
+    await expect.poll(() => opacity(page)).toBe("1");
+  });
+
+  test("a reload below the hero paints everything at once", async ({ page }) => {
+    await page.goto("/");
+    await scrollPastHero(page);
+
+    await page.reload({ waitUntil: "domcontentloaded" });
+
+    await expect(page.locator("html")).toHaveAttribute("data-midway", "");
+    // Visible from the first check, not after a fade.
+    expect(await opacity(page)).toBe("1");
+  });
+
+  test("coming back to the page below the hero paints everything at once", async ({ page }) => {
+    await page.goto("/");
+    await scrollPastHero(page);
+    await page.goto("/press");
+
+    await page.goBack({ waitUntil: "domcontentloaded" });
+
+    await expect(page.locator("html")).toHaveAttribute("data-midway", "");
+    expect(await opacity(page)).toBe("1");
+  });
+
+  test("a reload with the hero in view plays the opening again", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("[data-hero]")).toHaveAttribute("data-intro", "play");
+
+    await page.reload();
+
+    await expect(page.locator("html")).not.toHaveAttribute("data-midway");
+  });
+});
+
+test.describe("reduced motion", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  test("the hero shows its finished state with nothing moving", async ({ page }) => {
+    await page.goto("/");
+    const hero = page.locator("[data-hero]");
+
+    // The opening skips straight to its last still state and never loops.
+    await expect(hero).toHaveAttribute("data-intro", "copy");
+    await expect.poll(() => opacity(page)).toBe("1");
+
+    // Anything still running on the clock is motion. The header's fill runs
+    // on a scroll timeline, so it moves only when the visitor scrolls.
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          document
+            .getAnimations()
+            .filter(
+              (animation) =>
+                animation.playState === "running" && animation.timeline instanceof DocumentTimeline,
+            )
+            .map((animation) =>
+              animation instanceof CSSAnimation
+                ? animation.animationName
+                : `transition ${(animation as CSSTransition).transitionProperty}`,
+            ),
+        ),
+      )
+      .toEqual([]);
+  });
+});
+
+test.describe("image frames", () => {
+  test("a frame holds its pieces back until every one has loaded", async ({ page }) => {
+    let release!: () => void;
+    const released = new Promise<void>((resolve) => (release = resolve));
+    await page.route("**/_next/image?*", async (route) => {
+      await released;
+      await route.fallback();
+    });
+
+    await page.goto("/press", { waitUntil: "domcontentloaded" });
+    // The first press screenshot: a shot and the monitor bezel around it.
+    const frame = page.locator('[data-frame]:has(img[src*="/_next/image"])').first();
+    await frame.scrollIntoViewIfNeeded();
+
+    await expect(frame).toHaveAttribute("data-pending", "");
+    const parts = frame.locator("[data-part]");
+    for (const part of await parts.all()) {
+      expect(await part.evaluate((el) => getComputedStyle(el).opacity)).toBe("0");
+    }
+    // Held long enough to count as slow, so it will fade in.
+    await expect(frame).toHaveAttribute("data-slow", "");
+
+    release();
+
+    await expect(frame).not.toHaveAttribute("data-pending");
+    for (const part of await parts.all()) {
+      await expect.poll(() => part.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
+    }
+  });
+
+  test("a piece that fails to load does not hold its frame forever", async ({ page }) => {
+    await page.route("**/_next/image?*", (route) => route.abort());
+
+    await page.goto("/press");
+
+    // Lazy pictures start loading only near the viewport, so walk the page.
+    const frames = page.locator('[data-frame]:has(img[src*="/_next/image"]), [data-frame]:has(img[loading="lazy"])');
+    expect(await frames.count()).toBeGreaterThan(0);
+    for (const frame of await frames.all()) {
+      await frame.scrollIntoViewIfNeeded();
+      await expect(frame).not.toHaveAttribute("data-pending");
+    }
+  });
+});
