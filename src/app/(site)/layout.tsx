@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { VT323 } from "next/font/google";
+import localFont from "next/font/local";
 import { Suspense } from "react";
 import { ConsentBanner } from "@/components/shared/consent-banner/consent-banner";
 import { CopyrightYear, YearFallback } from "@/components/shared/footer/copyright-year";
@@ -7,14 +8,28 @@ import { Footer } from "@/components/shared/footer/footer";
 import { GoogleAnalytics } from "@/components/shared/google-analytics/google-analytics";
 import { Navbar } from "@/components/shared/navbar/navbar";
 import { PerspectiveGrid } from "@/components/shared/perspective-grid/perspective-grid";
+import { arrivalScript } from "@/lib/arrival";
+import { frameRevealScript } from "@/lib/frame-reveal";
 import { site } from "@/lib/site";
 import { SanityLive } from "@/sanity/lib/live";
 import "../globals.scss";
 
+// Both faces load here so every route preloads them; a call inside a
+// component is never preloaded. "block" holds the text back for the short
+// wait instead of painting it in a fallback face and swapping.
 const vcr = VT323({
   weight: "400",
   subsets: ["latin"],
   variable: "--font-vt323",
+  display: "block",
+});
+
+// The chrome headings. Every page has one.
+const commando = localFont({
+  src: "../fonts/commando.ttf",
+  variable: "--font-commando",
+  adjustFontFallback: false,
+  display: "block",
 });
 
 export const metadata: Metadata = {
@@ -33,13 +48,23 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={vcr.variable}
+      className={`${vcr.variable} ${commando.variable}`}
+      suppressHydrationWarning
     >
+      <head>
+        {/* Runs while the page is parsed, so a frame still loading is held
+            back before its first paint. */}
+        <script dangerouslySetInnerHTML={{ __html: frameRevealScript }} />
+        {/* Marks a visit that lands below the hero before the first paint. */}
+        <script dangerouslySetInnerHTML={{ __html: arrivalScript }} />
+      </head>
       <body className="min-h-dvh">
-        {/* The page paints the blue over the black body. The clip keeps the
-            fixed grid inside the page, so a pull past the footer shows only
-            black. */}
-        <div data-page data-nosnippet="" className="relative flex min-h-dvh flex-col bg-(--background) [clip-path:inset(0)]">
+        {/* The page paints the blue over the black body. overflow-clip keeps
+            the grid inside the page, so its overrun neither lengthens the page
+            nor shows in a pull past the footer, and unlike hidden it leaves the
+            grid and header sticky. The clip-path makes the page one layer, so
+            the cookie banner stays above the navbar and its open menu. */}
+        <div data-page data-nosnippet="" className="relative flex min-h-dvh flex-col overflow-clip bg-(--background) [clip-path:inset(0)]">
           <PerspectiveGrid />
           <a
             href="#content"

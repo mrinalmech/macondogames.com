@@ -6,7 +6,7 @@ import styles from "./article.module.scss";
 
 export function Article({ post }: { post: Post }) {
   return (
-    <Monitor image={post.cover} priority>
+    <Monitor image={post.cover} preload>
       <header className={styles.header}>
         <h2 className={styles.title}>{post.title}</h2>
         <p className={styles.meta}>

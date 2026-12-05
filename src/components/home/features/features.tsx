@@ -1,7 +1,6 @@
 "use client";
 
 import Image, { type StaticImageData } from "next/image";
-import localFont from "next/font/local";
 import { useEffect, useRef } from "react";
 import { ChromeLetters } from "@/components/shared/chrome-letters/chrome-letters";
 import enemies from "./enemies.webp";
@@ -10,13 +9,6 @@ import { SteamWidget } from "./steam-widget/steam-widget";
 import upgrades from "./upgrades.webp";
 import styles from "./features.module.scss";
 import chrome from "@/components/shared/chrome-letters/chrome-letters.module.scss";
-
-const commando = localFont({
-  src: "./commando.ttf",
-  variable: "--font-commando",
-  adjustFontFallback: false,
-  display: "swap",
-});
 
 const features: {
   title: string;
@@ -48,6 +40,10 @@ const features: {
   },
 ];
 
+// A picture that triggers with its top in this top share of the view was
+// scrolled past rather than scrolled to.
+const passedFraction = 0.25;
+
 export function Features() {
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -55,22 +51,48 @@ export function Features() {
     const list = listRef.current;
     if (!list) return;
 
-    const arts = [...list.querySelectorAll<HTMLElement>("[data-art]")];
-    const show = (art: HTMLElement) => {
-      art.dataset.shown = "";
-    };
-
-    if (!("IntersectionObserver" in window)) {
-      for (const art of arts) show(art);
+    if (
+      !("IntersectionObserver" in window) ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
       return;
     }
+
+    // The pictures render visible. Only those still below the view wait for
+    // their slide, so a reload partway down paints the rest on the first frame.
+    // iOS Safari paints the page on behind its toolbar, below innerHeight, so
+    // on a touch screen the screen's own height bounds what is in view.
+    const viewBottom = window.matchMedia("(pointer: coarse)").matches
+      ? Math.max(window.innerHeight, window.screen.height)
+      : window.innerHeight;
+    const arts = [...list.querySelectorAll<HTMLElement>("[data-art]")].filter(
+      (art) => art.getBoundingClientRect().top >= viewBottom,
+    );
+    for (const art of arts) art.dataset.hidden = "";
+
+    const show = (art: HTMLElement, instant = false) => {
+      if (!art.hasAttribute("data-hidden")) return;
+      if (instant) art.dataset.instant = "";
+      delete art.dataset.hidden;
+    };
 
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
-          show(entry.target as HTMLElement);
-          observer.unobserve(entry.target);
+          const art = entry.target as HTMLElement;
+          // The slide marks a picture arriving from below. One whose top is
+          // already high in the view was scrolled past, so it just appears.
+          const viewHeight = entry.rootBounds?.height ?? window.innerHeight;
+          const passed = entry.boundingClientRect.top < viewHeight * passedFraction;
+          // A fast scroll can skip a picture's trigger. Anything above this
+          // one has been passed too.
+          for (const earlier of arts.slice(0, arts.indexOf(art))) {
+            show(earlier, true);
+            observer.unobserve(earlier);
+          }
+          show(art, passed);
+          observer.unobserve(art);
         }
       },
       { threshold: 0.35 },
@@ -81,7 +103,7 @@ export function Features() {
   }, []);
 
   return (
-    <section className={`${styles.features} ${commando.variable}`}>
+    <section className={styles.features}>
       <div className={styles.inner}>
         <div className={styles.widget}>
           <SteamWidget />

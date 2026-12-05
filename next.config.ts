@@ -86,6 +86,10 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // The dev badge is fixed near the bottom edge. iOS Safari tints its toolbar
+  // from such elements, so dev showed a black strip the live site lacks.
+  // Compile and runtime errors still show.
+  devIndicators: false,
   async headers() {
     return [
       {

@@ -48,3 +48,13 @@ $tube-vignette-quiet: 0.22;
     rgba(0, 0, 0, $alpha) 100%
   );
 }
+
+// The glass behind a picture: a dark tube before the picture arrives, so a
+// slow file shows a screen warming up, not a black hole. The blog monitor,
+// the press screenshots, and the feed pictures share it.
+@mixin tube-glass {
+  background:
+    tube-scanlines($tube-scan-quiet),
+    tube-vignette($tube-vignette-quiet),
+    $tube-screen;
+}

@@ -6,6 +6,14 @@
   initial-value: 1;
 }
 
+// The bar's black fill, 0 at the top of the page and 1 once scrolled
+// --bar-fade. Registered so the scroll timeline can animate it.
+@property --bar-fill {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
 $menu-ease: cubic-bezier(0.22, 1, 0.36, 1);
 $menu-duration: 480ms;
 
@@ -36,10 +44,31 @@ $menu-duration: 480ms;
   inset: 0;
   z-index: -1;
   background: #000;
-  --bar-fill: 0;
+  // navbar.tsx reads this where scroll timelines are missing.
+  --bar-fade: 80px;
   opacity: calc(var(--bar-fill) * var(--menu-veil));
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--bar-tilt)), 0 100%);
   pointer-events: none;
+}
+
+// The page scroll drives the fill, so a reload partway down paints the bar
+// on the first frame instead of waiting for hydration.
+@supports (animation-timeline: scroll()) {
+  .barFill {
+    animation: bar-fill linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 var(--bar-fade);
+  }
+}
+
+@keyframes bar-fill {
+  from {
+    --bar-fill: 0;
+  }
+
+  to {
+    --bar-fill: 1;
+  }
 }
 
 // The page left of the sheet is a held tape: a cool dim and static scanlines.

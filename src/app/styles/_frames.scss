@@ -1,0 +1,17 @@
+// src/lib/frame-reveal.ts marks a frame data-pending while its images load,
+// and data-slow once the wait is long enough to fade.
+$frame-fade: 240ms;
+
+[data-frame][data-pending] [data-part] {
+  opacity: 0;
+}
+
+[data-frame][data-slow] [data-part] {
+  transition: opacity $frame-fade ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-frame][data-slow] [data-part] {
+    transition: none;
+  }
+}

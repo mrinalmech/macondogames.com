@@ -107,6 +107,27 @@ A host that cannot be allowlisted stays a plain `img`, with the eslint exception
 
 A `quality` other than 75 must be listed in `images.qualities`. Logos use 90, which is already listed.
 
+## Image loading
+
+Every picture holds its box before it loads. A static import or `width` and `height` set the box. A `fill` picture needs a frame that sets it. An empty frame paints `tube-glass` from `_tube.scss`, not black.
+
+A picture built from several pieces shows whole or not at all. Examples are a bezel and its screen, the holder sheets, and the monitor housing. Put `data-frame` and `suppressHydrationWarning` on the wrapper, and `data-part` on each piece. `src/lib/frame-reveal.ts` holds the frame until every piece has loaded. A piece with a blurred preview also takes `data-preview`, so the frame does not wait for the full file.
+
+```tsx
+<span className={styles.monitor} data-frame="" suppressHydrationWarning>
+  <span className={styles.screen} data-part="">
+    <BlogImage image={image} preload={preload} frame />
+  </span>
+  <Image src={monitor} alt="" preload={preload} data-part="" className={styles.bezel} />
+</span>
+```
+
+A content picture gets a preview. For a Sanity image, pass `metadata.lqip` as `blurDataURL`. For a static import, use `placeholder="blur"`.
+
+Load in view order. A picture in the first view takes `preload`. Do not use `priority`, and do not combine `preload` with `loading` or `fetchPriority`. Every piece of a first-view frame preloads with it, so no piece waits on another. Everything else stays lazy. A picture that shows only under the pointer, or is decoration, takes `fetchPriority="low"`. Examples are the button faces and the sparkle frames.
+
+Keep `unoptimized` for files the optimizer would break, such as an animated GIF or WebP. A large still picture goes through the optimizer. The hero bezel went from 765 KB to 176 KB that way.
+
 ## Unused styles
 
 When you add, change, or remove styles, fonts, or theme tokens, also remove the unused ones in the same change. Do this without being asked. Leave styles alone on a task that does not touch them.
@@ -114,6 +135,14 @@ When you add, change, or remove styles, fonts, or theme tokens, also remove the 
 Search components, layout, and stylesheets for real references. Remove what nothing uses: `next/font` loads and the CSS variables they set, color and font tokens, Sass variables, `@theme` entries, rules, keyframes, mixins, functions, partials, CSS-module classes, and a stylesheet nothing imports.
 
 A token that is still read stays, including a custom property used only from a module or a raw property. A word in site copy is not a use. Leave Tailwind's own default theme in place.
+
+## Reveals
+
+A fade plays only on a genuine first arrival. Anything already on screen appears instantly, with no fade. That includes anything already scrolled past, anything there on a reload partway down, and anything there when the visitor comes back to a page. Render it visible from the server, and let the client hide only what has yet to arrive. A server render that starts hidden flashes on reload.
+
+The home hero's opening is the one exception. While the hero is in view on arrival, everything after it waits and fades in with the hero's copy (`hero.module.scss`), and the grid fades in with the opening. `src/lib/arrival.ts` marks a visit that lands below the hero with `data-midway` on `<html>` before the first paint, and that visit paints everything at once.
+
+Every fade, slide, and glow has a `prefers-reduced-motion: reduce` path. With reduced motion, the element shows in its finished state, not its first frame. The grid, for example, holds at the peak of its glow.
 
 ## Shared motion values
 

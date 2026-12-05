@@ -118,7 +118,7 @@ $rail-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' w
   top: calc(#{$monitor-bezel-top} / #{$monitor-bezel-h} * 100%);
   width: calc(#{$monitor-bezel-glass-w} / #{$monitor-bezel-w} * 100%);
   height: calc(#{$monitor-bezel-glass-h} / #{$monitor-bezel-h} * 100%);
-  background: #000;
+  @include tube-glass;
 }
 
 .bezel {

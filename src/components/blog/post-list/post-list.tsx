@@ -15,8 +15,10 @@ export function PostList({ posts }: { posts: PostCard[] }) {
         <li key={post._id}>
           <Monitor
             image={post.cover}
-            priority={index === 0}
-            control={<ReadMore href={`/blog/${post.slug}`} title={post.title} />}
+            preload={index === 0}
+            control={
+              <ReadMore href={`/blog/${post.slug}`} title={post.title} preload={index === 0} />
+            }
           >
             <h2 className={styles.title}>{post.title}</h2>
             <p className={styles.meta}>

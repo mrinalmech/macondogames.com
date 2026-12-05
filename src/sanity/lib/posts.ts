@@ -33,6 +33,7 @@ function assetMap(assets: StoredAsset[]) {
       mimeType: asset.mimeType,
       width: asset.width,
       height: asset.height,
+      lqip: asset.lqip,
     });
   }
 

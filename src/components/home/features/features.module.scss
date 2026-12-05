@@ -84,23 +84,29 @@ $band: 5rem;
   font-size: $copy-size;
 }
 
+// features.tsx hides a picture below the view until it slides in.
 .art {
-  opacity: 0;
   transition:
     opacity 300ms linear,
     transform 300ms linear;
 
-  &[data-from="left"] {
+  &[data-hidden] {
+    opacity: 0;
+    // Hiding happens off screen, so it needs no transition.
+    transition: none;
+  }
+
+  &[data-hidden][data-from="left"] {
     transform: translateX(-1.5rem);
   }
 
-  &[data-from="right"] {
+  &[data-hidden][data-from="right"] {
     transform: translateX(1.5rem);
   }
 
-  &[data-shown] {
-    opacity: 1;
-    transform: translateX(0);
+  // Scrolled past before it triggered: no slide.
+  &[data-instant] {
+    transition: none;
   }
 }
 
@@ -138,18 +144,5 @@ $band: 5rem;
     .copy {
       order: 1;
     }
-  }
-}
-
-@media (scripting: none), (prefers-reduced-motion: reduce) {
-  .art[data-from] {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .art[data-from] {
-    transition: none;
   }
 }

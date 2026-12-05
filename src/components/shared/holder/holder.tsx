@@ -6,26 +6,37 @@ import styles from "./holder.module.scss";
 
 export function Holder({
   aside = false,
+  preload = false,
   children,
 }: {
   aside?: boolean;
+  // The tube is in the first view. Both sheets preload together.
+  preload?: boolean;
   children?: ReactNode;
 }) {
   const Tag = aside ? "aside" : "div";
 
+  // The bezel and the glass are one frame, shown whole (see frame-reveal.ts).
+  // The feed inside stays visible.
   return (
-    <Tag className={styles.holder}>
+    <Tag className={styles.holder} data-frame="" suppressHydrationWarning>
       <div className={styles.screen}>{children}</div>
       <Image
         src={holder}
         alt=""
         unoptimized
-        preload
-        fetchPriority="high"
-        loading="eager"
+        preload={preload}
+        data-part=""
         className={styles.bezel}
       />
-      <Image src={screen} alt="" unoptimized className={styles.frame} />
+      <Image
+        src={screen}
+        alt=""
+        unoptimized
+        preload={preload}
+        data-part=""
+        className={styles.frame}
+      />
     </Tag>
   );
 }

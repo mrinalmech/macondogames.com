@@ -5,13 +5,51 @@ import normal from "./normal.png";
 import press from "./press.png";
 import styles from "./read-more.module.scss";
 
-export function ReadMore({ href, title }: { href: string; title: string }) {
+// The face is at most 365/1203 of the widest plate, the 52rem blog column.
+// The press face is 385 wide on the same scale.
+const faceSizes = "16rem";
+const pressSizes = "17rem";
+
+export function ReadMore({
+  href,
+  title,
+  preload = false,
+}: {
+  href: string;
+  title: string;
+  // The plate is on a monitor in the first view. It preloads with the monitor.
+  preload?: boolean;
+}) {
   return (
     <Link href={href} className={styles.button}>
-      {/* The painted rest plate is hover.png; the painted pointer plate is normal.png. */}
-      <Image src={hover} alt="" unoptimized className={`${styles.face} ${styles.normal}`} />
-      <Image src={normal} alt="" unoptimized className={`${styles.face} ${styles.hover}`} />
-      <Image src={press} alt="" unoptimized className={`${styles.face} ${styles.press}`} />
+      {/* The painted rest plate is hover.png; the painted pointer plate is normal.png.
+          The rest plate is part of the monitor frame, so the frame waits for it.
+          The other two show only under the pointer, so they load last. */}
+      <Image
+        src={hover}
+        alt=""
+        sizes={faceSizes}
+        quality={90}
+        preload={preload}
+        data-part=""
+        className={`${styles.face} ${styles.normal}`}
+      />
+      <Image
+        src={normal}
+        alt=""
+        sizes={faceSizes}
+        quality={90}
+        fetchPriority="low"
+        className={`${styles.face} ${styles.hover}`}
+      />
+      <Image
+        src={press}
+        alt=""
+        sizes={pressSizes}
+        quality={90}
+        fetchPriority="low"
+        className={`${styles.face} ${styles.press}`}
+      />
       <span className="sr-only">Read more: {title}</span>
     </Link>
   );

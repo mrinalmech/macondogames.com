@@ -159,9 +159,12 @@ export function ChromeLetters({
         {text}
       </span>
       <span className={[styles.bigStar, bigStarClassName].filter(Boolean).join(" ")} aria-hidden="true">
+        {/* Each sparkle frame shows for one tick. They wait behind the
+            pictures and frames, which hold the page together. */}
         <HeldFrames
           frames={bigStarFrames}
           first={bigStarFirstFrame}
+          fetchPriority="low"
           className={styles.starFrame}
         />
       </span>
@@ -169,6 +172,7 @@ export function ChromeLetters({
         <HeldFrames
           frames={smallStarFrames}
           first={smallStarFirstFrame}
+          fetchPriority="low"
           className={styles.starFrame}
         />
       </span>

@@ -37,17 +37,17 @@ export async function Feed() {
 
 // The tube glass is about 14rem across. Steam and Instagram pictures are
 // resized to that. Any other host stays a plain image so the feed still renders.
+// The slot shows the tube glass until the picture has loaded, then the picture
+// fades in over it (see frame-reveal.ts).
 function FeedImage({ src }: { src: string }) {
-  if (!canOptimize(src)) {
-    return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img className={styles.image} src={src} alt="" />
-    );
-  }
-
   return (
-    <span className={styles.frame}>
-      <Image src={src} alt="" fill sizes="14rem" className={styles.image} />
+    <span className={styles.frame} data-frame="" suppressHydrationWarning>
+      {canOptimize(src) ? (
+        <Image src={src} alt="" fill sizes="14rem" data-part="" className={styles.image} />
+      ) : (
+        // eslint-disable-next-line @next/next/no-img-element -- this host is not in remotePatterns
+        <img src={src} alt="" data-part="" className={styles.image} />
+      )}
     </span>
   );
 }

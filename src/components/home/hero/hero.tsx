@@ -157,9 +157,7 @@ export function Hero() {
               src={openingShot}
               alt=""
               sizes="620px"
-              priority
-              fetchPriority="high"
-              loading="eager"
+              preload
               data-first-frame=""
               className={styles.shot}
             />
@@ -176,11 +174,16 @@ export function Hero() {
                 ))
               : null}
           </div>
+          {/* The canvas is 3406px wide at --scale, which is 1 from 810px up
+              and shrinks with the width below that. The optimizer's lossy
+              copy is about a fifth of the lossless file, so the bezel
+              arrives with the rest of the first frame. */}
           <Image
             src={monitor}
             alt=""
-            unoptimized
-            loading="eager"
+            sizes="(max-width: 810px) 420vw, 3406px"
+            quality={90}
+            preload
             data-bezel
             data-first-frame=""
             className={styles.bezel}

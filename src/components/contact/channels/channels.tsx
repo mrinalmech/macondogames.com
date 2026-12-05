@@ -10,7 +10,7 @@ const channels = [
 
 export function Channels() {
   return (
-    <Holder aside>
+    <Holder aside preload>
       <h2 className={styles.heading}>Comms</h2>
       <dl className={styles.channels}>
         {channels.map((channel) => (
