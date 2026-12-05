@@ -31,6 +31,22 @@ function placeStars(letters: HTMLElement) {
   letters.style.setProperty("--star-shift", `${first.left - bounds.left}px`);
 }
 
+// The title stays on one line unless its words are wider than the heading,
+// for example under a reader's wider letter spacing. It is measured on one
+// line each time, so it unwraps again once it fits. Comparing the words with
+// the heading, not with the letters' own box, keeps Firefox's exact-fit
+// rounding from wrapping a title that fits.
+function fitLine(letters: HTMLElement) {
+  const fill = letters.querySelector<HTMLElement>("[data-fill]");
+  const heading = letters.parentElement;
+  if (!fill || !heading) return;
+  letters.removeAttribute("data-wrap");
+  const words = document.createRange();
+  words.selectNodeContents(fill);
+  const width = words.getBoundingClientRect().width;
+  if (width > heading.clientWidth + 1) letters.setAttribute("data-wrap", "");
+}
+
 export function ChromeFilters() {
   return (
     <svg className={styles.edgeFilter} aria-hidden="true">
@@ -127,10 +143,14 @@ export function ChromeLetters({
     const letters = lettersRef.current;
     if (!letters) return;
 
-    const place = () => placeStars(letters);
+    const place = () => {
+      fitLine(letters);
+      placeStars(letters);
+    };
     place();
     const observer = new ResizeObserver(place);
     observer.observe(letters);
+    if (letters.parentElement) observer.observe(letters.parentElement);
     let cancelled = false;
     document.fonts.ready.then(() => {
       if (!cancelled) place();

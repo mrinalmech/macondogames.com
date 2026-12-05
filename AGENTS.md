@@ -173,6 +173,24 @@ When a second file starts reading a value, rename it in that change if the old n
 
 A value that one file uses keeps that file's name. `$shots-pair` is where the press screenshots sit side by side.
 
+## Accessibility
+
+The site should pass WAVE and axe with no errors. Check a change in the browser with the keyboard, not only by reading the markup.
+
+Every page has exactly one `h1`. On the home page it is the Global Steel wordmark in the hero. Headings go down one level at a time.
+
+Text painted with a gradient keeps a real `color` and hides it with `-webkit-text-fill-color: transparent`. Contrast checkers read `color`, and `color: transparent` counts as invisible text. `chrome-letters.module.scss` is the pattern.
+
+Text has to survive wider letter, word, and line spacing set by the reader. Do not add `white-space: nowrap` to text that can grow. The chrome titles are the exception that handles it: `ChromeLetters` keeps a title on one line and sets `data-wrap` only when the words are wider than the heading. Do not make a chrome title wrap through CSS alone. Firefox can wrap text that exactly fills its shrink-to-fit box, so THE GOOD broke onto two lines there even though it fit. Check title changes in Firefox as well as Chrome.
+
+An overlay such as the mobile menu makes the page behind it `inert`. Escape closes it and returns focus to the control that opened it. The skip link sits above the header (`z-[80]` over the header's `z-[70]`) so it shows when it has focus.
+
+A URL that matches no route goes through `src/app/(site)/[...missing]/page.tsx` to `not-found.tsx`, so the 404 keeps the site layout, `lang`, and a `main`. The site and the Studio have separate root layouts, so without the catch-all Next serves a bare 404.
+
+Alt text describes what the picture shows, in one short sentence. It never repeats the caption, which a screen reader already reads. This holds for alt text written in the Sanity Studio as well. A decorative picture takes `alt=""`.
+
+Looping motion stops under `prefers-reduced-motion` (see Reveals). By choice there is no on-page pause toggle, so do not add one.
+
 ## Linting
 
 `npm run lint` must pass with no errors and no warnings. A change is not done while lint fails. Run it on the files you touched before finishing, and fix what it reports.

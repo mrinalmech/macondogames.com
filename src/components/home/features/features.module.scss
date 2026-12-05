@@ -57,9 +57,9 @@ $band: 5rem;
 
 .copy h2 {
   // AND THE UPGRADES is about 7.3em wide.
-  // 12.5cqi keeps that title on one line. 4.75rem is the cap.
+  // 12.5cqi keeps that title on one line. 4.75rem is the cap. ChromeLetters
+  // wraps it only if a reader's wider spacing makes it overflow.
   font-size: min(4.75rem, 12.5cqi);
-  white-space: nowrap;
 }
 
 // THE GOOD and THE BAD share the T and D corners. The upper spark sits

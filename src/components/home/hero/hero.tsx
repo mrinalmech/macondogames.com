@@ -192,13 +192,16 @@ export function Hero() {
       </div>
       <div ref={copyRef} className={styles.copy}>
         <div className={styles.wordmark}>
-          <Image
-            src={logo}
-            alt={site.featuredGame.title}
-            loading="eager"
-            data-wordmark=""
-            className="h-auto w-full"
-          />
+          {/* The game's wordmark is the page's one level-one heading. */}
+          <h1>
+            <Image
+              src={logo}
+              alt={site.featuredGame.title}
+              loading="eager"
+              data-wordmark=""
+              className="h-auto w-full"
+            />
+          </h1>
           <div className={styles.shine} aria-hidden>
             {intro === "play" ? (
               <HeldFrames
