@@ -27,19 +27,36 @@ test("a post opens from the list with its title, cover, and body", async ({ page
   const article = page.getByRole("main");
   await expect(article.getByRole("heading", { level: 2, name: title })).toBeVisible();
 
-  // Every picture in the post has loaded, and none was left broken.
-  const images = article.locator("img");
+  // Every picture in the post points at a real image, and none is broken.
+  // The feed beside it shows Steam's and Instagram's pictures, which this
+  // site does not host, so it is left out.
+  const images = article.locator('img:not([aria-label="Latest from Steam and Instagram"] img)');
   await expect(images.first()).toBeVisible();
+  const sources = new Set<string>();
   for (const image of await images.all()) {
     await image.scrollIntoViewIfNeeded();
-    // The optimizer resizes a large picture on its first request, which can
-    // take several seconds on a cold server.
-    await expect
-      .poll(() => image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0), {
-        timeout: 20_000,
-      })
-      .toBe(true);
+    // A lazy picture picks its file once it comes into view.
+    await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.currentSrc)).not.toBe("");
+    sources.add(await image.evaluate((img: HTMLImageElement) => img.currentSrc));
   }
+
+  // Asking for the headers proves each address serves an image without
+  // waiting on the download. A large animated picture from Sanity's CDN can
+  // take many seconds to reach a CI runner.
+  for (const src of sources) {
+    const response = await page.request.head(src);
+    expect(response.status(), src).toBe(200);
+    expect(response.headers()["content-type"], src).toMatch(/^image\//);
+  }
+
+  // A picture the browser gave up on is complete with no size. One still
+  // downloading is not complete yet, which is fine.
+  const broken = await images.evaluateAll((all) =>
+    (all as HTMLImageElement[])
+      .filter((img) => img.complete && img.naturalWidth === 0)
+      .map((img) => img.currentSrc),
+  );
+  expect(broken).toEqual([]);
 });
 
 test("an unknown post shows the 404 page and is kept out of search", async ({ page }) => {
