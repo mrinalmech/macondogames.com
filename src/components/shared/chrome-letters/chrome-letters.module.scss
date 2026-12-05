@@ -25,6 +25,15 @@
   max-width: 100%;
   vertical-align: top;
   isolation: isolate;
+  // A title that fits stays on one line. Firefox can wrap text that exactly
+  // fills its shrink-to-fit box, so wrapping waits for real overflow:
+  // fitLine() in chrome-letters.tsx sets data-wrap only when the words are
+  // wider than the heading, as with a reader's wider letter spacing.
+  white-space: nowrap;
+
+  &[data-wrap] {
+    white-space: normal;
+  }
   // Centers marked on THE BAD: bottom-left of the T, midpoint of the D's
   // upper-right edge. Measured on the Commando ink, inside the line box.
   // A wrapped title keeps those corners: the first line's bottom and the
@@ -62,9 +71,13 @@
   clip-path: inset(0);
 }
 
+// The gradient paints the letters, so the fill color is transparent. The
+// text color stays white so contrast checkers read the real light-on-navy
+// value instead of transparent text.
 .fill,
 .sheen {
-  color: transparent;
+  color: #fff;
+  -webkit-text-fill-color: transparent;
   -webkit-background-clip: text;
   background-clip: text;
 }
@@ -144,7 +157,7 @@
 // A text stroke is centered on the outline, so half of it would sit
 // outside the letter. This rim is the outer skin of the glyph.
 .edge {
-  color: #fff;
+  -webkit-text-fill-color: #fff;
   filter: url("#chrome-shine-rim");
 }
 

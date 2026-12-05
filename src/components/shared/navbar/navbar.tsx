@@ -38,6 +38,7 @@ export function Navbar() {
   const logoRef = useRef<HTMLAnchorElement>(null);
   const navRef = useRef<HTMLElement>(null);
   const fillRef = useRef<HTMLDivElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const [menuPath, setMenuPath] = useState(pathname);
 
@@ -135,6 +136,20 @@ export function Navbar() {
       window.visualViewport?.removeEventListener("resize", apply);
     };
   }, []);
+
+  useEffect(() => {
+    if (!open) return;
+
+    // Escape closes the menu and puts focus back on the button that opened it.
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      menuButtonRef.current?.focus();
+    };
+
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [open]);
 
   useLayoutEffect(() => {
     // The hero sizes from its container width. Hiding the scrollbar widens
@@ -235,6 +250,7 @@ export function Navbar() {
         />
 
         <button
+          ref={menuButtonRef}
           type="button"
           className="vcr-menu-button grid h-10 w-10 place-items-center self-start md:hidden"
           aria-expanded={open}
