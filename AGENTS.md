@@ -203,3 +203,21 @@ SHOOT &apos;EM UP.
 ```
 
 In Claude Code, a hook in `.claude/settings.json` runs eslint on each file Claude edits and reports what fails.
+
+## Testing
+
+`npm test` runs the unit tests (Vitest). `npm run test:e2e` runs the end-to-end tests (Playwright). `npm run typecheck` generates the route types and runs `tsc`. The Test workflow runs all of them, with lint, on every pull request.
+
+Test features, not lines. A test exists because a visitor, an editor, or a crawler would notice the thing it guards breaking. Do not write a test to raise coverage, and do not snapshot markup or test static copy.
+
+A unit test sits beside the file it tests as `*.test.ts` and runs in Node. It covers logic with rules: the contact form's validation, reCAPTCHA check, and SES email; the feed's parsing and merge (`parse-feed.ts`); the domain redirects in `proxy.ts`; the API routes; the press zips; and how posts get their images. Fake the edges (`fetch`, `next/headers`, SES, Sanity) with `vi.mock` and `vi.stubEnv`. Keep code that needs testing out of `"use cache"` functions, as `parse-feed.ts` is kept out of `load-feed.ts`.
+
+An end-to-end test lives in `e2e/` and covers what only a browser shows: forms, consent, the menu, reveals, frames, the chrome titles, and the checks in `site.spec.ts` that run on every page (axe, the CSP, metadata, and internal links). Playwright builds the site and serves it on port 3100, in Chromium and Firefox. `E2E_SKIP_BUILD=1 npm run test:e2e` reuses the last build. Locally a server already on 3100 is reused.
+
+- Import `test` and `expect` from `e2e/fixtures.ts`. It answers Google Analytics requests itself, so no test reaches Google, and it starts each test with a saved cookie answer. Set `test.use({ consent: "unset" })` to see the banner.
+- The build sets a placeholder `NEXT_PUBLIC_GA_ID`, so the banner and the footer's Cookie settings exist under test.
+- Never submit a valid contact form in an end-to-end test. Its server side is covered by the unit tests. `contact.spec.ts` fails if the form posts at all.
+- Tests read the live dataset. Find posts through the sitemap (`blogPostPaths`), never by title or slug.
+- A new page is covered by `site.spec.ts` once it is in `src/lib/static-routes.ts`.
+
+When you change a feature, update its tests in the same change. When a bug is fixed, add the test that would have caught it.
