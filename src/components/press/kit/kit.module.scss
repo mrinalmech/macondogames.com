@@ -2,6 +2,7 @@
 @use "copy" as *;
 @use "motion" as *;
 @use "tokens" as *;
+@use "tube" as *;
 @use "vcr-button" as *;
 
 // The files include clear space. The frame is the ink, so a narrow column
@@ -98,7 +99,7 @@ $shots-pair: 68rem;
   width: calc(#{$monitor-bezel-glass-w} / #{$monitor-bezel-w} * 100%);
   height: calc(#{$monitor-bezel-glass-h} / #{$monitor-bezel-h} * 100%);
   overflow: hidden;
-  background: #000;
+  @include tube-glass;
 }
 
 .picture {

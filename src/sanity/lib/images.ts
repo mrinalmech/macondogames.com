@@ -8,7 +8,8 @@ const assetQuery = `*[_id in $ids]{
   url,
   mimeType,
   "width": metadata.dimensions.width,
-  "height": metadata.dimensions.height
+  "height": metadata.dimensions.height,
+  "lqip": metadata.lqip
 }`;
 
 export type StoredAsset = SanityAsset & { _id: string };

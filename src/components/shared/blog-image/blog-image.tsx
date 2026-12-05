@@ -8,12 +8,12 @@ function keepsFrames(mimeType: string | null) {
 
 export function BlogImage({
   image,
-  priority = false,
+  preload = false,
   frame = false,
   sizes = "(min-width: 54rem) 45rem, 88vw",
 }: {
   image: SanityImage;
-  priority?: boolean;
+  preload?: boolean;
   frame?: boolean;
   // Only a framed picture fills its box, so only it reads this.
   sizes?: string;
@@ -36,9 +36,14 @@ export function BlogImage({
         : { width: asset.width, height: asset.height })}
       className={className}
       quality={90}
-      priority={priority}
+      preload={preload}
       // The optimizer flattens animation. GIFs and the animated webp stay whole.
       unoptimized={keepsFrames(asset.mimeType)}
+      // The blurred preview stands in while the file loads, so a frame around
+      // this picture need not wait for it (see frame-reveal.ts).
+      {...(asset.lqip
+        ? { placeholder: "blur" as const, blurDataURL: asset.lqip, "data-preview": "" }
+        : {})}
     />
   );
 }

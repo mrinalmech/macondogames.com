@@ -51,7 +51,7 @@ export default async function BlogPostPage({
           <BlogTitle />
           <div className={styles.layout}>
             <Article post={post} />
-            <Holder>
+            <Holder preload>
               {/* The feed refreshes on its own, outside the page cache. */}
               <Suspense fallback={null}>
                 <Feed />

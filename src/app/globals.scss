@@ -1,6 +1,7 @@
 @use "styles/theme";
 @use "styles/vcr-nav";
 @use "styles/recaptcha";
+@use "styles/frames";
 
 // The .css suffix makes Sass emit this as a plain CSS import. The Tailwind
 // loader expands it after Sass compiles the partials. Turbopack rebuilds this

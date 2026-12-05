@@ -15,48 +15,68 @@ const columnSizes = {
 
 export function Monitor({
   image,
-  priority = false,
+  preload = false,
   compact = false,
   sizes = columnSizes,
   control = null,
   children,
 }: {
   image?: SanityImage | null;
-  priority?: boolean;
+  // The monitor is in the first view. Every plate preloads together, so
+  // none waits on another. Pass the same to a ReadMore control.
+  preload?: boolean;
   // A card in a row: the text sits closer to the rails.
   compact?: boolean;
   sizes?: { bezel: string; screen: string };
   control?: ReactNode;
   children: ReactNode;
 }) {
+  // Two frames, each shown whole (see frame-reveal.ts): the bezel with its
+  // picture, and the housing. The post text in the housing stays visible.
   return (
     <div className={compact ? `${styles.stack} ${styles.compact}` : styles.stack}>
       {image?.asset?.url ? (
-        <span className={styles.monitor}>
-          <span className={styles.screen}>
-            <BlogImage image={image} priority={priority} frame sizes={sizes.screen} />
+        <span className={styles.monitor} data-frame="" suppressHydrationWarning>
+          <span className={styles.screen} data-part="">
+            <BlogImage image={image} preload={preload} frame sizes={sizes.screen} />
           </span>
           <Image
             src={monitor}
             alt=""
-            priority={priority}
-            fetchPriority={priority ? "high" : "auto"}
+            preload={preload}
             sizes={sizes.bezel}
+            data-part=""
             className={styles.bezel}
           />
         </span>
       ) : null}
-      <div className={styles.housing}>
+      <div className={styles.housing} data-frame="" suppressHydrationWarning>
         <div className={styles.cap} aria-hidden>
-          <Image src={housingTop} alt="" unoptimized className={styles.plate} />
+          <Image
+            src={housingTop}
+            alt=""
+            sizes={sizes.bezel}
+            quality={90}
+            preload={preload}
+            data-part=""
+            className={styles.plate}
+          />
         </div>
         <div className={styles.body}>
-          <span className={styles.railLeft} aria-hidden />
-          <span className={styles.railRight} aria-hidden />
+          <span className={styles.railLeft} data-part="" aria-hidden />
+          <span className={styles.railRight} data-part="" aria-hidden />
           {children}
         </div>
         <div className={styles.base}>
-          <Image src={housingBottom} alt="" unoptimized className={styles.plate} />
+          <Image
+            src={housingBottom}
+            alt=""
+            sizes={sizes.bezel}
+            quality={90}
+            preload={preload}
+            data-part=""
+            className={styles.plate}
+          />
           {control}
         </div>
       </div>

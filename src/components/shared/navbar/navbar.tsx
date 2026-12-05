@@ -28,7 +28,6 @@ function MenuGlyph({ open }: { open: boolean }) {
   );
 }
 
-const barFadeDistance = 80;
 // Gap between the M and the G, as a fraction of the logo image width.
 const logoGap = 74.5 / 137;
 // Where the open panel's left edge meets the bottom of the screen.
@@ -49,13 +48,15 @@ export function Navbar() {
 
   useLayoutEffect(() => {
     const fill = fillRef.current;
-    if (!fill) return;
+    // A scroll timeline in the module drives the fill where there is one.
+    if (!fill || CSS.supports("animation-timeline: scroll()")) return;
 
+    const fadeDistance = parseFloat(getComputedStyle(fill).getPropertyValue("--bar-fade"));
     let frame = 0;
     let current = Number.NaN;
 
     const apply = () => {
-      const next = Math.min(1, window.scrollY / barFadeDistance);
+      const next = Math.min(1, window.scrollY / fadeDistance);
       if (Math.abs(current - next) < 0.001) return;
       current = next;
       fill.style.setProperty("--bar-fill", String(next));

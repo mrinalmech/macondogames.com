@@ -3,6 +3,10 @@ import { companyLogo, downloads, gameLogo, shots } from "./assets";
 import monitor from "./monitor.webp";
 import styles from "./kit.module.scss";
 
+// Two across beside the factsheet, one across on a phone. The bezel and the
+// shot behind its glass paint at the same width.
+const shotSizes = "(min-width: 48rem) 25rem, 100vw";
+
 const features = [
   "Swap between Stormhammer, Nightblade, and Valkyrie, each with their own weapons and playstyle.",
   "Classic hand-drawn animation featuring frame-by-frame artwork that captures the iconic aesthetic of '80s Saturday-morning cartoons.",
@@ -52,17 +56,34 @@ export function Kit() {
         <ul className={styles.shots}>
           {shots.map((shot) => (
             <li key={shot.src}>
-              <a className={styles.shot} href={shot.src} target="_blank" rel="noreferrer">
-                <span className={styles.screen}>
+              {/* The shot and its bezel are one frame, shown whole (see frame-reveal.ts).
+                  The shot's blurred preview fills the glass until the file arrives. */}
+              <a
+                className={styles.shot}
+                href={shot.src}
+                target="_blank"
+                rel="noreferrer"
+                data-frame=""
+                suppressHydrationWarning
+              >
+                <span className={styles.screen} data-part="">
                   <Image
-                    src={shot.src}
+                    src={shot.image}
                     alt={shot.alt}
                     fill
-                    sizes="(min-width: 48rem) 25rem, 100vw"
+                    sizes={shotSizes}
+                    placeholder="blur"
+                    data-preview=""
                     className={styles.picture}
                   />
                 </span>
-                <Image src={monitor} alt="" className={styles.bezel} />
+                <Image
+                  src={monitor}
+                  alt=""
+                  sizes={shotSizes}
+                  data-part=""
+                  className={styles.bezel}
+                />
               </a>
             </li>
           ))}

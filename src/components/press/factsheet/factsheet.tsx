@@ -41,7 +41,7 @@ function FactValue({ value, href }: { value: string; href?: string }) {
 
 export function Factsheet() {
   return (
-    <Holder aside>
+    <Holder aside preload>
       <h2 className={styles.heading}>Factsheet</h2>
       <dl className={styles.facts}>
         {facts.map((fact) => (

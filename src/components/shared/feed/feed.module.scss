@@ -83,25 +83,28 @@
 }
 
 .frame,
-.image,
 .excerpt {
   grid-column: 1 / -1;
 }
 
-.frame,
-.image {
-  display: block;
-  aspect-ratio: 16 / 9;
-}
-
+// The slot holds the picture's 16:9 box and paints the glass until the
+// picture arrives. The border sits on the slot, so it shows from the start.
 .frame {
   position: relative;
+  display: block;
+  box-sizing: border-box;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid $signal;
+  @include tube-glass;
 }
 
 .image {
-  box-sizing: border-box;
+  position: absolute;
+  inset: 0;
+  display: block;
   width: 100%;
-  border: 1px solid $signal;
+  height: 100%;
   object-fit: cover;
   object-position: center;
 }

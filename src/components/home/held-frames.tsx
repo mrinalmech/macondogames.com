@@ -7,12 +7,14 @@ export function HeldFrames({
   className,
   sizes,
   loading,
+  fetchPriority,
 }: {
   frames: readonly StaticImageData[];
   first?: number;
   className: string;
   sizes?: string;
   loading?: "eager" | "lazy";
+  fetchPriority?: "high" | "low" | "auto";
 }) {
   return frames.map((frame, index) => (
     <Image
@@ -21,6 +23,7 @@ export function HeldFrames({
       alt=""
       sizes={sizes}
       loading={loading}
+      fetchPriority={fetchPriority}
       className={className}
       style={{ "--i": first + index } as CSSProperties}
     />

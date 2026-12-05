@@ -1,4 +1,3 @@
-import localFont from "next/font/local";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ChromeLetters } from "@/components/shared/chrome-letters/chrome-letters";
@@ -11,13 +10,6 @@ import { formatPublished } from "@/sanity/lib/format";
 import { loadPosts } from "@/sanity/lib/posts";
 import styles from "./latest-intel.module.scss";
 
-const commando = localFont({
-  src: "../features/commando.ttf",
-  variable: "--font-commando",
-  adjustFontFallback: false,
-  display: "swap",
-});
-
 const shown = 2;
 
 // Two across beside the tube, two across above it, then one column.
@@ -28,7 +20,7 @@ export async function LatestIntel() {
   const posts = (await loadPosts()).slice(0, shown);
 
   return (
-    <section className={`${styles.latest} ${commando.variable}`} aria-labelledby="latest-intel">
+    <section className={styles.latest} aria-labelledby="latest-intel">
       <div className={styles.inner}>
         <div className={styles.head}>
           <h2 id="latest-intel" className={chrome.heading}>

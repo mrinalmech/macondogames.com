@@ -5,6 +5,8 @@ export type SanityAsset = {
   mimeType: string | null;
   width: number | null;
   height: number | null;
+  // Sanity's blurred 20px preview, as a data URL. Painted while the file loads.
+  lqip: string | null;
 };
 
 export type SanityImage = {

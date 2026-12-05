@@ -121,11 +121,13 @@ export function PerspectiveGrid() {
   const skyRef = useRef<HTMLDivElement>(null);
   const coverRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
-  // Home fades once, the first time the grid is shown there. Press fades
-  // only if the grid has not faded in on any page yet.
-  const fadedAnywhere = useRef(false);
-  const fadedOnHome = useRef(false);
-  const committed = useRef<string | null>(null);
+  // The floor fades in once, with the hero intro, when the site opens on
+  // home with the hero in view (no data-midway, see src/lib/arrival.ts). Any
+  // other arrival shows it at once: a visit that lands below the hero,
+  // another page, or a later visit to home.
+  // undefined until the first route decides; null once no fade is left.
+  const fadeRoute = useRef<string | null | undefined>(undefined);
+  const faded = useRef(false);
 
   useLayoutEffect(() => {
     const page = document.querySelector<HTMLElement>("[data-page]");
@@ -139,14 +141,13 @@ export function PerspectiveGrid() {
     const showInstant = () => {
       svg.classList.add(styles.instant);
       svg.style.visibility = "visible";
-      if (!svg.classList.contains(styles.shown)) svg.classList.add(styles.shown);
+      svg.classList.add(styles.shown);
     };
 
     // Snap to clear, then drop the snap so the next paint can fade up.
     // A second pass on this visit must not do it again.
-    const fadeIn = (onHome: boolean) => {
-      fadedAnywhere.current = true;
-      if (onHome) fadedOnHome.current = true;
+    const fadeIn = () => {
+      faded.current = true;
       svg.classList.add(styles.instant);
       svg.classList.remove(styles.shown);
       svg.style.visibility = "visible";
@@ -169,15 +170,20 @@ export function PerspectiveGrid() {
     const floor = document.querySelector<HTMLElement>("[data-floor]");
     const onHome = !!hero && !!img && hero.getClientRects().length > 0;
     const floorVisible = !!floor && floor.getClientRects().length > 0;
-    const onPress = !onHome && floorVisible;
-    if ((onHome && !fadedOnHome.current) || (onPress && !fadedAnywhere.current)) {
-      committed.current = pathname;
+    const onFloor = !onHome && floorVisible;
+    // The first route decides. Leaving it gives up a fade that has not run.
+    // A second pass on the same route keeps the choice.
+    if (fadeRoute.current === undefined) {
+      // The scroll position may not be restored yet, so it cannot decide.
+      const midway = document.documentElement.hasAttribute("data-midway");
+      fadeRoute.current = onHome && !midway ? pathname : null;
+    } else if (fadeRoute.current !== pathname) {
+      fadeRoute.current = null;
     }
-    // This visit already chose to fade. A second pass must not cancel it.
-    const fadingHere = committed.current === pathname;
+    const fadingHere = fadeRoute.current === pathname && !faded.current;
 
     if (!onHome) {
-      if (!onPress) {
+      if (!onFloor) {
         conceal();
         return;
       }
@@ -187,18 +193,13 @@ export function PerspectiveGrid() {
         const viewWidth = svg.clientWidth;
         const viewHeight = svg.clientHeight;
         if (viewWidth > 0 && viewHeight > 0) drawGrid(svg, viewWidth, viewHeight);
-        if (fadingHere) {
-          if (!fadedAnywhere.current) fadeIn(false);
-          else svg.style.visibility = "visible";
-        } else showInstant();
       };
       const schedule = () => {
         cancelAnimationFrame(frame);
         frame = requestAnimationFrame(draw);
       };
 
-      if (!fadingHere) showInstant();
-      else if (fadedAnywhere.current) svg.style.visibility = "visible";
+      showInstant();
       schedule();
       const observer = new ResizeObserver(schedule);
       observer.observe(svg);
@@ -219,12 +220,11 @@ export function PerspectiveGrid() {
     if (!hero || !img) return;
 
     if (!fadingHere) showInstant();
-    else if (fadedOnHome.current) svg.style.visibility = "visible";
 
     const reveal = () => {
-      if (!fadingHere || fadedOnHome.current) return;
+      if (!fadingHere || faded.current) return;
       const intro = hero.getAttribute("data-intro");
-      if (intro === "play" || (reduceMotion && intro === "copy")) fadeIn(true);
+      if (intro === "play" || (reduceMotion && intro === "copy")) fadeIn();
     };
 
     const introObserver = new MutationObserver(reveal);
@@ -249,11 +249,11 @@ export function PerspectiveGrid() {
       place(cover, top, height);
       cover.style.clipPath = `inset(0 0 ${Math.max(0, height - crown)}px 0)`;
       sky.dataset.ready = "";
-      // The plane is fixed to the viewport. The page scrolls across it.
+      // The plane is pinned to the view. The page scrolls across it.
       const viewWidth = svg.clientWidth;
       const viewHeight = svg.clientHeight;
       if (viewWidth > 0 && viewHeight > 0) drawGrid(svg, viewWidth, viewHeight);
-      if (fadedOnHome.current || !fadingHere) svg.style.visibility = "visible";
+      if (!fadingHere || faded.current) svg.style.visibility = "visible";
     };
 
     const schedule = () => {
@@ -289,7 +289,9 @@ export function PerspectiveGrid() {
   return (
     <>
       <div ref={skyRef} className={styles.sky} aria-hidden="true" />
-      <svg ref={svgRef} className={styles.grid} aria-hidden="true" />
+      <div className={styles.floor} aria-hidden="true">
+        <svg ref={svgRef} className={styles.grid} />
+      </div>
       <div ref={coverRef} className={styles.cover} aria-hidden="true" />
     </>
   );
