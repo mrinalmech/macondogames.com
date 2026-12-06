@@ -15,6 +15,11 @@ test("the blog lists every published post, each linking to its page", async ({ p
 });
 
 test("a post opens from the list with its title, cover, and body", async ({ page }) => {
+  // The image optimizer works through one request at a time. On a fresh
+  // build its cache is empty, and the other workers' pages queue dozens of
+  // pictures in front of this one, so a picture here can wait many seconds.
+  // This test proves the pictures are real, not how fast they arrive.
+  test.slow();
   await page.goto("/blog");
   const card = page.getByRole("listitem").filter({ has: page.getByRole("heading", { level: 2 }) }).first();
   const title = (await card.getByRole("heading", { level: 2 }).textContent())!.trim();
@@ -36,7 +41,13 @@ test("a post opens from the list with its title, cover, and body", async ({ page
   for (const image of await images.all()) {
     await image.scrollIntoViewIfNeeded();
     // A lazy picture picks its file once it comes into view.
-    await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.currentSrc)).not.toBe("");
+    const html = await image.evaluate((img) => img.outerHTML.slice(0, 200));
+    await expect
+      .poll(() => image.evaluate((img: HTMLImageElement) => img.currentSrc), {
+        message: `no file chosen for ${html}`,
+        timeout: 15_000,
+      })
+      .not.toBe("");
     sources.add(await image.evaluate((img: HTMLImageElement) => img.currentSrc));
   }
 
