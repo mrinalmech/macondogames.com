@@ -44,6 +44,8 @@ const csp = {
   // and GA sends some hits as image requests.
   "img-src": ["'self'", "data:", "blob:", "https:"],
   "font-src": ["'self'"],
+  // The blog's clips play from Sanity's CDN.
+  "media-src": ["'self'", "https://cdn.sanity.io"],
   "connect-src": [
     "'self'",
     // The dev server's hot-reload socket.

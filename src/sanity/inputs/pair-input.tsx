@@ -7,7 +7,9 @@ function field(members: ObjectMember[], name: string) {
   return members.find((member) => member.kind === "field" && member.name === name);
 }
 
-export function ImagePairInput(props: ObjectInputProps) {
+// Image pairs and video pairs: the left and right fields side by side, with
+// the caption under them.
+export function PairInput(props: ObjectInputProps) {
   const {
     members,
     renderAnnotation,

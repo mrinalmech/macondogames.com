@@ -14,6 +14,13 @@ export type SanityImage = {
   asset: SanityAsset | null;
 };
 
+export type SanityVideo = {
+  description: string | null;
+  // The MP4 on Sanity's CDN.
+  src: string | null;
+  poster: SanityAsset | null;
+};
+
 export type PostCard = {
   _id: string;
   title: string;

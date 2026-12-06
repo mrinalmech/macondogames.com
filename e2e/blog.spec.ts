@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import { blogPostPaths, expect, test } from "./fixtures";
 
 // Posts come from the live dataset, so the tests find them through the
@@ -103,4 +104,62 @@ test("the blog stays on screen when code it loads later fails to arrive", async 
   await expect(page).toHaveTitle(/^Blog \| Macondo Games$/);
   await expect(page.getByRole("main")).toBeVisible();
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+});
+
+// The live dataset decides which posts have clips, so the tests find one.
+async function postWithClip(page: Page) {
+  for (const path of await blogPostPaths(page)) {
+    const html = await (await page.request.get(path)).text();
+    if (html.includes("<video")) return path;
+  }
+  return null;
+}
+
+test.describe("a post's clips", () => {
+  test.slow();
+
+  test("play once they come into view, from a real MP4", async ({ page }) => {
+    const path = await postWithClip(page);
+    test.skip(!path, "no post has a clip");
+
+    await page.goto(path!);
+    const clips = page.locator("article video");
+    const last = clips.last();
+    // A clip far down the page downloads nothing yet.
+    expect(await last.evaluate((clip: HTMLVideoElement) => clip.readyState)).toBe(0);
+
+    const first = clips.first();
+    await first.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() => first.evaluate((clip: HTMLVideoElement) => !clip.paused && clip.currentTime > 0), {
+        timeout: 20_000,
+      })
+      .toBe(true);
+
+    const src = await first.locator("source").getAttribute("src");
+    const response = await page.request.head(src!);
+    expect(response.status()).toBe(200);
+    expect(response.headers()["content-type"]).toBe("video/mp4");
+
+    // The clip reads as a picture with its description.
+    await expect(first.locator("xpath=..")).toHaveAttribute("role", "img");
+    await expect(first.locator("xpath=..")).toHaveAttribute("aria-label", /\S/);
+  });
+
+  test("hold still on the poster under reduced motion", async ({ page }) => {
+    const path = await postWithClip(page);
+    test.skip(!path, "no post has a clip");
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(path!);
+    const first = page.locator("article video").first();
+    await first.scrollIntoViewIfNeeded();
+    const poster = first.locator("xpath=../img");
+    await expect(poster).toBeVisible();
+    await expect.poll(() => poster.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+
+    // Long enough for a clip that was going to start to have started.
+    await page.waitForTimeout(1500);
+    expect(await first.evaluate((clip: HTMLVideoElement) => clip.paused && clip.readyState === 0)).toBe(true);
+  });
 });
