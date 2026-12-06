@@ -32,6 +32,29 @@ test.describe("home page arrival", () => {
     await expect(page.locator("[data-hero]")).toHaveAttribute("data-intro", "scene");
   });
 
+  // The hold sat in front of the home page's largest paint on a throttled
+  // phone. A phone waits a third as long for a slow first frame.
+  test("a phone stops holding for a slow first frame sooner", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.route(/\/_next\/image\?url=%2F_next%2Fstatic%2Fmedia%2Fmonitor/, () => {});
+    await page.addInitScript(() => {
+      document.addEventListener("DOMContentLoaded", () => {
+        const hero = document.querySelector("[data-hero]")!;
+        const parsed = performance.now();
+        new MutationObserver(() => {
+          if (hero.getAttribute("data-intro") !== "hold") {
+            (window as unknown as { held: number }).held ??= performance.now() - parsed;
+          }
+        }).observe(hero, { attributes: true, attributeFilter: ["data-intro"] });
+      });
+    });
+
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+
+    await expect(page.locator("[data-hero]")).not.toHaveAttribute("data-intro", "hold");
+    expect(await page.evaluate(() => (window as unknown as { held: number }).held)).toBeLessThan(700);
+  });
+
   test("a fresh visit holds the page for the hero's opening, then shows it", async ({ page }) => {
     await page.goto("/");
 

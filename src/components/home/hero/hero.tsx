@@ -4,7 +4,7 @@ import Image, { getImageProps } from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { flushSync, preload } from "react-dom";
 import { HeldFrames } from "@/components/home/held-frames";
-import { heroHoldCeilingMs } from "@/lib/hero-opening";
+import { heroHoldCeilingMs, heroPhoneHoldCeilingMs, heroPhoneQuery } from "@/lib/hero-opening";
 import { site } from "@/lib/site";
 import l1 from "./l1.png";
 import l2 from "./l2.png";
@@ -151,7 +151,9 @@ export function Hero() {
     }
 
     let cancelled = false;
-    const ceiling = holdCeiling(heroHoldCeilingMs);
+    const ceiling = holdCeiling(
+      window.matchMedia(heroPhoneQuery).matches ? heroPhoneHoldCeilingMs : heroHoldCeilingMs,
+    );
     // The visible frame is the shade, the lights, the bezel, and the opening
     // shot. The wordmark catches up during the scene fade. The reel and the
     // shine frames mount at "play", which is when they become visible.

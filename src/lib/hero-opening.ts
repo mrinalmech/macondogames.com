@@ -4,6 +4,13 @@
 // long regardless. hero.tsx reads the same ceiling.
 export const heroHoldCeilingMs = 1000;
 
+// A phone gives up sooner. The hold sat in front of the home page's largest
+// paint on a throttled phone, and the order stays the same: the monitor
+// frame still shows whole (frame-reveal.ts), and the copy still follows the
+// scene. Below this width the hero scales down with the window.
+export const heroPhoneQuery = "(max-width: 810px)";
+export const heroPhoneHoldCeilingMs = 300;
+
 // Waiting for hydration put the whole JavaScript bundle in front of the
 // home page's largest paint, about 8.6 seconds on a throttled phone. This
 // starts the scene fade from the server's markup instead: it moves the hero
@@ -29,7 +36,10 @@ export const heroOpeningScript = `(() => {
       const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
       hero.setAttribute("data-intro", reduce ? "copy" : "scene");
     };
-    const timer = setTimeout(open, ${heroHoldCeilingMs});
+    const ceiling = matchMedia(${JSON.stringify(heroPhoneQuery)}).matches
+      ? ${heroPhoneHoldCeilingMs}
+      : ${heroHoldCeilingMs};
+    const timer = setTimeout(open, ceiling);
 
     const ready = (img) =>
       (img.complete
