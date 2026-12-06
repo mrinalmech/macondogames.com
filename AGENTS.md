@@ -126,6 +126,8 @@ A content picture gets a preview. For a Sanity image, pass `metadata.lqip` as `b
 
 Load in view order. A picture in the first view takes `preload`. Do not use `priority`, and do not combine `preload` with `loading` or `fetchPriority`. Every piece of a first-view frame preloads with it, so no piece waits on another. Everything else stays lazy. A picture that shows only under the pointer, or is decoration, takes `fetchPriority="low"`. Examples are the button faces and the sparkle frames.
 
+A looping clip in a post is a Video block (an MP4 and a poster still), not a GIF. It downloads nothing until it nears the viewport, and under reduced motion it shows the poster and never plays. `scripts/gifs-to-video.ts` converts a post's GIFs into Video blocks.
+
 Keep `unoptimized` for files the optimizer would break, such as an animated GIF or WebP. A large still picture goes through the optimizer. The hero bezel went from 765 KB to 176 KB that way.
 
 ## Unused styles

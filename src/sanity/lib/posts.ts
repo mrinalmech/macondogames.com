@@ -2,7 +2,7 @@ import type { PortableTextBlock } from "@portabletext/types";
 import { loadImageAssets, type StoredAsset } from "@/sanity/lib/images";
 import { cachedSanity } from "@/sanity/lib/live";
 import { postQuery, postSlugsQuery, postsQuery, sitemapPostsQuery } from "@/sanity/lib/queries";
-import type { Post, PostCard, SanityAsset, SanityImage } from "@/sanity/types";
+import type { Post, PostCard, SanityAsset, SanityImage, SanityVideo } from "@/sanity/types";
 
 type ImageRef = {
   alt: string | null;
@@ -18,11 +18,21 @@ type RawPost = Omit<Post, "cover" | "body"> & {
   body: PortableTextBlock[] | null;
 };
 
+type VideoRef = Omit<SanityVideo, "poster"> & {
+  poster: ImageRef | null;
+};
+
 type ImageBlock = PortableTextBlock & {
   asset?: { _ref?: string } | null;
   left?: ImageRef | null;
   right?: ImageRef | null;
 };
+
+type VideoBlock = PortableTextBlock &
+  Partial<VideoRef> & {
+    left?: VideoRef | null;
+    right?: VideoRef | null;
+  };
 
 function assetMap(assets: StoredAsset[]) {
   const byId = new Map<string, SanityAsset>();
@@ -54,6 +64,16 @@ function hydrateImage(image: ImageRef | null, assets: Map<string, SanityAsset>):
   };
 }
 
+function hydrateVideo(video: VideoRef | null, assets: Map<string, SanityAsset>): SanityVideo | null {
+  if (!video) return null;
+
+  return {
+    description: video.description ?? null,
+    src: video.src ?? null,
+    poster: resolved(video.poster?.asset?._ref, assets),
+  };
+}
+
 function refsInBody(body: PortableTextBlock[] | null) {
   const ids: Array<string | null | undefined> = [];
 
@@ -62,6 +82,11 @@ function refsInBody(body: PortableTextBlock[] | null) {
     if (image._type === "image") ids.push(image.asset?._ref);
     if (image._type === "imagePair") {
       ids.push(image.left?.asset?._ref, image.right?.asset?._ref);
+    }
+    const video = block as VideoBlock;
+    if (video._type === "video") ids.push(video.poster?.asset?._ref);
+    if (video._type === "videoPair") {
+      ids.push(video.left?.poster?.asset?._ref, video.right?.poster?.asset?._ref);
     }
   }
 
@@ -81,6 +106,17 @@ function hydrateBody(body: PortableTextBlock[] | null, assets: Map<string, Sanit
         ...image,
         left: hydrateImage(image.left ?? null, assets),
         right: hydrateImage(image.right ?? null, assets),
+      };
+    }
+    const video = block as VideoBlock;
+    if (video._type === "video") {
+      return { ...video, poster: resolved(video.poster?.asset?._ref, assets) };
+    }
+    if (video._type === "videoPair") {
+      return {
+        ...video,
+        left: hydrateVideo(video.left ?? null, assets),
+        right: hydrateVideo(video.right ?? null, assets),
       };
     }
     return block;

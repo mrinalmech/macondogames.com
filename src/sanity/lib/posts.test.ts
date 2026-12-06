@@ -77,6 +77,60 @@ describe("loadPost", () => {
     ]);
   });
 
+  it("fills in each clip's poster, alone and in a pair, and keeps its file", async () => {
+    const clip = (name: string) => `https://cdn.sanity.io/files/p/production/${name}.mp4`;
+    sanityReturns({
+      _id: "post-3",
+      title: "Walk cycles",
+      slug: "walk-cycles",
+      cover: null,
+      body: [
+        {
+          _type: "video",
+          _key: "a",
+          caption: "A walk",
+          description: "A soldier walking",
+          src: clip("walk"),
+          poster: { asset: { _ref: "image-walk" } },
+        },
+        {
+          _type: "videoPair",
+          _key: "b",
+          caption: null,
+          left: { description: "Run", src: clip("run"), poster: { asset: { _ref: "image-run" } } },
+          right: { description: "Jump", src: clip("jump"), poster: { asset: { _ref: "image-gone" } } },
+        },
+      ],
+    });
+
+    const post = await loadPost("walk-cycles");
+
+    expect(loadImageAssets).toHaveBeenCalledWith([
+      undefined,
+      "image-walk",
+      "image-run",
+      "image-gone",
+    ]);
+    expect(post?.body).toEqual([
+      {
+        _type: "video",
+        _key: "a",
+        caption: "A walk",
+        description: "A soldier walking",
+        src: clip("walk"),
+        poster: hydrated("image-walk"),
+      },
+      {
+        _type: "videoPair",
+        _key: "b",
+        caption: null,
+        left: { description: "Run", src: clip("run"), poster: hydrated("image-run") },
+        // A deleted poster leaves the clip without one; the page skips it.
+        right: { description: "Jump", src: clip("jump"), poster: null },
+      },
+    ]);
+  });
+
   it("returns null for a slug with no post", async () => {
     sanityReturns(null);
     expect(await loadPost("missing")).toBeNull();
