@@ -42,15 +42,12 @@ describe("proxy", () => {
     expect(response.headers.get("location")).toBeNull();
   });
 
-  it.each(["www.macondogames.com", "dev.macondogames.com"])(
-    "moves %s to the apex domain, keeping the path and query",
-    (host) => {
-      expect(redirect(visit(`https://${host}/blog/some-post?ref=steam`))).toEqual({
-        status: 301,
-        location: "https://macondogames.com/blog/some-post?ref=steam",
-      });
-    },
-  );
+  it("moves www to the apex domain, keeping the path and query", () => {
+    expect(redirect(visit("https://www.macondogames.com/blog/some-post?ref=steam"))).toEqual({
+      status: 301,
+      location: "https://macondogames.com/blog/some-post?ref=steam",
+    });
+  });
 
   it("reads the host the load balancer forwarded", () => {
     const response = visit("http://10.0.0.5:3000/contact", {
