@@ -201,6 +201,11 @@ test.describe("the hero bezel", () => {
         return box.left + 1133 * scale <= 0 && box.left + 2273 * scale >= document.documentElement.clientWidth;
       });
       if (file === "monitor-narrow") expect(covered).toBe(true);
+
+      // The opening also waits for the wall shade, hand-encoded as AVIF at a
+      // fifth of what the optimizer made of it.
+      const shade = page.locator("[data-hero] picture img:not([data-bezel])");
+      await expect.poll(() => shade.evaluate((img: HTMLImageElement) => img.currentSrc)).toMatch(/wallshade\.[^/]+\.avif$/);
     });
   }
 });
