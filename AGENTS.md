@@ -125,7 +125,7 @@ A picture built from several pieces shows whole or not at all, and so does every
 
 A content picture gets a preview. For a Sanity image, pass `metadata.lqip` as `blurDataURL`. For a static import, use `placeholder="blur"`.
 
-Load in view order. A picture in the first view takes `preload`. Do not use `priority`, and do not combine `preload` with `loading` or `fetchPriority`. Every piece of a first-view frame preloads with it, so no piece waits on another. Everything else stays lazy. A picture that shows only under the pointer, or is decoration, takes `fetchPriority="low"`. Examples are the button faces and the sparkle frames.
+Load in view order. A picture in the first view takes `preload`. Do not use `priority`, and do not combine `preload` with `loading` or `fetchPriority`. Every piece of a first-view frame preloads with it, so no piece waits on another. A first-view picture inside a frame that has a blurred preview (`data-preview`) is the exception: the frame does not wait for it, so it loads eagerly with `fetchPriority="low"` instead of preloading, and the pieces the frame waits for go first. `BlogImage` does this for a monitor cover. Everything else stays lazy. A picture that shows only under the pointer, or is decoration, takes `fetchPriority="low"`. Examples are the button faces and the sparkle frames.
 
 A looping clip in a post is a Video block (an MP4 and a poster still), not a GIF. It downloads nothing until it nears the viewport, and under reduced motion it shows the poster and never plays. `scripts/gifs-to-video.ts` converts a post's GIFs into Video blocks.
 

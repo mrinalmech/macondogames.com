@@ -23,6 +23,14 @@ export function BlogImage({
   if (!asset?.url || !asset.width || !asset.height) return null;
 
   const gif = asset.mimeType === "image/gif";
+  // A first-view picture with a preview is not waited on by its frame, so it
+  // must not take bandwidth from the pieces that are. It still loads at once,
+  // behind them, instead of preloading ahead of them.
+  const loading = !preload
+    ? {}
+    : asset.lqip
+      ? { loading: "eager" as const, fetchPriority: "low" as const }
+      : { preload: true };
   const className = [styles.image, gif ? styles.gif : null, frame ? styles.frame : null]
     .filter(Boolean)
     .join(" ");
@@ -36,7 +44,7 @@ export function BlogImage({
         : { width: asset.width, height: asset.height })}
       className={className}
       quality={90}
-      preload={preload}
+      {...loading}
       // The optimizer flattens animation. GIFs and the animated webp stay whole.
       unoptimized={keepsFrames(asset.mimeType)}
       // The blurred preview stands in while the file loads, so a frame around
