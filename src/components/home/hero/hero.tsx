@@ -168,7 +168,10 @@ export function Hero() {
           data-first-frame=""
           className={`${styles.l1} ${styles.flip}`}
         />
-        <div className={styles.monitor}>
+        {/* One frame, shown whole (see frame-reveal.ts). The scene can fade in
+            at the hold ceiling while the bezel is still loading, and the shot
+            must not show on its own. */}
+        <div className={styles.monitor} data-frame="" suppressHydrationWarning>
           <div className={styles.screen} aria-hidden>
             <Image
               src={openingShot}
@@ -176,6 +179,7 @@ export function Hero() {
               sizes="620px"
               preload
               data-first-frame=""
+              data-part=""
               className={styles.shot}
             />
             {intro === "play"
@@ -202,6 +206,7 @@ export function Hero() {
             preload
             data-bezel
             data-first-frame=""
+            data-part=""
             className={styles.bezel}
           />
         </div>

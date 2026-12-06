@@ -111,7 +111,7 @@ A `quality` other than 75 must be listed in `images.qualities`. Logos use 90, wh
 
 Every picture holds its box before it loads. A static import or `width` and `height` set the box. A `fill` picture needs a frame that sets it. An empty frame paints `tube-glass` from `_tube.scss`, not black.
 
-A picture built from several pieces shows whole or not at all. Examples are a bezel and its screen, the holder sheets, and the monitor housing. Put `data-frame` and `suppressHydrationWarning` on the wrapper, and `data-part` on each piece. `src/lib/frame-reveal.ts` holds the frame until every piece has loaded. A piece with a blurred preview also takes `data-preview`, so the frame does not wait for the full file.
+A picture built from several pieces shows whole or not at all, and so does everything inside it. Examples are the blog monitor (housing, bezel, cover, and the post's text), the home hero's monitor and its screenshot, the Steam card's rails, and the holder sheets. Nothing in a container shows before the container. Put `data-frame` and `suppressHydrationWarning` on the outermost wrapper, and `data-part` on each piece. `src/lib/frame-reveal.ts` hides the whole frame, contents included, until every piece has loaded. A background image cannot be a piece, so a container painted from a picture uses an `Image` with `data-part`. A piece with a blurred preview also takes `data-preview`, so the frame does not wait for the full file.
 
 ```tsx
 <span className={styles.monitor} data-frame="" suppressHydrationWarning>

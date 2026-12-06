@@ -3,11 +3,13 @@
 // assembles itself on screen. This holds a frame's parts back until every
 // image among them has loaded, then shows them together.
 //
-// Markup: data-frame on the frame, data-part on each element to hold back.
-// The images waited on are the parts that are images and the images inside
-// parts. Anything else in the frame, such as post text, stays visible. An
-// image marked data-preview paints a blurred copy of itself while it loads,
-// so the frame shows without waiting for it.
+// Markup: data-frame on the frame, data-part on the frame's own images. The
+// images waited on are the parts that are images and the images inside
+// parts. The whole frame is held, with everything in it: post text and
+// pictures inside a container never show before the container. Pictures in
+// the content are not waited on. An image marked data-preview paints a
+// blurred copy of itself while it loads, so the frame shows without waiting
+// for it.
 //
 // The root layout inlines this in <head>, so it runs while the page is parsed
 // and holds a frame back before its first paint. Without JavaScript nothing is
@@ -41,8 +43,7 @@ export const frameRevealScript = `(() => {
   const show = (frame) => {
     pending.delete(frame);
     frame.removeAttribute("data-pending");
-    // The fade only belongs to the reveal. Dropping it afterwards keeps the
-    // read-more plate's hover swap instant.
+    // The fade only belongs to the reveal.
     if (frame.hasAttribute("data-slow")) {
       setTimeout(() => frame.removeAttribute("data-slow"), fadeDoneMs);
     }
