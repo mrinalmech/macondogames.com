@@ -5,7 +5,7 @@ import styles from "./factsheet.module.scss";
 const facts = [
   { label: "Developer", value: "Macondo Games" },
   { label: "Release date", value: "TBA" },
-  { label: "Platforms", value: "PC", href: "https://store.steampowered.com/app/1073970/" },
+  { label: "Platforms", value: "PC", href: site.featuredGame.steamUrl },
   { label: "Website", value: "macondogames.com", href: "https://macondogames.com" },
   { label: "Email", value: site.email, href: `mailto:${site.email}` },
 ];

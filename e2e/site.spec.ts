@@ -149,6 +149,36 @@ test.describe("pages and links", () => {
     expect(broken).toEqual([]);
   });
 
+  // Search engines and AI answer tools read these to say what the site is.
+  test("the home page, the press page, and every post describe themselves to crawlers", async ({
+    page,
+  }) => {
+    const nodes = async () => {
+      const blocks = await page
+        .locator('script[type="application/ld+json"]')
+        .evaluateAll((scripts) => scripts.map((script) => script.textContent ?? ""));
+      expect(blocks).toHaveLength(1);
+      return JSON.parse(blocks[0])["@graph"] as Record<string, unknown>[];
+    };
+
+    for (const path of ["/", "/press"]) {
+      await page.goto(path);
+      const graph = await nodes();
+      expect(graph.map((node) => node["@type"]), path).toEqual(
+        expect.arrayContaining(["Organization", "VideoGame"]),
+      );
+    }
+
+    for (const path of await blogPostPaths(page)) {
+      await page.goto(path);
+      const post = (await nodes()).find((node) => node["@type"] === "BlogPosting");
+      // The post's own title, under the blog's h1.
+      const title = page.getByRole("main").getByRole("heading", { level: 2 }).first();
+      expect(post?.headline, path).toBe((await title.textContent())?.trim());
+      expect(post?.url, path).toBe(`https://macondogames.com${path}`);
+    }
+  });
+
   test("robots.txt points crawlers at the sitemap and away from the Studio", async ({ request }) => {
     const robots = await (await request.get("/robots.txt")).text();
     expect(robots).toContain("Sitemap: https://macondogames.com/sitemap.xml");

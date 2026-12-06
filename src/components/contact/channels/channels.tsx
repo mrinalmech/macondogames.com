@@ -5,7 +5,7 @@ import styles from "./channels.module.scss";
 const channels = [
   { label: "Email", value: site.email, href: `mailto:${site.email}` },
   { label: "Community", value: "Discord", href: "https://discord.gg/qVBvuy7Ny3" },
-  { label: "Wishlist", value: "Steam", href: "https://store.steampowered.com/app/1073970/" },
+  { label: "Wishlist", value: "Steam", href: site.featuredGame.steamUrl },
 ];
 
 export function Channels() {

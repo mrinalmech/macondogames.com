@@ -26,6 +26,7 @@ export const postQuery = `*[_type == "post" && slug.current == $slug][0] {
   title,
   "slug": slug.current,
   publishedAt,
+  "updatedAt": _updatedAt,
   excerpt,
   postedBy,
   cover ${image},
