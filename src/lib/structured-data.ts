@@ -5,7 +5,8 @@ import { site, socialLinks } from "@/lib/site";
 // Schema.org data for search engines and AI answer tools, written into each
 // page as JSON-LD. The home page describes the studio and its game, the press
 // page the game, and each blog post itself. The facts come from the same
-// sources the pages show, so the two cannot drift apart.
+// sources the pages show, so the two cannot drift apart. The home page also
+// names the site itself, which search results show beside its pages.
 
 type Thing = { "@type": string; [key: string]: unknown };
 
@@ -13,6 +14,18 @@ const absolute = (path: string) => new URL(path, site.url).href;
 
 const organizationId = `${site.url}/#organization`;
 const gameId = `${site.url}/#game`;
+const websiteId = `${site.url}/#website`;
+const steamUrl = site.featuredGame.steamUrl;
+
+export function webSite(): Thing {
+  return {
+    "@type": "WebSite",
+    "@id": websiteId,
+    name: site.name,
+    url: site.url,
+    publisher: { "@id": organizationId },
+  };
+}
 
 export function organization(): Thing {
   return {
@@ -27,7 +40,9 @@ export function organization(): Thing {
       width: companyLogo.width,
       height: companyLogo.height,
     },
-    sameAs: socialLinks.map((link) => link.href),
+    // The footer lists the game's Steam page among the studio's profiles, but
+    // it is the game's page, so the game claims it instead.
+    sameAs: socialLinks.map((link) => link.href).filter((href) => href !== steamUrl),
   };
 }
 
@@ -39,7 +54,8 @@ export function videoGame(): Thing {
     description: site.featuredGame.description,
     genre: ["Run and gun", "Platformer"],
     gamePlatform: "PC",
-    url: site.featuredGame.steamUrl,
+    url: steamUrl,
+    sameAs: [steamUrl],
     image: [gameLogo.src, ...shots.map((shot) => shot.src)].map(absolute),
     author: { "@id": organizationId },
     publisher: { "@id": organizationId },
@@ -59,7 +75,9 @@ export function blogPosting(post: Post): Thing {
     description: post.excerpt ?? undefined,
     datePublished: post.publishedAt,
     dateModified: post.updatedAt ?? undefined,
-    author: post.postedBy ? { "@type": "Person", name: post.postedBy } : { "@id": organizationId },
+    author: post.postedBy
+      ? { "@type": "Person", name: post.postedBy, worksFor: { "@id": organizationId } }
+      : { "@id": organizationId },
     publisher: { "@id": organizationId },
     image: cover?.url
       ? {
