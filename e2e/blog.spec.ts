@@ -79,3 +79,28 @@ test("an unknown post shows the 404 page and is kept out of search", async ({ pa
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("404: Page not found");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
 });
+
+test("the blog stays on screen when code it loads later fails to arrive", async ({ page }) => {
+  // <SanityLive> fetches its client code after the page has loaded. On a
+  // busy server that chunk timed out, and the error replaced the whole page
+  // with Next's bare error document. Every chunk the page's own HTML does
+  // not name is refused here.
+  const html = await (await page.request.get("/blog")).text();
+  const refused: string[] = [];
+  await page.route("**/_next/static/chunks/*.js", (route) => {
+    const file = new URL(route.request().url()).pathname.split("/").pop()!;
+    if (html.includes(file)) return route.continue();
+    refused.push(file);
+    return route.abort();
+  });
+
+  await page.goto("/blog");
+  await expect.poll(() => refused.length, { message: "no chunk was loaded after the page" }).toBeGreaterThan(0);
+  // Give a failed load time to reach the page.
+  await page.waitForLoadState("networkidle");
+
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page).toHaveTitle(/^Blog \| Macondo Games$/);
+  await expect(page.getByRole("main")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+});

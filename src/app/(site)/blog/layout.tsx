@@ -1,3 +1,4 @@
+import { LiveBoundary } from "@/components/blog/live-boundary/live-boundary";
 import { SanityLive } from "@/sanity/lib/live";
 
 // Only the blog reads Sanity, so only the blog listens for new posts. On the
@@ -6,7 +7,9 @@ export default function BlogLayout({ children }: LayoutProps<"/blog">) {
   return (
     <>
       {children}
-      <SanityLive includeDrafts={false} />
+      <LiveBoundary>
+        <SanityLive includeDrafts={false} />
+      </LiveBoundary>
     </>
   );
 }
