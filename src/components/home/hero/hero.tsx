@@ -1,8 +1,8 @@
 "use client";
 
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { flushSync } from "react-dom";
+import { flushSync, preload } from "react-dom";
 import { HeldFrames } from "@/components/home/held-frames";
 import { heroHoldCeilingMs } from "@/lib/hero-opening";
 import { site } from "@/lib/site";
@@ -11,6 +11,7 @@ import l2 from "./l2.png";
 import { logoShineFrames } from "./logo/frames";
 import logo from "./logo/logo.png";
 import monitor from "./monitor.webp";
+import monitorNarrow from "./monitor-narrow.webp";
 import shot0 from "./screenshots/0.png";
 import shot1 from "./screenshots/1.png";
 import shot2 from "./screenshots/2.png";
@@ -64,6 +65,39 @@ function whenFaded(element: HTMLElement) {
     const duration = Number.parseFloat(getComputedStyle(element).transitionDuration);
     const timer = window.setTimeout(finish, (Number.isFinite(duration) ? duration : 0.8) * 1000 + 80);
   });
+}
+
+// The bezel is 3406px wide and centered, and a window narrower than this shows
+// at most its middle 1079px (below 810px the hero scales, still showing 810px
+// of it). monitor-narrow.webp is the same picture with the wings outside the
+// middle 1140px made clear, so a phone downloads about a quarter of the file
+// for the same view. Same size, so the layout and every reader of
+// [data-bezel] see one picture.
+// The canvas is 3406px wide at --scale, which is 1 from 810px up and shrinks
+// with the width below that. At the default quality the 3840px copy is about
+// 110 KB, against 780 KB at 90, so the bezel arrives with the rest of the
+// first frame.
+const bezelSizes = "(max-width: 810px) 420vw, 3406px";
+const narrowBezel = "(max-width: 1079px)";
+const wideBezel = "(min-width: 1080px)";
+
+function Bezel() {
+  const { props: wide } = getImageProps({ src: monitor, alt: "", sizes: bezelSizes, loading: "eager" });
+  const {
+    props: { srcSet: narrow, src: narrowSrc },
+  } = getImageProps({ src: monitorNarrow, alt: "", sizes: bezelSizes });
+  // Each width preloads only its own copy. next/image's preload prop has no
+  // media query, so it would fetch both.
+  preload(wide.src, { as: "image", imageSrcSet: wide.srcSet, imageSizes: bezelSizes, media: wideBezel });
+  preload(narrowSrc, { as: "image", imageSrcSet: narrow, imageSizes: bezelSizes, media: narrowBezel });
+
+  return (
+    // The picture element only picks the file. The img keeps the layout.
+    <picture className={styles.bezelPicture}>
+      <source media={narrowBezel} srcSet={narrow} sizes={bezelSizes} />
+      <img {...wide} alt="" data-bezel="" data-first-frame="" data-part="" className={styles.bezel} />
+    </picture>
+  );
 }
 
 export function Hero() {
@@ -195,20 +229,7 @@ export function Hero() {
                 ))
               : null}
           </div>
-          {/* The canvas is 3406px wide at --scale, which is 1 from 810px up
-              and shrinks with the width below that. At the default quality
-              the 3840px copy is about 110 KB, against 780 KB at 90, so the
-              bezel arrives with the rest of the first frame. */}
-          <Image
-            src={monitor}
-            alt=""
-            sizes="(max-width: 810px) 420vw, 3406px"
-            preload
-            data-bezel
-            data-first-frame=""
-            data-part=""
-            className={styles.bezel}
-          />
+          <Bezel />
         </div>
       </div>
       <div ref={copyRef} className={styles.copy}>
