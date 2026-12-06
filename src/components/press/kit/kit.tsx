@@ -98,12 +98,15 @@ export function Kit() {
           </a>
         </div>
         <div className={styles.logos}>
-          {/* sizes is the image box. The frame crops the file's clear space, so the bitmap is wider than the ink. */}
+          {/* sizes is the image box. The frame crops the file's clear space, so the bitmap is wider than the ink.
+              Each link opens the logo file, so its name says that. The navbar's home link is already
+              called Macondo Games, and two links with one name must go to one place. */}
           <a className={`${styles.logo} ${styles.company}`} href={companyLogo.src} target="_blank" rel="noreferrer">
+            <span className="sr-only">{companyLogo.label}</span>
             <span className={styles.frame}>
               <Image
                 src={companyLogo.src}
-                alt={companyLogo.alt}
+                alt=""
                 width={companyLogo.width}
                 height={companyLogo.height}
                 className={styles.companyLogo}
@@ -113,10 +116,11 @@ export function Kit() {
             </span>
           </a>
           <a className={`${styles.logo} ${styles.game}`} href={gameLogo.src} target="_blank" rel="noreferrer">
+            <span className="sr-only">{gameLogo.label}</span>
             <span className={styles.frame}>
               <Image
                 src={gameLogo.src}
-                alt={gameLogo.alt}
+                alt=""
                 width={gameLogo.width}
                 height={gameLogo.height}
                 className={styles.gameLogo}

@@ -20,6 +20,15 @@
   &:focus {
     outline: none;
   }
+
+  // The server's copy, before hydration has read the cookie.
+  &[data-pending] {
+    display: none;
+  }
+
+  :global(html[data-consent-ask]) &[data-pending] {
+    display: flex;
+  }
 }
 
 .copy {

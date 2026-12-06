@@ -11,6 +11,10 @@ const notFound = "/no/such/page";
 
 async function scan(page: Page) {
   const results = await new AxeBuilder({ page })
+    // Links with one name must go to one place. axe tags this rule AAA and
+    // experimental, so the tags below leave it out. A rule enabled here runs
+    // on top of them. options() replaces the options, so it comes first.
+    .options({ rules: { "identical-links-same-purpose": { enabled: true } } })
     // Steam's store widget is Steam's markup inside its own frame. It cannot
     // be fixed here, and the frame itself carries a title.
     .exclude('iframe[src^="https://store.steampowered.com/"]')

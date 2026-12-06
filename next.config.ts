@@ -154,6 +154,10 @@ const nextConfig: NextConfig = {
     agentUpgrade: "security",
     // Sass is compiled by the loaders below so it finishes before Tailwind.
     turbopackUseBuiltinSass: false,
+    // Styles arrive in the HTML instead of 3 or 4 render-blocking requests,
+    // which cost a first visit on mobile about half a second. The CSS is about
+    // 20 KB compressed, and most visitors are first visits.
+    inlineCss: true,
   },
   turbopack: {
     rules: {

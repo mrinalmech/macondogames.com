@@ -175,14 +175,13 @@ export function Hero() {
               : null}
           </div>
           {/* The canvas is 3406px wide at --scale, which is 1 from 810px up
-              and shrinks with the width below that. The optimizer's lossy
-              copy is about a fifth of the lossless file, so the bezel
-              arrives with the rest of the first frame. */}
+              and shrinks with the width below that. At the default quality
+              the 3840px copy is about 110 KB, against 780 KB at 90, so the
+              bezel arrives with the rest of the first frame. */}
           <Image
             src={monitor}
             alt=""
             sizes="(max-width: 810px) 420vw, 3406px"
-            quality={90}
             preload
             data-bezel
             data-first-frame=""
@@ -198,6 +197,8 @@ export function Hero() {
               src={logo}
               alt={site.featuredGame.title}
               loading="eager"
+              // --logo-cap in hero.module.scss holds the wordmark at 525px or less.
+              sizes="525px"
               data-wordmark=""
               className="h-auto w-full"
             />

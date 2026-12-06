@@ -1,6 +1,5 @@
 "use client";
 
-import Script from "next/script";
 import {
   type ChangeEvent,
   type FormEvent,
@@ -20,7 +19,7 @@ import {
   validate,
 } from "./fields";
 import { type SendState, sendMessage } from "./send-message";
-import { getRecaptchaToken, recaptchaScript, recaptchaSiteKey } from "./recaptcha";
+import { getRecaptchaToken, loadRecaptcha, recaptchaSiteKey } from "./recaptcha";
 import { trackEvent } from "@/lib/analytics";
 import { site } from "@/lib/site";
 import styles from "./contact-form.module.scss";
@@ -142,9 +141,10 @@ function Form() {
       className={styles.form}
       action={formAction}
       onSubmit={handleSubmit}
+      // Fetches reCAPTCHA while the visitor writes. A failure here is retried on send.
+      onFocus={recaptchaSiteKey ? () => void loadRecaptcha().catch(() => {}) : undefined}
       noValidate
     >
-      {recaptchaSiteKey ? <Script src={recaptchaScript} /> : null}
 
       <p className={styles.intro}>
         Press, publishing, bugs or just saying hi. Send it here and it lands with the
@@ -259,13 +259,15 @@ function Form() {
       </div>
 
       <p className={styles.legal}>
-        This site is protected by reCAPTCHA and the Google{" "}
+        {/* "Google" sits inside the links so they are not named like the site's own
+            privacy policy link in the cookie banner. */}
+        This site is protected by reCAPTCHA and the{" "}
         <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">
-          Privacy Policy
+          Google Privacy Policy
         </a>{" "}
         and{" "}
         <a href="https://policies.google.com/terms" target="_blank" rel="noreferrer">
-          Terms of Service
+          Google Terms of Service
         </a>{" "}
         apply.
       </p>

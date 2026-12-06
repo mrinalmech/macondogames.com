@@ -16,6 +16,21 @@ function tagLoads(requests: string[]) {
   return requests.filter((url) => url.includes("/gtag/js")).length;
 }
 
+// The banner paints with the page, not after the scripts. A late banner
+// became the largest paint on short pages and pushed LCP back by seconds.
+test("the banner is in the first paint, before hydration", async ({ page, context }) => {
+  // Without the app's scripts nothing hydrates, so only the server's markup
+  // and the inline head scripts decide what shows.
+  await page.route("**/_next/static/chunks/*.js", (route) => route.abort());
+  await page.goto("/privacy");
+  await expect(banner(page)).toBeVisible();
+
+  await context.addCookies([{ name: "consent", value: "denied", url: page.url() }]);
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(banner(page)).toBeHidden();
+});
+
 test("a first visit asks, and loads nothing from Google before an answer", async ({
   page,
   analyticsRequests,

@@ -13,7 +13,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 The Macondo Games site: Next.js 16 (App Router, `cacheComponents`), Sass modules with Tailwind 4, and Sanity for the blog.
 
 - `src/app/(site)` is the public site: home, press, blog, contact, privacy. `src/app/(studio)` serves Sanity Studio at `/admin`.
-- Blog posts come from Sanity through `src/sanity/lib/posts.ts`. Reads are cached with the `"sanity"` tag. Publishing from the Studio clears it through `bustSanityCache`, and `<SanityLive>` in the site layout refreshes the rest.
+- Blog posts come from Sanity through `src/sanity/lib/posts.ts`. Reads are cached with the `"sanity"` tag. Publishing from the Studio clears it through `bustSanityCache`, and `<SanityLive>` in the blog layout refreshes the rest. Only the blog routes read Sanity, so only they mount it.
 - Security headers and the Content Security Policy are set in `headers()` in `next.config.ts`. A third-party script, frame, or connection needs its host added there. Violations are posted to `/api/csp-report` and logged.
 - The Steam and Instagram feed (in the blog tube and on the home page) is `src/components/shared/feed/load-feed.ts`. It has its own one-minute cache.
 - `npm run dev` and `npm run build` regenerate `src/lib/static-routes.ts` before starting Next. Run them through npm, not `next` directly.
