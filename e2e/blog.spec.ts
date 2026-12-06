@@ -107,10 +107,13 @@ test("the blog stays on screen when code it loads later fails to arrive", async 
 });
 
 // The live dataset decides which posts have clips, so the tests find one.
+// It reads the rendered page: the first request for a post the server has not
+// cached yet streams its body in after the shell.
 async function postWithClip(page: Page) {
   for (const path of await blogPostPaths(page)) {
-    const html = await (await page.request.get(path)).text();
-    if (html.includes("<video")) return path;
+    await page.goto(path);
+    await expect(page.getByRole("main").getByRole("heading", { level: 2 }).first()).toBeVisible();
+    if ((await page.locator("article video").count()) > 0) return path;
   }
   return null;
 }

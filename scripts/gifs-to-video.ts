@@ -13,6 +13,10 @@
 //
 // Without --write it converts everything locally and prints what it would
 // change, then stops. FFMPEG names the ffmpeg binary when it is not on PATH.
+//
+// The live site caches posts until a Studio publish clears them, and a
+// change from here is not a publish. With REVALIDATE_SECRET set, as in
+// .env.local, a write clears the live site's copy itself.
 import { execFile } from "node:child_process";
 import { createReadStream } from "node:fs";
 import { mkdtemp, readFile, stat, writeFile } from "node:fs/promises";
@@ -167,13 +171,33 @@ for (const post of (await client.fetch<Post[]>(postsQuery)) ?? []) {
 
   if (replacements.length === 0 || !write) continue;
 
-  // One transaction per post, against the revision that was read.
-  const patch = client.patch(post._id).ifRevisionId(post._rev);
-  for (const { key, block } of replacements) {
-    patch.insert("replace", `body[_key == "${key}"]`, [await block()]);
+  // One transaction per post, against the revision that was read. A patch
+  // holds a single insert, so each block gets its own patch.
+  const transaction = client.transaction();
+  for (const [index, { key, block }] of replacements.entries()) {
+    const replacement = await block();
+    transaction.patch(post._id, (patch) => {
+      const replace = patch.insert("replace", `body[_key == "${key}"]`, [replacement]);
+      return index === 0 ? replace.ifRevisionId(post._rev) : replace;
+    });
   }
-  await patch.commit();
+  await transaction.commit();
   console.log(`${post.title}: replaced ${replacements.length} block(s)`);
+}
+
+if (write && after > 0) {
+  const secret = process.env.REVALIDATE_SECRET;
+  const response = secret
+    ? await fetch("https://macondogames.com/api/revalidate", {
+        method: "POST",
+        headers: { "x-revalidate-secret": secret },
+      })
+    : null;
+  console.log(
+    response?.ok
+      ? "Cleared the live site's cached posts."
+      : "The live site still has the old posts cached. Publish from the Studio, or rerun with REVALIDATE_SECRET set.",
+  );
 }
 
 console.log(`\nTotal ${kb(before)} -> ${kb(after)}${write ? "" : "  (dry run: nothing uploaded or changed)"}`);
