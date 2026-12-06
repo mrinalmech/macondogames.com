@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { HeldFrames } from "@/components/home/held-frames";
+import { heroHoldCeilingMs } from "@/lib/hero-opening";
 import { site } from "@/lib/site";
 import l1 from "./l1.png";
 import l2 from "./l2.png";
@@ -20,9 +21,6 @@ import styles from "./hero.module.scss";
 
 const screenshots = [shot0, shot1, shot2, shot3, shot4];
 const [openingShot, ...reel] = screenshots;
-
-// A slow bezel must not keep the hero blank. The fade starts anyway.
-const holdCeilingMs = 1000;
 
 type Intro = "hold" | "scene" | "copy" | "play";
 
@@ -88,8 +86,15 @@ export function Hero() {
     const copy = copyRef.current;
     if (!scene || !copy) return;
 
+    // heroOpeningScript (src/lib/hero-opening.ts) may have started the
+    // opening before hydration. Carry on from the phase it reached.
+    const reached = scene.parentElement?.getAttribute("data-intro");
+    if (phase.current === "hold" && (reached === "scene" || reached === "copy")) {
+      advance(reached);
+    }
+
     let cancelled = false;
-    const ceiling = holdCeiling(holdCeilingMs);
+    const ceiling = holdCeiling(heroHoldCeilingMs);
     // The visible frame is the shade, the lights, the bezel, and the opening
     // shot. The wordmark catches up during the scene fade. The reel and the
     // shine frames mount at "play", which is when they become visible.
@@ -114,6 +119,12 @@ export function Hero() {
         flushSync(() => advance("scene"));
         await Promise.all([whenFaded(scene), wordmarkReady]);
         if (cancelled) return;
+      } else if (phase.current === "scene") {
+        // The opening script started the fade before hydration. Wait out
+        // whatever is left of it.
+        const fading = scene.getAnimations().map((fade) => fade.finished.catch(() => undefined));
+        await Promise.all([...fading, wordmarkReady]);
+        if (cancelled) return;
       }
 
       if (phase.current === "scene") {
@@ -132,7 +143,13 @@ export function Hero() {
   }, []);
 
   return (
-    <section className={styles.hero} data-hero data-intro={intro}>
+    <section
+      className={styles.hero}
+      data-hero
+      data-intro={intro}
+      // heroOpeningScript can move data-intro on before hydration.
+      suppressHydrationWarning
+    >
       <div ref={sceneRef} className={styles.scene}>
         <Image src={wallshade} alt="" loading="eager" data-first-frame="" className={styles.shade} />
         <Image src={l2} alt="" loading="eager" data-first-frame="" className={styles.l2} />
