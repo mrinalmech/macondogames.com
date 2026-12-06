@@ -1,0 +1,30 @@
+// Faces that stand in for the two web fonts until they arrive. Both fonts
+// use display: block, so the text is hidden meanwhile, but it is still laid
+// out in the fallback. A fallback with other widths or line metrics moves
+// the page when the real font replaces it. The root layout lists these after
+// each font. The numbers were measured from the fonts in the browser.
+
+// VT323 is monospaced: every glyph is 0.4em across, with an ascent of 0.8em
+// and a descent of 0.2em. Courier New is 0.6em across, so at two thirds the
+// size it matches VT323 for any text. Liberation Mono and Cousine share
+// Courier New's metrics, for systems without it.
+@font-face {
+  font-family: "VT323 Fallback";
+  src: local("Courier New"), local("Liberation Mono"), local("Cousine");
+  size-adjust: 66.667%;
+  ascent-override: 120%;
+  descent-override: 30%;
+  line-gap-override: 0%;
+}
+
+// Commando sets the uppercase chrome titles, which run 76.2% as wide as
+// Arial's capitals. Its ascent is 0.7em and its descent 0.17em. Liberation
+// Sans and Arimo share Arial's metrics.
+@font-face {
+  font-family: "Commando Fallback";
+  src: local("Arial"), local("Liberation Sans"), local("Arimo");
+  size-adjust: 76.19%;
+  ascent-override: 91.88%;
+  descent-override: 22.31%;
+  line-gap-override: 0%;
+}

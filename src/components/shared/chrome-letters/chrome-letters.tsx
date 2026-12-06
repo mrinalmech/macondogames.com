@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import { HeldFrames } from "@/components/home/held-frames";
 import {
   bigStarFirstFrame,
@@ -45,6 +45,23 @@ function fitLine(letters: HTMLElement) {
   words.selectNodeContents(fill);
   const width = words.getBoundingClientRect().width;
   if (width > heading.clientWidth + 1) letters.setAttribute("data-wrap", "");
+}
+
+// The sparkle frames are about twenty small pictures. Requested with the page,
+// they shared a phone's connection with the first view's frames, and the
+// press page's side tube waited on them. They mount once the page has loaded.
+// The first sparkle is a moment into the shine, so nothing is missed.
+function subscribeToLoad(onLoad: () => void) {
+  window.addEventListener("load", onLoad);
+  return () => window.removeEventListener("load", onLoad);
+}
+
+function pageLoaded() {
+  return document.readyState === "complete";
+}
+
+function serverLoaded() {
+  return false;
 }
 
 export function ChromeFilters() {
@@ -138,6 +155,7 @@ export function ChromeLetters({
   smallStarClassName?: string;
 }) {
   const lettersRef = useRef<HTMLSpanElement>(null);
+  const loaded = useSyncExternalStore(subscribeToLoad, pageLoaded, serverLoaded);
 
   useLayoutEffect(() => {
     const letters = lettersRef.current;
@@ -161,6 +179,18 @@ export function ChromeLetters({
     };
   }, []);
 
+  // The sparkles are timed to the shine's sweep, which started with the page.
+  // Frames that mount later take the sweep's start time, so they stay in step.
+  useLayoutEffect(() => {
+    const letters = lettersRef.current;
+    if (!loaded || !letters) return;
+    const sweep = letters.querySelector<HTMLElement>("[data-sheen]")?.getAnimations()[0];
+    if (!sweep || sweep.startTime === null) return;
+    for (const frame of letters.querySelectorAll<HTMLElement>("[data-sparkle] img")) {
+      for (const animation of frame.getAnimations()) animation.startTime = sweep.startTime;
+    }
+  }, [loaded]);
+
   return (
     <span
       ref={lettersRef}
@@ -172,29 +202,44 @@ export function ChromeLetters({
           {text}
         </span>
       </span>
-      <span className={[styles.sheen, styles.wash, shineClassName].filter(Boolean).join(" ")} aria-hidden>
+      <span
+        className={[styles.sheen, styles.wash, shineClassName].filter(Boolean).join(" ")}
+        aria-hidden
+        data-sheen
+      >
         {text}
       </span>
       <span className={[styles.sheen, styles.edge, shineClassName].filter(Boolean).join(" ")} aria-hidden>
         {text}
       </span>
-      <span className={[styles.bigStar, bigStarClassName].filter(Boolean).join(" ")} aria-hidden="true">
-        {/* Each sparkle frame shows for one tick. They wait behind the
-            pictures and frames, which hold the page together. */}
-        <HeldFrames
-          frames={bigStarFrames}
-          first={bigStarFirstFrame}
-          fetchPriority="low"
-          className={styles.starFrame}
-        />
+      <span
+        className={[styles.bigStar, bigStarClassName].filter(Boolean).join(" ")}
+        aria-hidden="true"
+        data-sparkle
+      >
+        {/* Each sparkle frame shows for one tick. */}
+        {loaded ? (
+          <HeldFrames
+            frames={bigStarFrames}
+            first={bigStarFirstFrame}
+            fetchPriority="low"
+            className={styles.starFrame}
+          />
+        ) : null}
       </span>
-      <span className={[styles.smallStar, smallStarClassName].filter(Boolean).join(" ")} aria-hidden="true">
-        <HeldFrames
-          frames={smallStarFrames}
-          first={smallStarFirstFrame}
-          fetchPriority="low"
-          className={styles.starFrame}
-        />
+      <span
+        className={[styles.smallStar, smallStarClassName].filter(Boolean).join(" ")}
+        aria-hidden="true"
+        data-sparkle
+      >
+        {loaded ? (
+          <HeldFrames
+            frames={smallStarFrames}
+            first={smallStarFirstFrame}
+            fetchPriority="low"
+            className={styles.starFrame}
+          />
+        ) : null}
       </span>
     </span>
   );

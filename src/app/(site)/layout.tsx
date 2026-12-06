@@ -17,12 +17,16 @@ import "../globals.scss";
 
 // Both faces load here so every route preloads them; a call inside a
 // component is never preloaded. "block" holds the text back for the short
-// wait instead of painting it in a fallback face and swapping.
+// wait instead of painting it in a fallback face and swapping. The hidden
+// text is still laid out in the fallback, so each falls back to a face sized
+// to match it (styles/_font-fallbacks.scss), and nothing moves on the swap.
 const vcr = VT323({
   weight: "400",
   subsets: ["latin"],
   variable: "--font-vt323",
   display: "block",
+  adjustFontFallback: false,
+  fallback: ["VT323 Fallback"],
 });
 
 // The chrome headings. Every page has one.
@@ -30,6 +34,7 @@ const commando = localFont({
   src: "../fonts/commando.ttf",
   variable: "--font-commando",
   adjustFontFallback: false,
+  fallback: ["Commando Fallback"],
   display: "block",
 });
 
