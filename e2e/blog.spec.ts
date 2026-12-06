@@ -166,3 +166,19 @@ test.describe("a post's clips", () => {
     expect(await first.evaluate((clip: HTMLVideoElement) => clip.paused && clip.readyState === 0)).toBe(true);
   });
 });
+
+test("the first monitor's pieces load ahead of the cover inside it", async ({ page }) => {
+  // The frame waits for the bezel and plates, not for the cover, which shows
+  // a blurred preview. A preloaded cover took a slow phone's bandwidth first
+  // and held the whole monitor back by seconds.
+  await page.goto("/blog");
+  const preloads = await page
+    .locator('link[rel="preload"][as="image"]')
+    .evaluateAll((links) => links.map((link) => link.getAttribute("imagesrcset") ?? link.getAttribute("href") ?? ""));
+  expect(preloads.some((set) => set.includes("monitor"))).toBe(true);
+  expect(preloads.filter((set) => set.includes("cdn.sanity.io"))).toEqual([]);
+
+  const cover = page.getByRole("main").locator("img[data-preview]").first();
+  await expect(cover).toHaveAttribute("loading", "eager");
+  await expect(cover).toHaveAttribute("fetchpriority", "low");
+});
