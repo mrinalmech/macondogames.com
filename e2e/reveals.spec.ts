@@ -171,3 +171,36 @@ test.describe("image frames", () => {
     }
   });
 });
+
+// The hero's bezel is 3406px wide, and a narrow window shows only its middle.
+// A phone downloaded the whole file, and the opening screenshot waited for it.
+test.describe("the hero bezel", () => {
+  for (const { width, file, other } of [
+    { width: 390, file: "monitor-narrow", other: "monitor." },
+    { width: 1440, file: "monitor.", other: "monitor-narrow" },
+  ]) {
+    test(`at ${width}px loads only ${file.replace(/\.$/, "")}`, async ({ page }) => {
+      const bezels: string[] = [];
+      page.on("request", (request) => {
+        const url = decodeURIComponent(request.url());
+        // The blog cards on the page have a monitor.png of their own.
+        if (/media\/monitor(-narrow)?\.[^.&]+\.webp/.test(url)) bezels.push(url);
+      });
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/");
+
+      const bezel = page.locator("[data-bezel]");
+      await expect.poll(() => bezel.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+      expect(decodeURIComponent(await bezel.evaluate((img: HTMLImageElement) => img.currentSrc))).toContain(file);
+      expect(bezels.filter((url) => url.includes(other))).toEqual([]);
+
+      // The clear wings of the narrow copy never reach the window.
+      const covered = await bezel.evaluate((img) => {
+        const box = img.getBoundingClientRect();
+        const scale = box.width / 3406;
+        return box.left + 1133 * scale <= 0 && box.left + 2273 * scale >= document.documentElement.clientWidth;
+      });
+      if (file === "monitor-narrow") expect(covered).toBe(true);
+    });
+  }
+});
