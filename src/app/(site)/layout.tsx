@@ -10,6 +10,7 @@ import { Navbar } from "@/components/shared/navbar/navbar";
 import { PerspectiveGrid } from "@/components/shared/perspective-grid/perspective-grid";
 import { arrivalScript } from "@/lib/arrival";
 import { consentScript } from "@/lib/consent-script";
+import { heroOpeningScript } from "@/lib/hero-opening";
 import { frameRevealScript } from "@/lib/frame-reveal";
 import { site } from "@/lib/site";
 import "../globals.scss";
@@ -59,6 +60,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: arrivalScript }} />
         {/* Shows the server's cookie banner to a visitor with no answer yet. */}
         <script dangerouslySetInnerHTML={{ __html: consentScript }} />
+        {/* Starts the home hero's opening without waiting for hydration. */}
+        <script dangerouslySetInnerHTML={{ __html: heroOpeningScript }} />
       </head>
       <body className="min-h-dvh">
         {/* The page paints the blue over the black body. overflow-clip keeps

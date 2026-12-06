@@ -22,6 +22,16 @@ async function scrollPastHero(page: Page) {
 }
 
 test.describe("home page arrival", () => {
+  // Waiting for hydration put the whole bundle in front of the home page's
+  // largest paint. With the app's scripts blocked nothing hydrates, so only
+  // the inline opening script can start the scene.
+  test("the opening starts before the page hydrates", async ({ page }) => {
+    await page.route("**/_next/static/chunks/*.js", (route) => route.abort());
+    await page.goto("/");
+
+    await expect(page.locator("[data-hero]")).toHaveAttribute("data-intro", "scene");
+  });
+
   test("a fresh visit holds the page for the hero's opening, then shows it", async ({ page }) => {
     await page.goto("/");
 

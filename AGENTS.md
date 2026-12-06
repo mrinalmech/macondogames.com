@@ -140,7 +140,7 @@ A token that is still read stays, including a custom property used only from a m
 
 A fade plays only on a genuine first arrival. Anything already on screen appears instantly, with no fade. That includes anything already scrolled past, anything there on a reload partway down, and anything there when the visitor comes back to a page. Render it visible from the server, and let the client hide only what has yet to arrive. A server render that starts hidden flashes on reload.
 
-The home hero's opening is the one exception. While the hero is in view on arrival, everything after it waits and fades in with the hero's copy (`hero.module.scss`), and the grid fades in with the opening. `src/lib/arrival.ts` marks a visit that lands below the hero with `data-midway` on `<html>` before the first paint, and that visit paints everything at once.
+The home hero's opening is the one exception. While the hero is in view on arrival, everything after it waits and fades in with the hero's copy (`hero.module.scss`), and the grid fades in with the opening. `src/lib/arrival.ts` marks a visit that lands below the hero with `data-midway` on `<html>` before the first paint, and that visit paints everything at once. The opening itself must not wait for hydration, or the JavaScript bundle sits in front of the home page's largest paint. `src/lib/hero-opening.ts` starts the scene fade from the server's markup once the first frame has loaded, and `hero.tsx` carries on from the phase it finds.
 
 Every fade, slide, and glow has a `prefers-reduced-motion: reduce` path. With reduced motion, the element shows in its finished state, not its first frame. The grid, for example, holds at the peak of its glow.
 
