@@ -209,3 +209,17 @@ test.describe("the hero bezel", () => {
     });
   }
 });
+
+// The wordmark and its shine frames were sized for 525px everywhere, so a
+// phone that shows them at about 250px downloaded the 1080px file.
+test.describe("the hero wordmark on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+
+  test("loads a file sized to the width it is shown", async ({ page }) => {
+    await page.goto("/");
+    const logo = page.locator("[data-wordmark]");
+    await expect.poll(() => logo.evaluate((img: HTMLImageElement) => img.currentSrc)).toMatch(/w=\d+/);
+    const src = await logo.evaluate((img: HTMLImageElement) => img.currentSrc);
+    expect(Number(src.match(/w=(\d+)/)![1])).toBeLessThanOrEqual(640);
+  });
+});

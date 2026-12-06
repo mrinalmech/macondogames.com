@@ -100,6 +100,13 @@ function Bezel() {
   );
 }
 
+// The wordmark's width, --logo-w in hero.module.scss, also depends on the
+// hero's height, but it never passes --logo-open, which depends only on the
+// width. This is --logo-open: the cap from 771px up, then the cave opening
+// (73.3vw - 40px), then the header marks (125.2vw - 240px), then the floor.
+const logoSizes =
+  "(min-width: 771px) 525px, (min-width: 385px) calc(73.3vw - 40px), (min-width: 288px) calc(125.2vw - 240px), 120px";
+
 // The wall shade is a soft, semi-transparent gradient. The optimizer keeps
 // transparency at full quality, which left it at about 100 KB, the heaviest
 // picture the opening waits for. wallshade.avif is encoded by hand at about
@@ -256,8 +263,8 @@ export function Hero() {
               src={logo}
               alt={site.featuredGame.title}
               loading="eager"
-              // --logo-cap in hero.module.scss holds the wordmark at 525px or less.
-              sizes="525px"
+              // logoSizes follows the width hero.module.scss gives the wordmark.
+              sizes={logoSizes}
               data-wordmark=""
               className="h-auto w-full"
             />
@@ -267,7 +274,7 @@ export function Hero() {
               <HeldFrames
                 frames={logoShineFrames}
                 className={styles.frame}
-                sizes="525px"
+                sizes={logoSizes}
                 loading="lazy"
               />
             ) : null}
