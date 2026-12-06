@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { blogPosting, graph, jsonLd, organization, videoGame } from "@/lib/structured-data";
+import { blogPosting, graph, jsonLd, organization, videoGame, webSite } from "@/lib/structured-data";
+import { site } from "@/lib/site";
 import type { Post } from "@/sanity/types";
 
 const post: Post = {
@@ -36,7 +37,7 @@ describe("a blog post's structured data", () => {
       description: "How '80s animation shaped the game.",
       datePublished: "2022-04-20T10:00:00Z",
       dateModified: "2024-01-05T08:00:00Z",
-      author: { "@type": "Person", name: "Mrinal" },
+      author: { "@type": "Person", name: "Mrinal", worksFor: { "@id": organization()["@id"] } },
       image: { url: "https://cdn.sanity.io/images/p/d/cover-1200x630.png", width: 1200, height: 630 },
     });
   });
@@ -65,7 +66,7 @@ describe("a page's graph", () => {
   // A node pointed at by @id but missing from the page is a dangling
   // reference to a validator.
   for (const [page, data] of [
-    ["home", graph(organization(), videoGame())],
+    ["home", graph(webSite(), organization(), videoGame())],
     ["press", graph(videoGame(), organization())],
     ["a blog post", graph(blogPosting(post), organization())],
   ] as const) {
@@ -84,5 +85,26 @@ describe("a page's graph", () => {
 
     expect(game.image.length).toBeGreaterThan(1);
     for (const url of game.image) expect(url).toMatch(/^https:\/\/macondogames\.com\/press\/.+\.png$/);
+  });
+
+  it("names the site as the studio", () => {
+    expect(parsed(webSite())).toMatchObject({
+      "@type": "WebSite",
+      name: "Macondo Games",
+      url: "https://macondogames.com",
+      publisher: { "@id": organization()["@id"] },
+    });
+  });
+});
+
+describe("the game's Steam page", () => {
+  // It is the game's page, so a crawler must not read it as the studio's.
+  it("belongs to the game, not the studio", () => {
+    expect(parsed(organization()).sameAs).not.toContain(site.featuredGame.steamUrl);
+    expect(parsed(videoGame()).sameAs).toContain(site.featuredGame.steamUrl);
+  });
+
+  it("leaves the studio its other profiles", () => {
+    expect(parsed(organization()).sameAs).toContain("https://x.com/macondogames_in");
   });
 });
