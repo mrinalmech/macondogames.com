@@ -37,14 +37,14 @@ export const shots: { src: string; image: StaticImageData; alt: string }[] = [
 
 export const companyLogo = {
   src: "/press/company-logo.png",
-  alt: "Macondo Games",
+  label: "Macondo Games logo, PNG",
   width: 567,
   height: 567,
 };
 
 export const gameLogo = {
   src: "/press/game-logo.png",
-  alt: "Global Steel",
+  label: "Global Steel logo, PNG",
   width: 1610,
   height: 752,
 };

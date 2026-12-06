@@ -17,15 +17,38 @@ export const recaptchaAction = "contact";
 // Below this score the message is refused and the visitor is shown the email.
 export const recaptchaMinScore = 0.5;
 export const recaptchaSiteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY ?? "";
-export const recaptchaScript = `https://www.google.com/recaptcha/api.js?render=${recaptchaSiteKey}`;
+const recaptchaScript = `https://www.google.com/recaptcha/api.js?render=${recaptchaSiteKey}`;
+
+let loading: Promise<Grecaptcha> | undefined;
+
+// The script is about 700 KB of JavaScript with its frame, so it loads when
+// the visitor first focuses the form, not with the page. Sending waits for it.
+export function loadRecaptcha() {
+  loading ??= new Promise<Grecaptcha>((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = recaptchaScript;
+    script.async = true;
+    script.onload = () => {
+      if (window.grecaptcha) resolve(window.grecaptcha);
+      else reject(new Error("reCAPTCHA has not loaded."));
+    };
+    script.onerror = () => {
+      // A later focus or send tries again.
+      loading = undefined;
+      script.remove();
+      reject(new Error("reCAPTCHA has not loaded."));
+    };
+    document.head.append(script);
+  });
+  return loading;
+}
 
 // Without a site key (local dev) the form sends an empty token, and the
 // server skips the check only when it has no secret either.
-export function getRecaptchaToken() {
-  if (!recaptchaSiteKey) return Promise.resolve("");
+export async function getRecaptchaToken() {
+  if (!recaptchaSiteKey) return "";
 
-  const grecaptcha = window.grecaptcha;
-  if (!grecaptcha) return Promise.reject(new Error("reCAPTCHA has not loaded."));
+  const grecaptcha = await loadRecaptcha();
 
   return new Promise<string>((resolve, reject) => {
     grecaptcha.ready(() => {

@@ -11,11 +11,14 @@ export function ConsentBanner() {
   const consent = useConsent();
   const reopened = useConsentReopened();
 
-  if (!gaId || consent === undefined) return null;
-  if (consent !== "unset" && !reopened) return null;
+  if (!gaId) return null;
+  if (consent !== undefined && consent !== "unset" && !reopened) return null;
 
   return (
     <section
+      // Before hydration the answer is unknown, so the server's banner shows
+      // only where consentScript marked <html> with data-consent-ask.
+      data-pending={consent === undefined ? "" : undefined}
       // Reopened from the footer, the banner takes focus so a keyboard
       // visitor lands on the choice.
       ref={reopened ? (banner) => banner?.focus() : undefined}

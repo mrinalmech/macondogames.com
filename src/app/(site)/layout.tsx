@@ -9,9 +9,9 @@ import { GoogleAnalytics } from "@/components/shared/google-analytics/google-ana
 import { Navbar } from "@/components/shared/navbar/navbar";
 import { PerspectiveGrid } from "@/components/shared/perspective-grid/perspective-grid";
 import { arrivalScript } from "@/lib/arrival";
+import { consentScript } from "@/lib/consent-script";
 import { frameRevealScript } from "@/lib/frame-reveal";
 import { site } from "@/lib/site";
-import { SanityLive } from "@/sanity/lib/live";
 import "../globals.scss";
 
 // Both faces load here so every route preloads them; a call inside a
@@ -57,6 +57,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: frameRevealScript }} />
         {/* Marks a visit that lands below the hero before the first paint. */}
         <script dangerouslySetInnerHTML={{ __html: arrivalScript }} />
+        {/* Shows the server's cookie banner to a visitor with no answer yet. */}
+        <script dangerouslySetInnerHTML={{ __html: consentScript }} />
       </head>
       <body className="min-h-dvh">
         {/* The page paints the blue over the black body. overflow-clip keeps
@@ -92,7 +94,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </div>
         <ConsentBanner />
         <GoogleAnalytics />
-        <SanityLive includeDrafts={false} />
       </body>
     </html>
   );

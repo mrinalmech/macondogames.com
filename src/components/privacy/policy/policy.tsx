@@ -55,9 +55,10 @@ export function Policy() {
           The contact page uses Google reCAPTCHA to stop automated spam. To do that, Google
           collects information about your device and how you use the page, including your IP
           address. We only receive a score of how likely the message is to come from a person.
-          Google&apos;s{" "}
-          <External href="https://policies.google.com/privacy">Privacy Policy</External> and{" "}
-          <External href="https://policies.google.com/terms">Terms of Service</External> apply
+          <External href="https://policies.google.com/privacy">Google&apos;s Privacy Policy</External>{" "}
+          and{" "}
+          <External href="https://policies.google.com/terms">Google&apos;s Terms of Service</External>{" "}
+          apply
           to that check.
         </p>
         <h3 className={styles.subheading}>Analytics</h3>

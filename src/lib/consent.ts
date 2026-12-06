@@ -1,13 +1,12 @@
 import { useSyncExternalStore } from "react";
+import { consentCookie as cookieName, consentPattern as pattern } from "./consent-script";
 
 // The visitor's answer to the cookie banner. It lives in a first-party
 // cookie, which needs no consent of its own because it only holds the answer.
 export type Consent = "granted" | "denied";
 
-const cookieName = "consent";
 // About six months. Then the banner asks again.
 const maxAge = 60 * 60 * 24 * 182;
-const pattern = new RegExp(`(?:^|;\\s*)${cookieName}=(granted|denied)(?:;|$)`);
 
 const listeners = new Set<() => void>();
 // The footer's Cookie settings link reopens the banner over a saved answer.
@@ -40,7 +39,8 @@ export function reopenConsent() {
 }
 
 // The server has no answer to read, so it renders undefined, and pages stay
-// cacheable. The banner and the tag only appear once the browser has read the cookie.
+// cacheable. The tag only loads once the browser has read the cookie. Until
+// then the banner leans on consentScript.
 export function useConsent() {
   return useSyncExternalStore(subscribe, readConsent, () => undefined);
 }
