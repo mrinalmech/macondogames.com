@@ -3,9 +3,21 @@ import { companyLogo, downloads, gameLogo, shots } from "./assets";
 import monitor from "./monitor.webp";
 import styles from "./kit.module.scss";
 
-// Two across beside the factsheet, one across on a phone. The bezel and the
-// shot behind its glass paint at the same width.
-const shotSizes = "(min-width: 48rem) 25rem, 100vw";
+// The width the bezel paints at, from the page's columns: one shot across the
+// whole row on a phone, one beside the narrow tube from 40rem, one beside the
+// full tube from 48rem, and two across from 68rem ($shots-pair), where the row
+// stops growing at 72rem.
+const bezelColumn: [string, string][] = [
+  ["(min-width: 68rem)", "25.25rem"],
+  ["(min-width: 48rem)", "calc(100vw - 23.25rem)"],
+  ["(min-width: 40rem)", "calc(100vw - 19rem)"],
+  ["", "calc(100vw - 2.5rem)"],
+];
+const bezelSizes = bezelColumn.map(([media, width]) => `${media} ${width}`.trim()).join(", ");
+// The shot fills the glass, 903 of the bezel's 1024 pixels across.
+const shotSizes = bezelColumn
+  .map(([media, width]) => `${media} calc(${width} * 0.882)`.trim())
+  .join(", ");
 
 const features = [
   "Swap between Stormhammer, Nightblade, and Valkyrie, each with their own weapons and playstyle.",
@@ -80,7 +92,7 @@ export function Kit() {
                 <Image
                   src={monitor}
                   alt=""
-                  sizes={shotSizes}
+                  sizes={bezelSizes}
                   data-part=""
                   className={styles.bezel}
                 />
