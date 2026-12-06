@@ -18,6 +18,7 @@ The Macondo Games site: Next.js 16 (App Router, `cacheComponents`), Sass modules
 - The Steam and Instagram feed (in the blog tube and on the home page) is `src/components/shared/feed/load-feed.ts`. It has its own one-minute cache.
 - `npm run dev` and `npm run build` regenerate `src/lib/static-routes.ts` before starting Next. Run them through npm, not `next` directly.
 - Deploys go from `main` through `.github/workflows/deploy.yml` to a Docker image on AWS ECS.
+- CloudFront (Free plan, distribution `E135PAOCHQMLKH`) sits in front of the ECS load balancer for `macondogames.com`, `www`, and `blog`. Pages and the API are never cached there (`CachingDisabled`). `/_next/static/*` is cached for good (`CachingOptimized`), and `/_next/image*` follows the server's cache lifetime per address and `Accept` (`Amplify-ImageOptimization`). Every behavior forwards the viewer's `Host` (`AllViewer`), which the load balancer and the redirects in `proxy.ts` need. A new host or path for the site needs that policy too. The WAF runs in monitor mode.
 
 Environment variables, kept in `.env.local` locally:
 
