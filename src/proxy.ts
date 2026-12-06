@@ -25,7 +25,7 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(target, 301);
   }
 
-  if (host === "www.macondogames.com" || host === "dev.macondogames.com") {
+  if (host === "www.macondogames.com") {
     const target = new URL(request.nextUrl.pathname + request.nextUrl.search, apex);
     return NextResponse.redirect(target, 301);
   }
