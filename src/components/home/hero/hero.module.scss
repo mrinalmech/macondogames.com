@@ -45,7 +45,8 @@
   max-width: none;
 }
 
-.bezelPicture {
+// A picture element only picks the file. Its img keeps the layout.
+.picture {
   display: contents;
 }
 

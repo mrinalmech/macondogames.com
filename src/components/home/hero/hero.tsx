@@ -18,6 +18,7 @@ import shot2 from "./screenshots/2.png";
 import shot3 from "./screenshots/3.png";
 import shot4 from "./screenshots/4.png";
 import wallshade from "./wallshade.png";
+import wallshadeAvif from "./wallshade.avif";
 import styles from "./hero.module.scss";
 
 const screenshots = [shot0, shot1, shot2, shot3, shot4];
@@ -92,10 +93,25 @@ function Bezel() {
   preload(narrowSrc, { as: "image", imageSrcSet: narrow, imageSizes: bezelSizes, media: narrowBezel });
 
   return (
-    // The picture element only picks the file. The img keeps the layout.
-    <picture className={styles.bezelPicture}>
+    <picture className={styles.picture}>
       <source media={narrowBezel} srcSet={narrow} sizes={bezelSizes} />
       <img {...wide} alt="" data-bezel="" data-first-frame="" data-part="" className={styles.bezel} />
+    </picture>
+  );
+}
+
+// The wall shade is a soft, semi-transparent gradient. The optimizer keeps
+// transparency at full quality, which left it at about 100 KB, the heaviest
+// picture the opening waits for. wallshade.avif is encoded by hand at about
+// 19 KB with no visible change (a lossy WebP at that size bands the
+// gradient). It is painted at its own 748px, so one file serves every screen.
+// A browser without AVIF gets the optimized picture.
+function Shade() {
+  const { props } = getImageProps({ src: wallshade, alt: "", loading: "eager" });
+  return (
+    <picture className={styles.picture}>
+      <source type="image/avif" srcSet={wallshadeAvif.src} />
+      <img {...props} alt="" data-first-frame="" className={styles.shade} />
     </picture>
   );
 }
@@ -185,7 +201,7 @@ export function Hero() {
       suppressHydrationWarning
     >
       <div ref={sceneRef} className={styles.scene}>
-        <Image src={wallshade} alt="" loading="eager" data-first-frame="" className={styles.shade} />
+        <Shade />
         <Image src={l2} alt="" loading="eager" data-first-frame="" className={styles.l2} />
         <Image
           src={l2}
