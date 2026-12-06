@@ -31,12 +31,16 @@ export function Monitor({
   control?: ReactNode;
   children: ReactNode;
 }) {
-  // Two frames, each shown whole (see frame-reveal.ts): the bezel with its
-  // picture, and the housing. The post text in the housing stays visible.
+  // One frame, shown whole (see frame-reveal.ts): the bezel with its picture,
+  // the housing, and the text in it wait for the bezel and the plates.
   return (
-    <div className={compact ? `${styles.stack} ${styles.compact}` : styles.stack}>
+    <div
+      className={compact ? `${styles.stack} ${styles.compact}` : styles.stack}
+      data-frame=""
+      suppressHydrationWarning
+    >
       {image?.asset?.url ? (
-        <span className={styles.monitor} data-frame="" suppressHydrationWarning>
+        <span className={styles.monitor}>
           <span className={styles.screen} data-part="">
             <BlogImage image={image} preload={preload} frame sizes={sizes.screen} />
           </span>
@@ -50,7 +54,7 @@ export function Monitor({
           />
         </span>
       ) : null}
-      <div className={styles.housing} data-frame="" suppressHydrationWarning>
+      <div className={styles.housing}>
         <div className={styles.cap} aria-hidden>
           <Image
             src={housingTop}

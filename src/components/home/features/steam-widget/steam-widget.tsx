@@ -1,6 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import frameBack from "./frame-back.webp";
+import frameFront from "./frame-front.webp";
 import styles from "./steam-widget.module.scss";
 
 const widgetUrl = "https://store.steampowered.com/widget/1073970/";
@@ -50,12 +53,17 @@ export function SteamWidget() {
 
   return (
     <div className={styles.fit}>
-      <div className={styles.stage}>
+      {/* One frame, shown whole (see frame-reveal.ts): the card and its
+          placeholder wait for both rails. */}
+      <div className={styles.stage} data-frame="" suppressHydrationWarning>
         <div
           ref={placeholderRef}
           className={ready ? `${styles.ghost} ${styles.ghostOut}` : styles.ghost}
         />
-        <div className={`${styles.bezel} ${styles.bezelBack}`} aria-hidden="true" />
+        <div className={`${styles.bezel} ${styles.bezelBack}`} aria-hidden="true">
+          {/* Baked at 2x for this box, so they skip the optimizer. */}
+          <Image src={frameBack} alt="" fill unoptimized data-part="" className={styles.rail} />
+        </div>
         <div className={styles.glass}>
           {visible ? (
             <iframe
@@ -73,7 +81,9 @@ export function SteamWidget() {
             />
           </noscript>
         </div>
-        <div className={`${styles.bezel} ${styles.bezelFront}`} aria-hidden="true" />
+        <div className={`${styles.bezel} ${styles.bezelFront}`} aria-hidden="true">
+          <Image src={frameFront} alt="" fill unoptimized data-part="" className={styles.rail} />
+        </div>
       </div>
     </div>
   );

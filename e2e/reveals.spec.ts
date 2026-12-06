@@ -120,20 +120,42 @@ test.describe("image frames", () => {
     await frame.scrollIntoViewIfNeeded();
 
     await expect(frame).toHaveAttribute("data-pending", "");
-    const parts = frame.locator("[data-part]");
-    for (const part of await parts.all()) {
-      expect(await part.evaluate((el) => getComputedStyle(el).opacity)).toBe("0");
-    }
+    expect(await frame.evaluate((el) => getComputedStyle(el).opacity)).toBe("0");
     // Held long enough to count as slow, so it will fade in.
     await expect(frame).toHaveAttribute("data-slow", "");
 
     release();
 
     await expect(frame).not.toHaveAttribute("data-pending");
-    for (const part of await parts.all()) {
-      await expect.poll(() => part.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
-    }
+    await expect.poll(() => frame.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
   });
+
+  // A visitor saw a post's text, and the home page's screenshot, before the
+  // monitor around them. Everything in a container waits for the container.
+  for (const { path, what, frame: selector } of [
+    { path: "/blog", what: "a post's excerpt", frame: "[data-frame]:has(p)" },
+    { path: "/", what: "the hero's screenshot", frame: "[data-hero] [data-frame]" },
+  ]) {
+    test(`${what} waits for the monitor around it`, async ({ page }) => {
+      let release!: () => void;
+      const released = new Promise<void>((resolve) => (release = resolve));
+      // Hold back the bezels and plates. The pictures inside them still load.
+      await page.route(/\/_next\/image\?url=%2F_next%2Fstatic%2Fmedia%2F(monitor|housing)/, async (route) => {
+        await released;
+        await route.fallback();
+      });
+
+      await page.goto(path, { waitUntil: "domcontentloaded" });
+      const frame = page.locator(selector).first();
+      await expect(frame).toHaveAttribute("data-pending", "");
+      expect(await frame.evaluate((el) => getComputedStyle(el).opacity)).toBe("0");
+
+      release();
+
+      await expect(frame).not.toHaveAttribute("data-pending");
+      await expect.poll(() => frame.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
+    });
+  }
 
   test("a piece that fails to load does not hold its frame forever", async ({ page }) => {
     await page.route("**/_next/image?*", (route) => route.abort());
