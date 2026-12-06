@@ -32,5 +32,7 @@ export type PostCard = {
 };
 
 export type Post = PostCard & {
+  // Sanity's _updatedAt: the last publish.
+  updatedAt: string | null;
   body: PortableTextBlock[] | null;
 };

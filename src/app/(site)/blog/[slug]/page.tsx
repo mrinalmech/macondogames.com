@@ -5,6 +5,8 @@ import { Article } from "@/components/blog/article/article";
 import { BlogTitle } from "@/components/blog/blog-title/blog-title";
 import { Feed } from "@/components/shared/feed/feed";
 import { Holder } from "@/components/shared/holder/holder";
+import { JsonLd } from "@/components/shared/json-ld/json-ld";
+import { blogPosting, graph, organization } from "@/lib/structured-data";
 import { loadPost, loadPostSlugs } from "@/sanity/lib/posts";
 import styles from "../page.module.scss";
 
@@ -46,6 +48,7 @@ export default async function BlogPostPage({
 
   return (
     <main className="flex flex-1 flex-col">
+      <JsonLd data={graph(blogPosting(post), organization())} />
       <article className={styles.page} data-floor>
         <div className={styles.inner}>
           <BlogTitle />
