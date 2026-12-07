@@ -65,3 +65,26 @@ export const sitemapPostsQuery = `*[_type == "post" && defined(slug.current)] {
   "slug": slug.current,
   "updatedAt": _updatedAt
 }`;
+
+// Every post with its text, for the chat's knowledge pack. Pictures keep
+// their alt text and captions, and clips their descriptions.
+export const chatPostsQuery = `*[_type == "post" && defined(slug.current)] | order(publishedAt desc) {
+  title,
+  "slug": slug.current,
+  publishedAt,
+  excerpt,
+  postedBy,
+  body[] {
+    _type,
+    _key,
+    style,
+    listItem,
+    children,
+    markDefs,
+    alt,
+    caption,
+    description,
+    left { alt, description },
+    right { alt, description }
+  }
+}`;

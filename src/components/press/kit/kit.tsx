@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { companyLogo, downloads, gameLogo, shots } from "./assets";
+import { description, features, studio } from "./copy";
 import monitor from "./monitor.webp";
 import styles from "./kit.module.scss";
 
@@ -19,24 +20,12 @@ const shotSizes = bezelColumn
   .map(([media, width]) => `${media} calc(${width} * 0.882)`.trim())
   .join(", ");
 
-const features = [
-  "Swap between Stormhammer, Nightblade, and Valkyrie, each with their own weapons and playstyle.",
-  "Classic hand-drawn animation featuring frame-by-frame artwork that captures the iconic aesthetic of '80s Saturday-morning cartoons.",
-  "Battle across a globe-trotting campaign filled with a variety of bosses and enemies.",
-  "Earn points to unlock new weapons and gear upgrades that change up your gameplay.",
-  "Authentic '80s cartoon tropes, including an era-appropriate soundtrack complete with a custom theme song.",
-];
-
 export function Kit() {
   return (
     <div className={styles.body}>
       <section className={styles.section} id="description">
         <h2 className={styles.heading}>Description</h2>
-        <p>
-          Global Steel is a 2D run-and-gun platformer inspired by 1980s Saturday-morning
-          cartoons like Centurions and M.A.S.K., and by arcade shooters like Contra. Each
-          level plays out like a &quot;lost episode&quot; of an unreleased show from the time.
-        </p>
+        <p>{description}</p>
       </section>
 
       <section className={styles.section} id="features">
@@ -50,12 +39,9 @@ export function Kit() {
 
       <section className={styles.section} id="studio">
         <h2 className={styles.heading}>About the Studio</h2>
-        <p>
-        Macondo Games is an independent game studio dedicated to crafting rich, memorable gaming experiences.
-        </p>
-        <p>
-        Founded by Mrinal Mech—driven by a lifelong passion for video games—the studio is currently hard at work on its debut title, Global Steel.
-        </p>
+        {studio.map((paragraph) => (
+          <p key={paragraph}>{paragraph}</p>
+        ))}
       </section>
 
       <section className={styles.section} id="screenshots">

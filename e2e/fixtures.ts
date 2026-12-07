@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { test as base, expect, type Page } from "@playwright/test";
 
 type Consent = "granted" | "denied" | "unset";
@@ -10,7 +11,17 @@ type Fixtures = {
   // Requests the page made to Google Analytics. The tests answer them, so
   // nothing reaches Google.
   analyticsRequests: string[];
+  // What the chat panel sent to /api/chat. The tests answer as Janice, so no
+  // test reaches the model. A test can answer differently with page.route.
+  chatRequests: { messages: { role: string; text: string }[]; token: string }[];
 };
+
+// Janice's canned reply, streamed as the route streams it.
+export const chatReply = "The press kit is at /press, operative.";
+
+export function chatStream(...events: object[]) {
+  return events.map((event) => `${JSON.stringify(event)}\n`).join("");
+}
 
 export const test = base.extend<Fixtures>({
   consent: ["denied", { option: true }],
@@ -40,6 +51,30 @@ export const test = base.extend<Fixtures>({
     },
     { auto: true },
   ],
+
+  chatRequests: [
+    async ({ context }, use) => {
+      const requests: Fixtures["chatRequests"] = [];
+
+      await context.route(
+        (url) => url.pathname === "/api/chat",
+        (route) => {
+          requests.push(route.request().postDataJSON());
+          return route.fulfill({
+            contentType: "application/x-ndjson",
+            body: chatStream(
+              { type: "text", text: chatReply.slice(0, 20) },
+              { type: "text", text: chatReply.slice(20) },
+              { type: "end", reason: "done" },
+            ),
+          });
+        },
+      );
+
+      await use(requests);
+    },
+    { auto: true },
+  ],
 });
 
 export { expect };
@@ -55,4 +90,24 @@ export async function sitemapPaths(page: Page) {
 
 export async function blogPostPaths(page: Page) {
   return (await sitemapPaths(page)).filter((path) => path.startsWith("/blog/"));
+}
+
+// The page's axe errors, under the rules the site keeps to. site.spec.ts
+// scans every page with it, and chat.spec.ts the open chat panel.
+export async function scan(page: Page) {
+  const results = await new AxeBuilder({ page })
+    // Links with one name must go to one place. axe tags this rule AAA and
+    // experimental, so the tags below leave it out. A rule enabled here runs
+    // on top of them. options() replaces the options, so it comes first.
+    .options({ rules: { "identical-links-same-purpose": { enabled: true } } })
+    // Steam's store widget is Steam's markup inside its own frame. It cannot
+    // be fixed here, and the frame itself carries a title.
+    .exclude('iframe[src^="https://store.steampowered.com/"]')
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
+    .analyze();
+  return results.violations.map((violation) => ({
+    rule: violation.id,
+    impact: violation.impact,
+    nodes: violation.nodes.map((node) => node.target.join(" ")),
+  }));
 }

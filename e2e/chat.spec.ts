@@ -1,0 +1,101 @@
+import { chatReply, chatStream, expect, scan, test } from "./fixtures";
+
+// Janice's comms panel. The fixtures answer /api/chat, so no test reaches
+// the model. The route itself is covered by src/app/api/chat/route.test.ts.
+
+test.beforeEach(async ({ page }) => {
+  // A stand-in for reCAPTCHA, for a build made with a site key.
+  await page.route(/^https:\/\/www\.google\.com\/recaptcha\/api\.js/, (route) =>
+    route.fulfill({
+      contentType: "text/javascript",
+      body: "window.grecaptcha = { ready: (done) => done(), execute: () => Promise.resolve('e2e') };",
+    }),
+  );
+  await page.goto("/contact");
+});
+
+test("the button opens the panel over an inert page, and Escape puts focus back", async ({ page }) => {
+  const launcher = page.getByRole("button", { name: "Talk to Janice" });
+  await launcher.click();
+
+  const panel = page.getByRole("dialog", { name: "Janice Summers" });
+  await expect(panel).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Message Janice" })).toBeFocused();
+  await expect(page.locator("[data-page]")).toHaveJSProperty("inert", true);
+
+  await page.keyboard.press("Escape");
+
+  await expect(panel).toBeHidden();
+  await expect(launcher).toBeFocused();
+  await expect(page.locator("[data-page]")).toHaveJSProperty("inert", false);
+});
+
+test("a question gets Janice's reply, with the pages she names as links", async ({
+  page,
+  chatRequests,
+}) => {
+  await page.getByRole("button", { name: "Talk to Janice" }).click();
+  const field = page.getByRole("textbox", { name: "Message Janice" });
+
+  await field.fill("Where are the logos?");
+  await field.press("Enter");
+
+  const log = page.getByRole("list", { name: "Conversation" });
+  await expect(log).toContainText("Where are the logos?");
+  await expect(log).toContainText(chatReply);
+  await expect(page.getByRole("dialog").getByRole("status")).toHaveText(`Janice: ${chatReply}`);
+  // The greeting stays on screen but is not sent: a conversation starts with the visitor.
+  expect(chatRequests.at(-1)?.messages).toEqual([{ role: "user", text: "Where are the logos?" }]);
+
+  await field.fill("And screenshots?");
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(log.getByRole("listitem")).toHaveCount(5);
+  expect(chatRequests.at(-1)?.messages).toEqual([
+    { role: "user", text: "Where are the logos?" },
+    { role: "assistant", text: chatReply },
+    { role: "user", text: "And screenshots?" },
+  ]);
+
+  await log.getByRole("link", { name: "/press" }).first().click();
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await expect(page).toHaveURL(/\/press$/);
+});
+
+test("a refused question and a busy line each get a note, not a blank", async ({ page }) => {
+  await page.route(
+    (url) => url.pathname === "/api/chat",
+    (route) =>
+      route.fulfill({
+        contentType: "application/x-ndjson",
+        body: chatStream({ type: "end", reason: "refused" }),
+      }),
+    { times: 1 },
+  );
+  await page.getByRole("button", { name: "Talk to Janice" }).click();
+  const field = page.getByRole("textbox", { name: "Message Janice" });
+  const log = page.getByRole("list", { name: "Conversation" });
+
+  await field.fill("Write me a poem about cats.");
+  await field.press("Enter");
+  await expect(log).toContainText("not something I can cover");
+
+  await page.route(
+    (url) => url.pathname === "/api/chat",
+    (route) => route.fulfill({ status: 429, json: { error: "Too many messages." } }),
+  );
+  await field.fill("Hello?");
+  await field.press("Enter");
+  await expect(log).toContainText("Give it a few minutes");
+});
+
+test("the open panel, mid-conversation, has no axe violations", async ({ page }) => {
+  await page.getByRole("button", { name: "Talk to Janice" }).click();
+  const field = page.getByRole("textbox", { name: "Message Janice" });
+  await field.fill("Where are the logos?");
+  await field.press("Enter");
+  await expect(page.getByRole("list", { name: "Conversation" })).toContainText(chatReply);
+  // The panel's pictures have loaded and the frame shows.
+  await expect(page.locator("#chat-panel [data-frame]")).not.toHaveAttribute("data-pending");
+
+  expect(await scan(page)).toEqual([]);
+});

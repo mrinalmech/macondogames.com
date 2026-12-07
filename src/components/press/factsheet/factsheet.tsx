@@ -2,7 +2,7 @@ import { Holder } from "@/components/shared/holder/holder";
 import { site } from "@/lib/site";
 import styles from "./factsheet.module.scss";
 
-const facts = [
+export const facts = [
   { label: "Developer", value: "Macondo Games" },
   { label: "Release date", value: "TBA" },
   { label: "Platforms", value: "PC", href: site.featuredGame.steamUrl },
