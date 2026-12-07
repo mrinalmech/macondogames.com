@@ -115,10 +115,10 @@ $shine-sweep-stop: math.percentage(math.div($_shine-sweep, $shine-loop));
 // monitor on top of it at the right. The launcher is that same monitor, at
 // the same size, straight below that place in the corner. On a phone the
 // column is the whole screen.
-$chat-width: 20rem;
+$chat-width: 24rem;
 $chat-inset: 0.75rem;
-$chat-portrait-width: 11rem;
-$chat-portrait-width-compact: 9rem;
+$chat-portrait-width: 13rem;
+$chat-portrait-width-compact: 10rem;
 $chat-portrait-right: 1rem;
 // The portrait monitor's drawing is 525×497.
 $chat-portrait-ratio: math.div(525, 497);

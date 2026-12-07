@@ -145,7 +145,7 @@ export function Chat() {
         <Image
           src={monitor}
           alt=""
-          sizes="11rem"
+          sizes="13rem"
           fetchPriority="low"
           data-part=""
           className={styles.monitor}
@@ -155,7 +155,7 @@ export function Chat() {
             <Image
               src={janice}
               alt=""
-              sizes="64rem"
+              sizes="75rem"
               fetchPriority="low"
               data-part=""
               className={styles.sprite}
