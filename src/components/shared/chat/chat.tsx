@@ -76,8 +76,9 @@ export function Chat() {
   // page behind it does not scroll.
   useLayoutEffect(() => {
     if (!open) return;
+    const chat = root.current;
     const blocked = [...document.body.children].filter(
-      (node): node is HTMLElement => node instanceof HTMLElement && !node.contains(root.current),
+      (node): node is HTMLElement => node instanceof HTMLElement && !node.contains(chat),
     );
     for (const node of blocked) node.inert = true;
     const gap = window.innerWidth - document.documentElement.clientWidth;
@@ -85,14 +86,14 @@ export function Chat() {
     // The scrollbar goes, and the page and the chat keep their places.
     if (gap > 0) {
       document.body.style.paddingRight = `${gap}px`;
-      root.current?.style.setProperty("--scrollbar-gap", `${gap}px`);
+      chat?.style.setProperty("--scrollbar-gap", `${gap}px`);
     }
 
     return () => {
       for (const node of blocked) node.inert = false;
       document.body.style.overflow = "";
       document.body.style.paddingRight = "";
-      root.current?.style.removeProperty("--scrollbar-gap");
+      chat?.style.removeProperty("--scrollbar-gap");
     };
   }, [open]);
 
