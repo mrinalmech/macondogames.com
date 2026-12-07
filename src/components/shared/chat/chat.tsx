@@ -73,7 +73,8 @@ export function Chat() {
         onFocus={() => void loadPanel()}
       >
         <span className={styles.face} aria-hidden="true">
-          <Image src={janice} alt="" sizes="10rem" fetchPriority="low" className={styles.sprite} />
+          {/* The sheet is eleven faces across, so it paints 11 × 2.6rem wide. */}
+          <Image src={janice} alt="" sizes="29rem" fetchPriority="low" className={styles.sprite} />
         </span>
         <span className={styles.label}>Talk to Janice</span>
       </button>
