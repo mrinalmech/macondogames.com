@@ -104,7 +104,6 @@ $face-top: $portrait-h - map.get($portrait-screen, bottom) + 1 - $face-h * $draw
   flex: 1;
   flex-direction: column;
   align-items: center;
-  gap: 0.25rem;
   min-height: 0;
 }
 
