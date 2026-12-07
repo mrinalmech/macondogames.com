@@ -1,0 +1,27 @@
+// A cap on messages per visitor, kept in this server's memory. The site runs
+// on more than one task, so a determined sender gets each task's share: the
+// firewall's rate rule is the real limit, and this is a backstop that keeps a
+// single runaway tab from running up the bill.
+
+// Addresses tracked at once. Past this the oldest is forgotten.
+const keysMax = 10_000;
+
+export function createRateLimit({ limit, windowMs }: { limit: number; windowMs: number }) {
+  const hits = new Map<string, number[]>();
+
+  // True when the key may send now, and counts it.
+  return function allow(key: string, now = Date.now()) {
+    const recent = (hits.get(key) ?? []).filter((time) => now - time < windowMs);
+    if (recent.length >= limit) {
+      hits.set(key, recent);
+      return false;
+    }
+
+    recent.push(now);
+    // Re-inserting keeps the map in order of last use.
+    hits.delete(key);
+    hits.set(key, recent);
+    if (hits.size > keysMax) hits.delete(hits.keys().next().value as string);
+    return true;
+  };
+}

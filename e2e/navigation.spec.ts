@@ -19,12 +19,17 @@ test.describe("mobile menu", () => {
     // Everything behind the menu is out of reach for keyboard and screen reader.
     await expect(page.locator("#content")).toHaveJSProperty("inert", true);
     await expect(page.locator("footer")).toHaveJSProperty("inert", true);
+    // Janice's monitor sits over the page, so it leaves with it rather than
+    // stay on the menu.
+    const janice = page.getByRole("button", { name: "Ask Janice", includeHidden: true });
+    await expect(janice).toBeHidden();
 
     await page.keyboard.press("Escape");
 
     await expect(menu).toBeHidden();
     await expect(button).toBeFocused();
     await expect(page.locator("#content")).toHaveJSProperty("inert", false);
+    await expect(janice).toBeVisible();
   });
 
   test("following a link closes the menu", async ({ page }) => {

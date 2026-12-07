@@ -37,7 +37,8 @@ export function Policy() {
           The short version: there are no accounts and no ad trackers. If you accept cookies,
           Google Analytics counts your visit. If you don&apos;t, it never loads. The only
           personal information we collect directly is what you choose to send us through the
-          contact form, and your email address if you sign up for studio news.
+          contact form, your email address if you sign up for studio news, and what you type
+          to Janice, the site&apos;s chat.
         </p>
       </section>
 
@@ -59,10 +60,20 @@ export function Policy() {
           unsubscribing takes effect straight away. The emails go out through Kit, which
           records whether you open them and which links you follow.
         </p>
+        <h3 className={styles.subheading}>The chat</h3>
+        <p>
+          Janice, the chat on every page, is an AI. When you send her a message, the
+          conversation so far goes to Anthropic, whose Claude model writes her reply. We
+          don&apos;t keep the conversation: it lives in your browser tab and is gone when you
+          close it, and our server logs only how long each reply was. Anthropic keeps it for a
+          limited time under its commercial terms and doesn&apos;t use it to train its
+          models. Please don&apos;t type personal details into the chat. To reach us, use the
+          contact form.
+        </p>
         <h3 className={styles.subheading}>The spam check</h3>
         <p>
-          The contact form and the studio news sign-up use Google reCAPTCHA to stop automated
-          spam. To do that, Google
+          The contact form, the studio news sign-up, and the chat use Google reCAPTCHA to stop
+          automated spam. To do that, Google
           collects information about your device and how you use the page, including your IP
           address. We only receive a score of how likely you are to be a person.
           <External href="https://policies.google.com/privacy">Google&apos;s Privacy Policy</External>{" "}
@@ -110,8 +121,12 @@ export function Policy() {
             stores your email address in the United States.
           </li>
           <li>
-            <strong>Google reCAPTCHA</strong> runs the spam check on the contact form and the
-            studio news sign-up.
+            <strong>Anthropic</strong> writes the chat&apos;s replies with its Claude model. It
+            may process your messages outside India, including in the United States.
+          </li>
+          <li>
+            <strong>Google reCAPTCHA</strong> runs the spam check on the contact form, the
+            studio news sign-up, and the chat.
           </li>
           <li>
             <strong>Google Analytics</strong> measures visits, only if you accept cookies.
@@ -145,6 +160,10 @@ export function Policy() {
             to do by writing.
           </li>
           <li>
+            <strong>Chat messages</strong> are used to answer you, which is what you asked
+            for by sending them.
+          </li>
+          <li>
             <strong>Studio news</strong> is sent only with your consent, which you give by
             confirming your email address and withdraw by unsubscribing.
           </li>
@@ -169,7 +188,7 @@ export function Policy() {
           </li>
           <li>
             <strong>Google reCAPTCHA</strong> may set its own cookie when you use the contact
-            form or the studio news sign-up, as part of the spam check.
+            form, the studio news sign-up, or the chat, as part of the spam check.
           </li>
           <li>
             <strong>The Steam widget</strong> on the home page may set Valve&apos;s own

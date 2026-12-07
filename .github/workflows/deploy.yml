@@ -48,6 +48,7 @@ jobs:
           CONTACT_TO: ${{ secrets.CONTACT_TO }}
           KIT_API_KEY: ${{ secrets.KIT_API_KEY }}
           KIT_FORM_ID: ${{ vars.KIT_FORM_ID }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           IMAGE: ${{ steps.ecr.outputs.registry }}/macondogames:${{ github.sha }}
         run: |
           aws ecs update-express-gateway-service \
@@ -60,4 +61,5 @@ jobs:
               --arg instagram "$INSTAGRAM_ACCESS_TOKEN" \
               --arg recaptcha "$RECAPTCHA_SECRET_KEY" \
               --arg contact "$CONTACT_TO"               --arg kitKey "$KIT_API_KEY"               --arg kitForm "$KIT_FORM_ID" \
-              '{image:$image,containerPort:3000,environment:[{name:"SANITY_API_READ_TOKEN",value:$token},{name:"REVALIDATE_SECRET",value:$revalidate},{name:"INSTAGRAM_ACCESS_TOKEN",value:$instagram},{name:"RECAPTCHA_SECRET_KEY",value:$recaptcha},{name:"CONTACT_TO",value:$contact},{name:"KIT_API_KEY",value:$kitKey},{name:"KIT_FORM_ID",value:$kitForm}]}')"
+              --arg anthropic "$ANTHROPIC_API_KEY" \
+              '{image:$image,containerPort:3000,environment:[{name:"SANITY_API_READ_TOKEN",value:$token},{name:"REVALIDATE_SECRET",value:$revalidate},{name:"INSTAGRAM_ACCESS_TOKEN",value:$instagram},{name:"RECAPTCHA_SECRET_KEY",value:$recaptcha},{name:"CONTACT_TO",value:$contact},{name:"KIT_API_KEY",value:$kitKey},{name:"KIT_FORM_ID",value:$kitForm},{name:"ANTHROPIC_API_KEY",value:$anthropic}]}')"

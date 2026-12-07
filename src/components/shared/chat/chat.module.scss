@@ -1,0 +1,216 @@
+@use "sass:map";
+@use "motion" as *;
+@use "tokens" as *;
+
+// Janice's portrait monitor: the chat's launcher in the corner, and the top
+// of the comms panel when it is open. chat.tsx moves it between the two.
+
+// The drawing, 525×497, and its screen.
+$portrait-w: 525;
+$portrait-h: 497;
+$portrait-screen: (top: 44, right: 65, bottom: 124, left: 66);
+// Janice's frame on that screen. The sprite is 202 rows tall and her
+// drawing stops at row 200, straight across her shoulders. That row sits on
+// the screen's bottom edge, one pixel under the frame so no gap shows.
+$face-left: 126.05;
+$face-w: 273.9;
+$face-h: 312.55;
+$sprite-rows: 202;
+$drawn-rows: 200;
+$face-top: $portrait-h - map.get($portrait-screen, bottom) + 1 - $face-h * $drawn-rows / $sprite-rows;
+// The name plate under the screen.
+$plate: (top: 388, left: 96, width: 335, height: 50);
+// The portrait's shadow goes as it docks, and comes back as it leaves.
+$shadow-fade: 300ms;
+
+@function pct($n, $of) {
+  @return calc(100% * #{$n} / #{$of});
+}
+
+.chat {
+  position: relative;
+}
+
+// On a visit that lands on the home page with the hero in view, the
+// portrait waits out the hero's opening and fades in with the grid, at
+// "play" ("copy" under reduced motion, with no fade). A visit that lands
+// below the hero (data-midway), or that has moved on from the page it
+// landed on, shows it at once, as it shows the grid.
+@media (scripting: enabled) {
+  // Only this arrival fades. Anywhere else the portrait is simply there,
+  // and frame-reveal.ts shows it the moment its pictures have loaded.
+  :global(:root:not([data-midway]):has([data-hero][data-intro="play"]))
+    .chat:not([data-moved])
+    .portrait {
+    transition:
+      filter $shadow-fade,
+      opacity $intro ease;
+  }
+
+  :global(:root:not([data-midway]):has([data-hero]:is([data-intro="hold"], [data-intro="scene"])))
+    .chat:not([data-moved])
+    .portrait {
+    visibility: hidden;
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(:root:not([data-midway]):has([data-hero][data-intro="copy"]))
+      .chat:not([data-moved])
+      .portrait {
+      visibility: hidden;
+      opacity: 0;
+    }
+  }
+}
+
+// The open mobile menu makes the chat inert. The page, menu and all, is one
+// layer under the chat, so the portrait hides rather than sit on the menu.
+.chat[inert] .portrait {
+  visibility: hidden;
+}
+
+// Under the cookie banner (z 50), which is answered first, and the header.
+// Open, and while it moves, it is over the panel (z 75).
+.portrait {
+  position: fixed;
+  // Straight below its place at the top of the panel, so it moves only up
+  // and down.
+  right: $chat-portrait-right;
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  z-index: 45;
+  width: $chat-portrait-width;
+  aspect-ratio: $chat-portrait-ratio;
+  container-type: inline-size;
+  // In the corner it floats over the page: a tight shadow sets its edges off
+  // what is behind, and a soft one below lifts it. drop-shadow follows the
+  // drawing's bevelled outline, where a box shadow would show a rectangle.
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.5)) drop-shadow(0 10px 16px rgb(0 0 0 / 0.55));
+  transition: filter $shadow-fade;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+
+  &[data-moving] {
+    z-index: 76;
+  }
+
+  // Open, it keeps its size and moves up to the top of the panel. Without
+  // the scrollbar the page is wider, so it keeps clear of where that was. It
+  // is part of the chat then, over the held page, so its shadow goes.
+  .chat[data-open] & {
+    filter: drop-shadow(0 2px 2px transparent) drop-shadow(0 10px 16px transparent);
+    top: $chat-inset;
+    right: calc(#{$chat-portrait-right} + var(--scrollbar-gap, 0px));
+    bottom: auto;
+    z-index: 76;
+  }
+
+  @media (max-width: $compact) {
+    width: $chat-portrait-width-compact;
+  }
+}
+
+.monitor {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+// The portrait screen, inside its frame. Janice is cut off at its edges, so
+// she reads as sitting behind the glass.
+.view {
+  position: absolute;
+  top: pct(map.get($portrait-screen, top), $portrait-h);
+  right: pct(map.get($portrait-screen, right), $portrait-w);
+  bottom: pct(map.get($portrait-screen, bottom), $portrait-h);
+  left: pct(map.get($portrait-screen, left), $portrait-w);
+  overflow: hidden;
+}
+
+// One frame's window on the sprite sheet: centered, nearly as tall as the
+// screen, and standing on its bottom edge.
+.face {
+  $view-w: $portrait-w - map.get($portrait-screen, left) - map.get($portrait-screen, right);
+  $view-h: $portrait-h - map.get($portrait-screen, top) - map.get($portrait-screen, bottom);
+
+  position: absolute;
+  top: pct($face-top - map.get($portrait-screen, top), $view-h);
+  left: pct($face-left - map.get($portrait-screen, left), $view-w);
+  width: pct($face-w, $view-w);
+  height: pct($face-h, $view-h);
+  overflow: hidden;
+}
+
+// Eleven frames side by side. chat.tsx slides the sheet to the one showing.
+.sprite {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1100%;
+  max-width: none;
+  height: 100%;
+}
+
+// The name plate is the chat's one button: it opens the chat, then closes
+// it. Black lettering, as stamped on the plate, that lights up in the
+// frame's pink.
+.plate {
+  position: absolute;
+  top: pct(map.get($plate, top), $portrait-h);
+  left: pct(map.get($plate, left), $portrait-w);
+  width: pct(map.get($plate, width), $portrait-w);
+  height: pct(map.get($plate, height), $portrait-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #000;
+  font-family: $vcr-font;
+  // Sized so the label fits the plate, open or closed.
+  font-size: 9cqi;
+  letter-spacing: $vcr-tracking;
+  line-height: 1;
+  text-align: center;
+  text-transform: uppercase;
+  cursor: pointer;
+
+  // Closed, the whole monitor answers a click, so the button is easy to hit
+  // in the corner.
+  &::after {
+    content: "";
+    position: absolute;
+    top: calc(-100% * #{map.get($plate, top)} / #{map.get($plate, height)});
+    right: calc(
+      -100% * #{$portrait-w - map.get($plate, left) - map.get($plate, width)} / #{map.get($plate, width)}
+    );
+    bottom: calc(
+      -100% * #{$portrait-h - map.get($plate, top) - map.get($plate, height)} / #{map.get($plate, height)}
+    );
+    left: calc(-100% * #{map.get($plate, left)} / #{map.get($plate, width)});
+  }
+
+  // Open, only the plate closes it. It is under 24px tall, so a tap counts
+  // a little beyond it.
+  .chat[data-open] &::after {
+    inset: -0.4rem -0.25rem;
+  }
+
+  &:hover {
+    color: $chroma;
+    text-shadow: 1px 1px 0 #000;
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+
+  &:focus-visible::after {
+    outline: $focus-ring solid $signal;
+    outline-offset: 1px;
+  }
+}

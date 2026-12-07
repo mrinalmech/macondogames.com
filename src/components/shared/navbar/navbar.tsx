@@ -158,10 +158,13 @@ export function Navbar() {
     document.body.style.overflow = open ? "hidden" : "";
     document.body.style.paddingRight = gap > 0 ? `${gap}px` : "";
 
+    // The chat sits outside the page, over it, so it is blocked too, and
+    // hides while it is.
     const blocked = [
       document.getElementById("content"),
       document.querySelector("footer"),
       document.querySelector<HTMLElement>('a[href="#content"]'),
+      document.querySelector<HTMLElement>("[data-chat]"),
     ];
 
     for (const node of blocked) {

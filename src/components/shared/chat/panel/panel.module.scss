@@ -1,0 +1,383 @@
+@use "sass:map";
+@use "held-tape" as *;
+@use "motion" as *;
+@use "tokens" as *;
+
+// The comms panel docks to the right edge, full height. On a phone it takes
+// the whole screen. Janice's portrait monitor (chat.module.scss) docks at its
+// top, and the text monitor below it grows to fill the rest.
+
+// The text monitor's screen, and its faint grid, as drawn on the portrait.
+$screen: #0d241c;
+$screen-grid: #142f21;
+$janice-text: #c6f7d2;
+
+// scripts/chat-art.mts cuts the text monitor from the drawing. These are its
+// pieces in the drawing's pixels. --px turns them into lengths.
+$corner-l: 118;
+$corner-r: 111;
+$top-row: 98;
+$bottom-row: 120;
+$base-fill-l: 20;
+$base: 962;
+$base-fill-r: 18;
+$min-width: $corner-l + $base + $corner-r;
+// The screen inside the frame, and the corners it is cut with.
+$screen-inset: (top: 48, right: 75, bottom: 82, left: 74);
+$grid-step: 35.75;
+$grid-line: 3;
+
+@function px($n) {
+  @return calc(#{$n} * var(--px));
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+// The page behind the chat is a held tape, as behind the mobile menu.
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 74;
+
+  @include held-tape;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.panel {
+  position: fixed;
+  top: 0;
+  // Where the scrollbar was, while the open chat has taken it away.
+  right: var(--scrollbar-gap, 0px);
+  bottom: 0;
+  z-index: 75;
+  display: flex;
+  width: min(100%, $chat-width);
+  padding: $chat-inset $chat-inset calc(#{$chat-inset} + env(safe-area-inset-bottom));
+  container-type: inline-size;
+  // Only the two monitors are drawn. A click beside them lands on the scrim
+  // and closes the panel.
+  pointer-events: none;
+
+  &[hidden] {
+    display: none;
+  }
+
+  @media (max-width: $compact) {
+    width: 100%;
+  }
+}
+
+.frame {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  min-height: 0;
+}
+
+// The portrait monitor's place: at the right, over the corner it came from.
+.dock {
+  flex: none;
+  align-self: flex-end;
+  width: $chat-portrait-width;
+  margin-right: $chat-portrait-right - $chat-inset;
+  aspect-ratio: $chat-portrait-ratio;
+
+  @media (max-width: $compact) {
+    width: $chat-portrait-width-compact;
+  }
+}
+
+// The text monitor. It is never narrower than its corners and decorated base
+// together, and --px shrinks the whole frame to fit a narrow panel.
+.console {
+  --px: min(0.36px, calc(100cqi / #{$min-width}));
+
+  position: relative;
+  flex: 1;
+  width: 100%;
+  min-height: 15rem;
+  pointer-events: auto;
+}
+
+.screen {
+  position: absolute;
+  top: px(map.get($screen-inset, top));
+  right: px(map.get($screen-inset, right));
+  bottom: px(map.get($screen-inset, bottom));
+  left: px(map.get($screen-inset, left));
+  background-color: $screen;
+  background-image:
+    linear-gradient(to right, $screen-grid px($grid-line), transparent 0),
+    linear-gradient(to bottom, $screen-grid px($grid-line), transparent 0);
+  background-size: px($grid-step) px($grid-step);
+  clip-path: polygon(
+    px(20) 0,
+    calc(100% - #{px(20)}) 0,
+    100% px(24),
+    100% calc(100% - #{px(12)}),
+    calc(100% - #{px(12)}) 100%,
+    px(11) 100%,
+    0 calc(100% - #{px(11)}),
+    0 px(24)
+  );
+}
+
+// The frame's pieces stretch to their boxes.
+.piece {
+  position: absolute;
+  max-width: none;
+}
+
+.tl,
+.tr {
+  top: 0;
+  height: px($top-row);
+}
+
+.tl {
+  left: 0;
+  width: px($corner-l);
+}
+
+.tr {
+  right: 0;
+  width: px($corner-r);
+}
+
+.t {
+  top: 0;
+  left: px($corner-l);
+  width: calc(100% - #{px($corner-l + $corner-r)});
+  height: px($top-row);
+}
+
+.l,
+.r {
+  top: px($top-row);
+  height: calc(100% - #{px($top-row + $bottom-row)});
+}
+
+.l {
+  left: 0;
+  width: px($corner-l);
+}
+
+.r {
+  right: 0;
+  width: px($corner-r);
+}
+
+.bl,
+.br,
+.bfl,
+.b,
+.bfr {
+  bottom: 0;
+  height: px($bottom-row);
+}
+
+.bl {
+  left: 0;
+  width: px($corner-l);
+}
+
+.br {
+  right: 0;
+  width: px($corner-r);
+}
+
+// The decorated base stays whole, centered between the corners, and plain
+// runs fill out either side of it.
+.b {
+  left: calc(#{px($corner-l)} + (100% - #{px($min-width)}) / 2);
+  width: px($base);
+}
+
+.bfl {
+  left: px($corner-l);
+  width: calc((100% - #{px($min-width)}) / 2 + 1px);
+}
+
+.bfr {
+  right: px($corner-r);
+  width: calc((100% - #{px($min-width)}) / 2 + 1px);
+}
+
+.content {
+  position: absolute;
+  top: px(map.get($screen-inset, top));
+  right: px(map.get($screen-inset, right));
+  bottom: px(map.get($screen-inset, bottom));
+  left: px(map.get($screen-inset, left));
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.6rem 0.7rem 0.5rem;
+}
+
+.log {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-height: 0;
+  margin: 0;
+  padding: 0 0.25rem 0 0;
+  overflow-y: auto;
+  list-style: none;
+  font-size: 1.3rem;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  scrollbar-color: $signal transparent;
+  scrollbar-width: thin;
+
+  &:focus-visible {
+    outline: $focus-ring solid $signal;
+    outline-offset: 2px;
+  }
+}
+
+.janice {
+  color: $janice-text;
+  white-space: pre-wrap;
+}
+
+
+.visitor {
+  align-self: flex-end;
+  max-width: 85%;
+  padding: 0.3rem 0.5rem 0.2rem;
+  border: 1px solid glow($signal, 0.5);
+  color: $signal;
+  white-space: pre-wrap;
+}
+
+// Suggested questions, on the visitor's side of the conversation and drawn
+// like the visitor's messages, until one is asked.
+.starters ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  align-items: flex-end;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.starter {
+  padding: 0.3rem 0.5rem 0.2rem;
+  border: 1px dashed glow($signal, 0.6);
+  background: transparent;
+  color: $signal;
+  font: inherit;
+  text-align: right;
+  cursor: pointer;
+
+  &:hover {
+    border-color: $nav-hover;
+    color: $nav-hover;
+  }
+
+  &:focus-visible {
+    outline: $focus-ring solid $signal;
+    outline-offset: 2px;
+  }
+}
+
+// The cursor while Janice has yet to say anything.
+.waiting::after {
+  content: "▍";
+  animation: blink 1s steps(1) infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+.link {
+  color: $signal;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+
+  &:hover {
+    color: $nav-hover;
+  }
+
+  &:focus-visible {
+    outline: $focus-ring solid $signal;
+    outline-offset: 2px;
+  }
+}
+
+.form {
+  display: flex;
+  flex: none;
+  gap: 0.5rem;
+  align-items: stretch;
+}
+
+.field {
+  flex: 1;
+  min-width: 0;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid glow($signal, 0.6);
+  background: rgb(0 0 0 / 0.35);
+  color: $nav-rest;
+  font: inherit;
+  font-size: 1.2rem;
+  line-height: 1.1;
+  resize: none;
+
+  &::placeholder {
+    color: glow($nav-rest, 0.7);
+  }
+
+  &:focus-visible {
+    outline: $focus-ring solid $signal;
+    outline-offset: 0;
+  }
+}
+
+.send {
+  flex: none;
+  padding: 0 0.7rem;
+  border: 2px solid $signal;
+  background: transparent;
+  color: $signal;
+  font: inherit;
+  font-size: 1.2rem;
+  text-transform: uppercase;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    border-color: $nav-hover;
+    color: $nav-hover;
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+
+  &:focus-visible {
+    outline: $focus-ring solid $signal;
+    outline-offset: $focus-offset;
+  }
+}
+
+.terms {
+  flex: none;
+  margin: 0;
+  color: glow($nav-rest, 0.8);
+  font-size: 0.95rem;
+  line-height: 1.1;
+}

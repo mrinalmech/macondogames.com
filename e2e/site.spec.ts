@@ -1,31 +1,12 @@
-import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { staticRoutes } from "../src/lib/static-routes";
-import { blogPostPaths, expect, sitemapPaths, test } from "./fixtures";
+import { blogPostPaths, expect, scan, sitemapPaths, test } from "./fixtures";
 
 // Checks that hold on every page: no axe errors, no Content Security Policy
 // violations, sound metadata, and no broken internal links. The fixed pages
 // come from the generated route list. Posts come from the sitemap.
 
 const notFound = "/no/such/page";
-
-async function scan(page: Page) {
-  const results = await new AxeBuilder({ page })
-    // Links with one name must go to one place. axe tags this rule AAA and
-    // experimental, so the tags below leave it out. A rule enabled here runs
-    // on top of them. options() replaces the options, so it comes first.
-    .options({ rules: { "identical-links-same-purpose": { enabled: true } } })
-    // Steam's store widget is Steam's markup inside its own frame. It cannot
-    // be fixed here, and the frame itself carries a title.
-    .exclude('iframe[src^="https://store.steampowered.com/"]')
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
-    .analyze();
-  return results.violations.map((violation) => ({
-    rule: violation.id,
-    impact: violation.impact,
-    nodes: violation.nodes.map((node) => node.target.join(" ")),
-  }));
-}
 
 async function settle(page: Page) {
   await page.evaluate(() => document.fonts.ready);

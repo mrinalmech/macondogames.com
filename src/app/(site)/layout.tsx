@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { VT323 } from "next/font/google";
 import localFont from "next/font/local";
 import { Suspense } from "react";
+import { Chat } from "@/components/shared/chat/chat";
 import { ConsentBanner } from "@/components/shared/consent-banner/consent-banner";
 import { CopyrightYear, YearFallback } from "@/components/shared/footer/copyright-year";
 import { Footer } from "@/components/shared/footer/footer";
@@ -101,6 +102,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           />
         </div>
         <ConsentBanner />
+        <Chat />
         <GoogleAnalytics />
       </body>
     </html>

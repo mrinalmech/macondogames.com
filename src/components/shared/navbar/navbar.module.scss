@@ -1,3 +1,4 @@
+@use "held-tape" as *;
 @use "motion" as *;
 
 @property --menu-veil {
@@ -71,30 +72,17 @@ $menu-duration: 480ms;
   }
 }
 
-// The page left of the sheet is a held tape: a cool dim and static scanlines.
-// The live tube stays on the monitor.
+// The page left of the sheet is a held tape. The live tube stays on the
+// monitor.
 .scrim {
   position: fixed;
   inset: 0;
   z-index: 0;
-  overflow: hidden;
-  background: rgb(10 36 72 / 0.28);
   opacity: 0;
   pointer-events: none;
-  backdrop-filter: saturate(0.35);
   transition: opacity $menu-duration $menu-ease;
 
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: repeating-linear-gradient(
-      to bottom,
-      rgb(0 0 0 / 0.55) 0 2px,
-      transparent 2px 5px
-    );
-    pointer-events: none;
-  }
+  @include held-tape;
 }
 
 .scrimOpen {

@@ -1,0 +1,19 @@
+// The page behind an overlay is a held tape: a cool dim and static
+// scanlines. The mobile menu and Janice's chat both hold the page this way.
+@mixin held-tape {
+  overflow: hidden;
+  background: rgb(10 36 72 / 0.28);
+  backdrop-filter: saturate(0.35);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgb(0 0 0 / 0.55) 0 2px,
+      transparent 2px 5px
+    );
+    pointer-events: none;
+  }
+}

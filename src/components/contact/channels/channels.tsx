@@ -2,7 +2,7 @@ import { Holder } from "@/components/shared/holder/holder";
 import { site } from "@/lib/site";
 import styles from "./channels.module.scss";
 
-const channels = [
+export const channels = [
   { label: "Email", value: site.email, href: `mailto:${site.email}` },
   { label: "Community", value: "Discord", href: "https://discord.gg/qVBvuy7Ny3" },
   { label: "Wishlist", value: "Steam", href: site.featuredGame.steamUrl },
