@@ -16,6 +16,7 @@ import { type ChatTurn, messageMax } from "@/lib/chat/request";
 import { getRecaptchaToken, recaptchaActions, warmRecaptcha } from "@/lib/recaptcha";
 import { fadeInDelayMs, fadeMs, useReducedMotion } from "../motion";
 import { replyParts } from "./reply-links";
+import { useTyping } from "./typing";
 import screenB from "./screen-b.webp";
 import screenBfl from "./screen-bfl.webp";
 import screenBfr from "./screen-bfr.webp";
@@ -121,9 +122,13 @@ export function Panel({
   const request = useRef<AbortController | null>(null);
 
   const last = messages.at(-1);
-  const replying = last?.state === "streaming";
-  const talking = replying && Boolean(last?.text);
   const reduced = useReducedMotion();
+  // Her latest reply is typed out on screen. A note shows whole.
+  const typed = last?.role === "assistant" && last.state !== "note" ? last : undefined;
+  const typing = useTyping(typed?.id ?? 0, typed?.text ?? "", reduced);
+  // She is still replying until the last of it is on screen.
+  const replying = last?.state === "streaming" || typing.typing;
+  const talking = typing.talking;
   const scrim = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
 
@@ -193,7 +198,7 @@ export function Panel({
   useLayoutEffect(() => {
     const list = log.current;
     if (list && pinned.current) list.scrollTop = list.scrollHeight;
-  }, [messages, open]);
+  }, [messages, open, typing.shown]);
 
   // A reply still streaming when the panel goes away is dropped.
   useEffect(() => () => request.current?.abort(), []);
@@ -362,22 +367,27 @@ export function Panel({
                     </ul>
                   </li>
                 ) : null}
-                {messages.map((message) => (
-                  <li
-                    key={message.id}
-                    className={message.role === "user" ? styles.visitor : styles.janice}
-                    data-state={message.state}
-                  >
-                    <span className="sr-only">{message.role === "user" ? "You: " : "Janice: "}</span>
-                    {message.role === "user" ? (
-                      message.text
-                    ) : message.text ? (
-                      <Reply text={message.text} onLeave={onClose} />
-                    ) : (
-                      <span className={styles.waiting} aria-hidden="true" />
-                    )}
-                  </li>
-                ))}
+                {messages.map((message) => {
+                  const text = message === typed ? typing.shown : message.text;
+                  return (
+                    <li
+                      key={message.id}
+                      className={message.role === "user" ? styles.visitor : styles.janice}
+                      data-state={message.state}
+                    >
+                      <span className="sr-only">
+                        {message.role === "user" ? "You: " : "Janice: "}
+                      </span>
+                      {message.role === "user" ? (
+                        message.text
+                      ) : text ? (
+                        <Reply text={text} onLeave={onClose} />
+                      ) : (
+                        <span className={styles.waiting} aria-hidden="true" />
+                      )}
+                    </li>
+                  );
+                })}
               </ol>
 
               <form className={styles.form} onSubmit={submit} onFocus={warmRecaptcha}>
