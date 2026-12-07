@@ -137,7 +137,7 @@ async function portraitMonitor(source: Sharp) {
   await sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } })
     .extract(portrait)
     .webp(webp)
-    .toFile(path.join(portraitOut, "monitor.webp"));
+    .toFile(path.join(portraitOut, "portrait-monitor.webp"));
 }
 
 async function sprite() {

@@ -21,8 +21,11 @@ test("the name plate opens the panel over an inert page, and Escape puts focus b
   const launcher = page.getByRole("button", { name: "Ask Janice" });
   await launcher.click();
 
+  // The dialog holds only fixed pieces, so its own box is empty: the panel
+  // is what shows.
   const panel = page.getByRole("dialog", { name: "Janice Summers" });
-  await expect(panel).toBeVisible();
+  await expect(panel).toBeAttached();
+  await expect(page.locator("#chat-panel")).toBeVisible();
   await expect(page.getByRole("textbox", { name: "Message Janice" })).toBeFocused();
   await expect(page.locator("[data-page]")).toHaveJSProperty("inert", true);
 
@@ -39,7 +42,7 @@ test("the same plate reads Close chat while open, and closes the panel", async (
 }) => {
   await page.getByRole("button", { name: "Ask Janice" }).click();
   const panel = page.getByRole("dialog", { name: "Janice Summers" });
-  await expect(panel).toBeVisible();
+  await expect(page.locator("#chat-panel")).toBeVisible();
 
   await panel.getByRole("button", { name: "Close chat" }).click();
 

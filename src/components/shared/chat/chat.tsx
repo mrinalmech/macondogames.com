@@ -5,7 +5,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import janice from "./janice.webp";
-import monitor from "./monitor.webp";
+import monitor from "./portrait-monitor.webp";
 import { dockEasing, dockMs, useReducedMotion } from "./motion";
 import styles from "./chat.module.scss";
 
