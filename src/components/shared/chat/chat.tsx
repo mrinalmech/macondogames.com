@@ -146,10 +146,12 @@ export function Chat() {
       data-open={open ? "" : undefined}
       role={open ? "dialog" : undefined}
       aria-modal={open ? true : undefined}
-      aria-labelledby={open ? "chat-heading" : undefined}
+      // Named directly: aria-labelledby on this dialog crashed Firefox under
+      // axe's aria-dialog-name check, in chat.spec.ts.
+      aria-label={open ? "Janice Summers" : undefined}
     >
       {open ? (
-        <h2 id="chat-heading" className="sr-only">
+        <h2 className="sr-only">
           Janice Summers
         </h2>
       ) : null}
