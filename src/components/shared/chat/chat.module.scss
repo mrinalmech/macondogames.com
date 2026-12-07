@@ -37,6 +37,16 @@ $shadow-fade: 300ms;
 // below the hero (data-midway), or that has moved on from the page it
 // landed on, shows it at once, as it shows the grid.
 @media (scripting: enabled) {
+  // Only this arrival fades. Anywhere else the portrait is simply there,
+  // and frame-reveal.ts shows it the moment its pictures have loaded.
+  :global(:root:not([data-midway]):has([data-hero][data-intro="play"]))
+    .chat:not([data-moved])
+    .portrait {
+    transition:
+      filter $shadow-fade,
+      opacity $intro ease;
+  }
+
   :global(:root:not([data-midway]):has([data-hero]:is([data-intro="hold"], [data-intro="scene"])))
     .chat:not([data-moved])
     .portrait {
@@ -76,9 +86,7 @@ $shadow-fade: 300ms;
   // what is behind, and a soft one below lifts it. drop-shadow follows the
   // drawing's bevelled outline, where a box shadow would show a rectangle.
   filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.5)) drop-shadow(0 10px 16px rgb(0 0 0 / 0.55));
-  transition:
-    filter $shadow-fade,
-    opacity $intro ease;
+  transition: filter $shadow-fade;
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;

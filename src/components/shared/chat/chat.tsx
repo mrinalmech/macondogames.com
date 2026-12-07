@@ -154,12 +154,16 @@ export function Chat() {
         </h2>
       ) : null}
       <div ref={portrait} className={styles.portrait} data-frame="" suppressHydrationWarning>
-        {/* Line art: at the default quality the outlines smear into blocks. */}
+        {/* Line art: at the default quality the outlines smear into blocks.
+            The portrait is in view on every page, so its pictures load at
+            once, behind the page's own: a lazy load could make the frame
+            wait long enough to fade in. */}
         <Image
           src={monitor}
           alt=""
           sizes="13rem"
           quality={90}
+          loading="eager"
           fetchPriority="low"
           data-part=""
           className={styles.monitor}
@@ -171,6 +175,7 @@ export function Chat() {
               alt=""
               sizes="75rem"
               quality={90}
+              loading="eager"
               fetchPriority="low"
               data-part=""
               className={styles.sprite}
