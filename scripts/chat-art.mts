@@ -61,8 +61,17 @@ const knuckles = [
 // the tone.
 const anchorRows = 3;
 
-// The frame with the mouth closed, which she rests on.
+// The frame she rests on, with her mouth closed.
 const closedFrame = "Janice_TalkingPortrait_0007.png";
+// Every frame with her lips closed. When she stops talking, the loop plays on
+// to the next of these.
+const closedLips = [
+  "Janice_TalkingPortrait_0007.png",
+  "Janice_TalkingPortrait_0021.png",
+  "Janice_TalkingPortrait_0023.png",
+  "Janice_TalkingPortrait_0033.png",
+  "Janice_TalkingPortrait_0047.png",
+];
 // Sheet columns. A grid keeps the sheet narrow enough for the image
 // optimizer to serve it sharp.
 const sheetColumns = 6;
@@ -174,6 +183,11 @@ async function sprite() {
   const loop = frames.map((frame) => tileOf.get(frame.hash)!);
   const closed = frames.find((frame) => frame.name === closedFrame);
   if (!closed) throw new Error(`${closedFrame} is missing`);
+  const closedTiles = closedLips.map((name) => {
+    const frame = frames.find((each) => each.name === name);
+    if (!frame) throw new Error(`${name} is missing`);
+    return tileOf.get(frame.hash)!;
+  });
   const rows = Math.ceil(tiles.length / sheetColumns);
 
   await sharp({
@@ -204,6 +218,8 @@ export const sheetColumns = ${sheetColumns};
 export const sheetRows = ${rows};
 // The frame she rests on, with her mouth closed.
 export const closedTile = ${tileOf.get(closed.hash)};
+// Every frame with her lips closed.
+export const closedTiles = [${[...new Set(closedTiles)].join(", ")}];
 // The talking loop, frame by frame, as tiles of the sheet.
 export const talkLoop = [${loop.join(", ")}];
 `,

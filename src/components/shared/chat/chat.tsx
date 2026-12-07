@@ -7,7 +7,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import janice from "./janice.webp";
 import monitor from "./portrait-monitor.webp";
 import { dockEasing, dockMs, useReducedMotion } from "./motion";
-import { closedTile, sheetColumns, sheetRows, talkLoop } from "./talk-sheet";
+import { closedTile, closedTiles, sheetColumns, sheetRows, talkLoop } from "./talk-sheet";
 import styles from "./chat.module.scss";
 
 // Janice's portrait monitor, on every page. Closed, it waits in the corner,
@@ -22,9 +22,10 @@ const Panel = dynamic(loadPanel, { ssr: false });
 const talkFps = 24;
 
 // Which tile of the sheet shows. When her words start to appear, the talking
-// loop plays from its first frame, round and round. When they stop, it plays on to the end of
-// the loop and rests on the closed mouth. Under reduced motion her mouth
-// stays closed.
+// loop plays from its first frame, round and round. When they stop, it plays
+// on until her lips close, and rests on the closed mouth. The next time she
+// talks, it starts again from the first frame. Under reduced motion her
+// mouth stays closed.
 function useMouth(talking: boolean) {
   const reduced = useReducedMotion();
   // The loop's step, or -1 at rest.
@@ -39,6 +40,7 @@ function useMouth(talking: boolean) {
     if (reduced || (!talking && !playing)) return;
     const timer = window.setInterval(() => {
       setStep((current) => {
+        if (!talkingNow.current && closedTiles.includes(talkLoop[current])) return -1;
         const next = current + 1;
         if (next < talkLoop.length) return next;
         return talkingNow.current ? 0 : -1;
