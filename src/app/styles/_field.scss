@@ -1,0 +1,99 @@
+@use "motion" as *;
+@use "tokens" as *;
+@use "vcr-button" as *;
+
+// The pieces of a site form: the contact form and the newsletter sign-up.
+
+$control-rest: glow($signal, 0.45);
+$quiet-ink: glow($nav-rest, 0.65);
+$error-size: 1.05rem;
+$error-leading: 1.15;
+
+@mixin control {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.45rem 0.7rem 0.35rem;
+  border: 2px solid $control-rest;
+  border-radius: 0;
+  background: var(--panel);
+  color: var(--foreground);
+  font: inherit;
+  letter-spacing: inherit;
+
+  &:hover {
+    border-color: $signal;
+  }
+
+  &:focus-visible {
+    border-color: $signal;
+    outline: none;
+    box-shadow: 0 0 $focus-glow glow($signal, $focus-alpha);
+  }
+
+  &[aria-invalid="true"] {
+    border-color: $chroma;
+
+    &:focus-visible {
+      box-shadow: 0 0 $focus-glow glow($chroma, $focus-alpha);
+    }
+  }
+}
+
+@mixin submit {
+  @include vcr-button;
+  background: none;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: progress;
+    opacity: 0.6;
+  }
+}
+
+@mixin error-text {
+  margin: 0;
+  color: $chroma;
+  font-size: $error-size;
+  line-height: $error-leading;
+}
+
+// One line is held open whether or not there is an error, so an error never
+// moves what sits below it.
+@mixin error-line {
+  @include error-text;
+  min-height: $error-size * $error-leading;
+}
+
+@mixin inline-link {
+  color: inherit;
+  text-underline-offset: 0.18em;
+
+  &:hover {
+    color: $nav-hover;
+  }
+
+  &:focus-visible {
+    outline: $focus-ring solid $signal;
+    outline-offset: $focus-offset;
+  }
+}
+
+// The reCAPTCHA notice and similar small print under a form.
+@mixin fine-print {
+  color: $quiet-ink;
+  font-size: 0.95rem;
+  line-height: 1.2;
+
+  a {
+    @include inline-link;
+  }
+}
+
+// The bot trap: a field people never see and bots fill.
+@mixin bot-trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}

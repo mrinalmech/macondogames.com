@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { site } from "@/lib/site";
 import styles from "./policy.module.scss";
 
-const updated = { iso: "2026-12-04", label: "4 December 2026" };
+const updated = { iso: "2026-12-07", label: "7 December 2026" };
 
 function Email() {
   return (
@@ -37,7 +37,7 @@ export function Policy() {
           The short version: there are no accounts and no ad trackers. If you accept cookies,
           Google Analytics counts your visit. If you don&apos;t, it never loads. The only
           personal information we collect directly is what you choose to send us through the
-          contact form.
+          contact form, and your email address if you sign up for studio news.
         </p>
       </section>
 
@@ -47,14 +47,24 @@ export function Policy() {
         <p>
           When you send a message, we receive your name, your email address, the topic you
           pick, and your message. We use them only to read your message and reply to it. We
-          don&apos;t add you to a mailing list, and we don&apos;t sell or share your details
-          for marketing.
+          don&apos;t add you to a mailing list unless you tick the box for studio news, and we
+          don&apos;t sell or share your details for marketing.
+        </p>
+        <h3 className={styles.subheading}>Studio news</h3>
+        <p>
+          If you sign up on the home page, or tick the box on the contact form, we receive
+          your email address and the page you signed up from. Nothing is sent until you
+          confirm the email we send you. After that we email you news about the studio and
+          our games, a few times a year. Every email has a link to unsubscribe, and
+          unsubscribing takes effect straight away. The emails go out through Kit, which
+          records whether you open them and which links you follow.
         </p>
         <h3 className={styles.subheading}>The spam check</h3>
         <p>
-          The contact page uses Google reCAPTCHA to stop automated spam. To do that, Google
+          The contact form and the studio news sign-up use Google reCAPTCHA to stop automated
+          spam. To do that, Google
           collects information about your device and how you use the page, including your IP
-          address. We only receive a score of how likely the message is to come from a person.
+          address. We only receive a score of how likely you are to be a person.
           <External href="https://policies.google.com/privacy">Google&apos;s Privacy Policy</External>{" "}
           and{" "}
           <External href="https://policies.google.com/terms">Google&apos;s Terms of Service</External>{" "}
@@ -96,7 +106,12 @@ export function Policy() {
             your messages arrive. They may store email outside India.
           </li>
           <li>
-            <strong>Google reCAPTCHA</strong> runs the spam check on the contact page.
+            <strong>Kit</strong> keeps the studio news mailing list and sends its emails. It
+            stores your email address in the United States.
+          </li>
+          <li>
+            <strong>Google reCAPTCHA</strong> runs the spam check on the contact form and the
+            studio news sign-up.
           </li>
           <li>
             <strong>Google Analytics</strong> measures visits, only if you accept cookies.
@@ -130,6 +145,10 @@ export function Policy() {
             to do by writing.
           </li>
           <li>
+            <strong>Studio news</strong> is sent only with your consent, which you give by
+            confirming your email address and withdraw by unsubscribing.
+          </li>
+          <li>
             <strong>The spam check and server logs</strong> rely on our legitimate interest in
             keeping the site working and free of abuse.
           </li>
@@ -149,8 +168,8 @@ export function Policy() {
             accept, and last up to two years.
           </li>
           <li>
-            <strong>Google reCAPTCHA</strong> may set its own cookie on the contact page as
-            part of the spam check.
+            <strong>Google reCAPTCHA</strong> may set its own cookie when you use the contact
+            form or the studio news sign-up, as part of the spam check.
           </li>
           <li>
             <strong>The Steam widget</strong> on the home page may set Valve&apos;s own
@@ -167,7 +186,8 @@ export function Policy() {
         <h2 className={styles.heading}>How long we keep it</h2>
         <p>
           We keep your messages for as long as we need them to answer you and continue the
-          conversation, and delete them when you ask. Google Analytics keeps visit data for two
+          conversation, and delete them when you ask. We keep your studio news subscription
+          until you unsubscribe or ask us to delete it. Google Analytics keeps visit data for two
           months and then deletes it. Server logs are kept for a limited time and then
           deleted.
         </p>

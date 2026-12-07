@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { emailMax, type Fields, messageMax, messageMin, nameMax, validate } from "./fields";
+import { emailMax } from "@/lib/email";
+import { type Fields, messageMax, messageMin, nameMax, validate } from "./fields";
 
 const good: Fields = {
   name: "Ada Lovelace",

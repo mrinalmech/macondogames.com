@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { subscribe } from "@/lib/newsletter";
 import { deliver } from "./deliver";
 import { sendMessage } from "./send-message";
 
@@ -6,6 +7,7 @@ vi.mock("next/headers", () => ({
   headers: async () => new Headers({ "x-forwarded-for": "203.0.113.7, 10.0.0.1" }),
 }));
 vi.mock("./deliver", () => ({ deliver: vi.fn() }));
+vi.mock("@/lib/newsletter", () => ({ subscribe: vi.fn() }));
 
 const idle = { status: "idle" } as const;
 
@@ -33,6 +35,7 @@ const human = { success: true, action: "contact", score: 0.9 };
 
 beforeEach(() => {
   vi.mocked(deliver).mockResolvedValue(true);
+  vi.mocked(subscribe).mockResolvedValue(true);
   vi.stubEnv("RECAPTCHA_SECRET_KEY", "secret");
   vi.spyOn(console, "info").mockImplementation(() => {});
   vi.spyOn(console, "error").mockImplementation(() => {});
@@ -140,5 +143,43 @@ describe("sendMessage", () => {
     vi.mocked(deliver).mockResolvedValue(false);
 
     expect(await sendMessage(idle, form())).toEqual({ status: "failed", reason: "unsent" });
+  });
+
+  it("signs nobody up when the newsletter box is left unticked", async () => {
+    googleSays(human);
+
+    expect(await sendMessage(idle, form())).toEqual({ status: "sent" });
+    expect(subscribe).not.toHaveBeenCalled();
+  });
+
+  it("signs the visitor up from the contact page when they tick the box", async () => {
+    googleSays(human);
+
+    expect(await sendMessage(idle, form({ newsletter: "yes" }))).toEqual({
+      status: "sent",
+      newsletter: "pending",
+    });
+    expect(subscribe).toHaveBeenCalledWith("ada@example.com", "contact");
+  });
+
+  it("still reports the message sent when the sign-up fails", async () => {
+    googleSays(human);
+    vi.mocked(subscribe).mockResolvedValue(false);
+
+    expect(await sendMessage(idle, form({ newsletter: "yes" }))).toEqual({
+      status: "sent",
+      newsletter: "failed",
+    });
+  });
+
+  it("signs nobody up when the message itself could not be sent", async () => {
+    googleSays(human);
+    vi.mocked(deliver).mockResolvedValue(false);
+
+    expect(await sendMessage(idle, form({ newsletter: "yes" }))).toEqual({
+      status: "failed",
+      reason: "unsent",
+    });
+    expect(subscribe).not.toHaveBeenCalled();
   });
 });
