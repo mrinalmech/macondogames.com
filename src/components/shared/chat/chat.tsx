@@ -142,10 +142,12 @@ export function Chat() {
         </h2>
       ) : null}
       <div ref={portrait} className={styles.portrait} data-frame="" suppressHydrationWarning>
+        {/* Line art: at the default quality the outlines smear into blocks. */}
         <Image
           src={monitor}
           alt=""
           sizes="13rem"
+          quality={90}
           fetchPriority="low"
           data-part=""
           className={styles.monitor}
@@ -156,6 +158,7 @@ export function Chat() {
               src={janice}
               alt=""
               sizes="75rem"
+              quality={90}
               fetchPriority="low"
               data-part=""
               className={styles.sprite}

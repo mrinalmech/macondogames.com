@@ -317,6 +317,8 @@ export function Panel({
                 src={piece.src}
                 alt=""
                 sizes={piece.sizes}
+                // Line art, like the portrait.
+                quality={90}
                 data-part=""
                 className={`${styles.piece} ${piece.className}`}
               />
