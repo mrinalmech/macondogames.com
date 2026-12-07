@@ -7,6 +7,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import janice from "./janice.webp";
 import monitor from "./portrait-monitor.webp";
 import { dockEasing, dockMs, useReducedMotion } from "./motion";
+import { closedTile, sheetColumns, sheetRows, talkLoop } from "./talk-sheet";
 import styles from "./chat.module.scss";
 
 // Janice's portrait monitor, on every page. Closed, it waits in the corner,
@@ -17,17 +18,11 @@ import styles from "./chat.module.scss";
 const loadPanel = () => import("./panel/panel").then((module) => module.Panel);
 const Panel = dynamic(loadPanel, { ssr: false });
 
-// The sprite sheet: the closed mouth, then the talking frames.
-const spriteFrames = 11;
-// The talking loop as drawn in art/chat/janice, 01 to 19, by its place on
-// the sheet. Most drawings are held for two steps, and 08 and 09 close the
-// mouth for a beat.
-const talkLoop = [1, 2, 2, 3, 3, 4, 4, 0, 0, 5, 5, 6, 6, 7, 7, 8, 9, 10, 10];
-// Steps of the loop a second. The holds make it about nine mouth shapes.
-const talkFps = 18;
+// Frames of the talking loop a second, as it was animated.
+const talkFps = 24;
 
-// Which sprite frame shows. When her words start to appear, the talking loop
-// plays from 01, round and round. When they stop, it plays on to the end of
+// Which tile of the sheet shows. When her words start to appear, the talking
+// loop plays from its first frame, round and round. When they stop, it plays on to the end of
 // the loop and rests on the closed mouth. Under reduced motion her mouth
 // stays closed.
 function useMouth(talking: boolean) {
@@ -52,7 +47,7 @@ function useMouth(talking: boolean) {
     return () => window.clearInterval(timer);
   }, [talking, playing, reduced]);
 
-  return playing && !reduced ? talkLoop[step] : 0;
+  return playing && !reduced ? talkLoop[step] : closedTile;
 }
 
 export function Chat() {
@@ -190,7 +185,13 @@ export function Chat() {
               fetchPriority="low"
               data-part=""
               className={styles.sprite}
-              style={{ transform: `translateX(${(-100 * mouth) / spriteFrames}%)` }}
+              style={{
+                width: `${sheetColumns * 100}%`,
+                height: `${sheetRows * 100}%`,
+                transform: `translate(${(-100 * (mouth % sheetColumns)) / sheetColumns}%, ${
+                  (-100 * Math.floor(mouth / sheetColumns)) / sheetRows
+                }%)`,
+              }}
             />
           </div>
         </div>
