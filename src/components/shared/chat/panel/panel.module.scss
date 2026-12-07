@@ -28,7 +28,7 @@ $screen-inset: (top: 48, right: 75, bottom: 82, left: 74);
 $grid-step: 35.75;
 $grid-line: 3;
 
-// The portrait monitor, 525×497 in the drawing: its screen and its name plate.
+// The portrait monitor, 525×497 in the drawing, and its screen.
 $portrait-w: 525;
 $portrait-h: 497;
 $portrait-screen: (top: 44, right: 65, bottom: 124, left: 66);
@@ -157,23 +157,6 @@ $face-top: $portrait-h - map.get($portrait-screen, bottom) + 1 - $face-h * $draw
   height: 100%;
 }
 
-.nameplate {
-  position: absolute;
-  top: pct(388, $portrait-h);
-  left: pct(96, $portrait-w);
-  width: pct(335, $portrait-w);
-  height: pct(50, $portrait-h);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0;
-  color: #000;
-  font-size: 8.5cqi;
-  font-weight: 400;
-  line-height: 1;
-  text-align: center;
-  text-transform: uppercase;
-}
 
 .close {
   position: absolute;

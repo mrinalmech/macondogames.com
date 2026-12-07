@@ -313,7 +313,8 @@ export function Panel({
                 />
               </div>
             </div>
-            <h2 id="chat-heading" className={styles.nameplate}>
+            {/* The dialog's name. The name plate in the drawing stays blank. */}
+            <h2 id="chat-heading" className="sr-only">
               Janice Summers
             </h2>
           </div>
