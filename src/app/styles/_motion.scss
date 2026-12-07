@@ -112,14 +112,13 @@ $shine-sweep-stop: math.percentage(math.div($_shine-sweep, $shine-loop));
 }
 
 // Janice's chat docks to a column at the right edge, with her portrait
-// monitor centered at its top. The launcher is that same monitor, at the
-// same size, straight below that place. On a phone the column is the whole
-// screen and the portrait keeps to its right.
+// monitor on top of it at the right. The launcher is that same monitor, at
+// the same size, straight below that place in the corner. On a phone the
+// column is the whole screen.
 $chat-width: 20rem;
 $chat-inset: 0.75rem;
 $chat-portrait-width: 11rem;
 $chat-portrait-width-compact: 9rem;
-// On a phone the portrait keeps to the right, this far from the edge.
-$chat-portrait-right-compact: 1rem;
+$chat-portrait-right: 1rem;
 // The portrait monitor's drawing is 525×497.
 $chat-portrait-ratio: math.div(525, 497);

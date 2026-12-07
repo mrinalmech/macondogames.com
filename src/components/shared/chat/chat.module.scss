@@ -35,7 +35,7 @@ $plate: (top: 388, left: 96, width: 335, height: 50);
   position: fixed;
   // Straight below its place at the top of the panel, so it moves only up
   // and down.
-  right: calc((min(100%, #{$chat-width}) - #{$chat-portrait-width}) / 2);
+  right: $chat-portrait-right;
   bottom: calc(1rem + env(safe-area-inset-bottom));
   z-index: 45;
   width: $chat-portrait-width;
@@ -50,18 +50,13 @@ $plate: (top: 388, left: 96, width: 335, height: 50);
   // the scrollbar the page is wider, so it keeps clear of where that was.
   .chat[data-open] & {
     top: $chat-inset;
-    right: calc((min(100%, #{$chat-width}) - #{$chat-portrait-width}) / 2 + var(--scrollbar-gap, 0px));
+    right: calc(#{$chat-portrait-right} + var(--scrollbar-gap, 0px));
     bottom: auto;
     z-index: 76;
   }
 
   @media (max-width: $compact) {
     width: $chat-portrait-width-compact;
-    right: $chat-portrait-right-compact;
-
-    .chat[data-open] & {
-      right: calc(#{$chat-portrait-right-compact} + var(--scrollbar-gap, 0px));
-    }
   }
 }
 

@@ -80,17 +80,16 @@ $grid-line: 3;
   min-height: 0;
 }
 
-// The portrait monitor's place.
+// The portrait monitor's place: at the right, over the corner it came from.
 .dock {
   flex: none;
+  align-self: flex-end;
   width: $chat-portrait-width;
+  margin-right: $chat-portrait-right - $chat-inset;
   aspect-ratio: $chat-portrait-ratio;
 
-  // On a phone it keeps to the right, over the corner it came from.
   @media (max-width: $compact) {
-    align-self: flex-end;
     width: $chat-portrait-width-compact;
-    margin-right: $chat-portrait-right-compact - $chat-inset;
   }
 }
 
