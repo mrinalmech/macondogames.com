@@ -32,12 +32,15 @@ $grid-line: 3;
 $portrait-w: 525;
 $portrait-h: 497;
 $portrait-screen: (top: 44, right: 65, bottom: 124, left: 66);
-// Janice's frame on that screen. 202 rows of the sprite fill $face-h.
+// Janice's frame on that screen. The sprite is 202 rows tall and her
+// drawing stops at row 200, straight across her shoulders. That row sits on
+// the screen's bottom edge, one pixel under the frame so no gap shows.
 $face-left: 126.05;
 $face-w: 273.9;
 $face-h: 312.55;
-$face-sink: 36;
-$face-top: 60.45 + $face-sink;
+$sprite-rows: 202;
+$drawn-rows: 200;
+$face-top: $portrait-h - map.get($portrait-screen, bottom) + 1 - $face-h * $drawn-rows / $sprite-rows;
 
 @function px($n) {
   @return calc(#{$n} * var(--px));
@@ -131,8 +134,7 @@ $face-top: 60.45 + $face-sink;
 }
 
 // One frame's window on the sprite sheet: centered, nearly as tall as the
-// screen, and sunk below its bottom edge, so the frame hides where her
-// drawing stops.
+// screen, and standing on its bottom edge.
 .face {
   $view-w: $portrait-w - map.get($portrait-screen, left) - map.get($portrait-screen, right);
   $view-h: $portrait-h - map.get($portrait-screen, top) - map.get($portrait-screen, bottom);
