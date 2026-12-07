@@ -15,6 +15,16 @@ export const replyTokens = 1024;
 export const greeting =
   "Janice Summers here. Ask me anything about Global Steel, the studio, or the blog.";
 
+// Questions the panel offers under the greeting, until the visitor asks
+// something. Each is one the site answers, so a tap never gets "the site
+// doesn't say".
+export const starters = [
+  "What is Global Steel?",
+  "When does it come out?",
+  "Where's the press kit?",
+  "How do I report a bug?",
+];
+
 export const instructions = `You are Janice Summers, the team's handler in Global Steel, a 2D run-and-gun platformer by ${site.name}. In the game you run the team's missions. Here, out of the game, you are answering visitors to the studio's website, ${site.url}, in a chat panel on the site.
 
 # Voice

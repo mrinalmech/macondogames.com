@@ -261,6 +261,38 @@ $grid-line: 3;
   white-space: pre-wrap;
 }
 
+// Suggested questions, on the visitor's side of the conversation and drawn
+// like the visitor's messages, until one is asked.
+.starters ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  align-items: flex-end;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.starter {
+  padding: 0.3rem 0.5rem 0.2rem;
+  border: 1px dashed glow($signal, 0.6);
+  background: transparent;
+  color: $signal;
+  font: inherit;
+  text-align: right;
+  cursor: pointer;
+
+  &:hover {
+    border-color: $nav-hover;
+    color: $nav-hover;
+  }
+
+  &:focus-visible {
+    outline: $focus-ring solid $signal;
+    outline-offset: 2px;
+  }
+}
+
 // The cursor while Janice has yet to say anything.
 .waiting::after {
   content: "▍";

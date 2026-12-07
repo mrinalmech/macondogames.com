@@ -82,6 +82,25 @@ test("a question gets Janice's reply, with the pages she names as links", async 
   await expect(page).toHaveURL(/\/press$/);
 });
 
+test("a suggested question is asked as if typed, and the suggestions go", async ({
+  page,
+  chatRequests,
+}) => {
+  await page.getByRole("button", { name: "Ask Janice" }).click();
+  const suggestions = page.getByRole("list", { name: "Suggested questions" });
+  await expect(page.locator("#chat-panel [data-frame]")).not.toHaveAttribute("data-pending");
+  // The suggestions are buttons inside the conversation.
+  expect(await scan(page)).toEqual([]);
+
+  await suggestions.getByRole("button", { name: "Where's the press kit?" }).click();
+
+  const log = page.getByRole("list", { name: "Conversation" });
+  await expect(log).toContainText(chatReply);
+  expect(chatRequests.at(-1)?.messages).toEqual([{ role: "user", text: "Where's the press kit?" }]);
+  await expect(suggestions).toHaveCount(0);
+  await expect(page.getByRole("textbox", { name: "Message Janice" })).toBeFocused();
+});
+
 test("a refused question and a busy line each get a note, not a blank", async ({ page }) => {
   await page.route(
     (url) => url.pathname === "/api/chat",

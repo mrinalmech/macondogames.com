@@ -11,7 +11,7 @@ import {
   useState,
 } from "react";
 import { type ChatEnd, decodeEvents } from "@/lib/chat/events";
-import { greeting } from "@/lib/chat/janice";
+import { greeting, starters } from "@/lib/chat/janice";
 import { type ChatTurn, messageMax } from "@/lib/chat/request";
 import { getRecaptchaToken, recaptchaActions, warmRecaptcha } from "@/lib/recaptcha";
 import { fadeInDelayMs, fadeMs, useReducedMotion } from "../motion";
@@ -279,6 +279,13 @@ export function Panel({
     setAnnouncement(`Janice: ${final}`);
   }
 
+  // A starter question is sent as if typed. The buttons go with it, so focus
+  // moves to the message field.
+  function ask(text: string) {
+    input.current?.focus();
+    void send(text);
+  }
+
   function submit(event?: FormEvent) {
     event?.preventDefault();
     const text = draft.trim();
@@ -338,6 +345,23 @@ export function Panel({
                   <span className="sr-only">Janice: </span>
                   {greeting}
                 </li>
+                {messages.length === 0 ? (
+                  <li className={styles.starters}>
+                    <ul aria-label="Suggested questions" onFocus={warmRecaptcha}>
+                      {starters.map((starter) => (
+                        <li key={starter}>
+                          <button
+                            type="button"
+                            className={styles.starter}
+                            onClick={() => ask(starter)}
+                          >
+                            {starter}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </li>
+                ) : null}
                 {messages.map((message) => (
                   <li
                     key={message.id}
