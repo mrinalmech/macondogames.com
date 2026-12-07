@@ -7,7 +7,7 @@ const janice = (text: string) => ({ role: "assistant", text });
 describe("readChatRequest", () => {
   it("takes a conversation that ends with the visitor", () => {
     const read = readChatRequest({
-      messages: [user(" Hi "), janice("Hello, operative."), user("When is launch?")],
+      messages: [user(" Hi "), janice("Hello."), user("When is launch?")],
       token: "t",
     });
 
@@ -16,7 +16,7 @@ describe("readChatRequest", () => {
       request: {
         messages: [
           { role: "user", text: "Hi" },
-          { role: "assistant", text: "Hello, operative." },
+          { role: "assistant", text: "Hello." },
           { role: "user", text: "When is launch?" },
         ],
         token: "t",

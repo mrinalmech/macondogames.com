@@ -20,7 +20,7 @@ const promptWarnTokens = 85_000;
 // What Janice says when this server has no key for the model. Only local
 // development gets here; the live site refuses instead.
 const offline =
-  "Comms are offline on this machine, operative. Set ANTHROPIC_API_KEY in .env.local to bring me online.";
+  "I'm offline on this machine. Set ANTHROPIC_API_KEY in .env.local to turn me on.";
 
 // English runs near four characters a token. Close enough to watch the size.
 function roughTokens(text: string) {
@@ -105,7 +105,7 @@ export async function POST(request: Request) {
   if (!hasCredentials()) {
     // Still builds the pack, so its size can be checked before there is a key.
     return streamOf(async (send) => {
-      send(`${offline} Briefing on file: about ${roughTokens(corpus)} tokens.`);
+      send(`${offline} Knowledge pack: about ${roughTokens(corpus)} tokens.`);
       return "done";
     });
   }

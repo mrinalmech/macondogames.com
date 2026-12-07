@@ -17,7 +17,7 @@ type Fixtures = {
 };
 
 // Janice's canned reply, streamed as the route streams it.
-export const chatReply = "The press kit is at /press, operative.";
+export const chatReply = "The press kit is at /press.";
 
 export function chatStream(...events: object[]) {
   return events.map((event) => `${JSON.stringify(event)}\n`).join("");

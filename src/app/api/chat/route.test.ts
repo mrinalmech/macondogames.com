@@ -68,7 +68,7 @@ beforeEach(() => {
 
 describe("POST /api/chat", () => {
   it("streams Janice's reply, asking Haiku with her briefing cached", async () => {
-    modelReplies({ texts: ["Release date is ", "TBA, operative."] });
+    modelReplies({ texts: ["Release date is ", "TBA."] });
 
     const response = await ask({
       messages: [
@@ -82,7 +82,7 @@ describe("POST /api/chat", () => {
     expect(response.status).toBe(200);
     expect(await events(response)).toEqual([
       { type: "text", text: "Release date is " },
-      { type: "text", text: "TBA, operative." },
+      { type: "text", text: "TBA." },
       { type: "end", reason: "done" },
     ]);
 

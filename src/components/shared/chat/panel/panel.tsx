@@ -57,10 +57,10 @@ const pieces = [
 ];
 
 const notes = {
-  busy: "Easy, operative. That's a lot of transmissions. Give it a few minutes and try again.",
-  blocked: "The line didn't take your message. Reload the page and try again.",
-  failed: "Comms are down on my end. Try again in a moment, or reach the studio at /contact.",
-  refused: "That's not something I can cover on this channel. For anything else, the studio is at /contact.",
+  busy: "That's a lot of messages in a short time. Give it a few minutes and try again.",
+  blocked: "Your message didn't go through. Reload the page and try again.",
+  failed: "I can't answer right now. Try again in a moment, or reach the studio at /contact.",
+  refused: "That's not something I can help with here. For anything else, the studio is at /contact.",
 };
 
 // The conversation as the model sees it: whole exchanges only. A question

@@ -95,7 +95,7 @@ test("a refused question and a busy line each get a note, not a blank", async ({
 
   await field.fill("Write me a poem about cats.");
   await field.press("Enter");
-  await expect(log).toContainText("not something I can cover");
+  await expect(log).toContainText("not something I can help with");
 
   await page.route(
     (url) => url.pathname === "/api/chat",
