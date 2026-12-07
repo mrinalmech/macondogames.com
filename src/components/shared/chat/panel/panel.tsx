@@ -301,15 +301,17 @@ export function Panel({
         <div className={styles.frame} data-frame="" suppressHydrationWarning>
           <div className={styles.portrait}>
             <Image src={monitor} alt="" sizes="15rem" data-part="" className={styles.monitor} />
-            <div className={styles.face}>
-              <Image
-                src={janice}
-                alt=""
-                sizes="86rem"
-                data-part=""
-                className={styles.sprite}
-                style={{ transform: `translateX(${(-100 * mouth) / spriteFrames}%)` }}
-              />
+            <div className={styles.view}>
+              <div className={styles.face}>
+                <Image
+                  src={janice}
+                  alt=""
+                  sizes="86rem"
+                  data-part=""
+                  className={styles.sprite}
+                  style={{ transform: `translateX(${(-100 * mouth) / spriteFrames}%)` }}
+                />
+              </div>
             </div>
             <h2 id="chat-heading" className={styles.nameplate}>
               Janice Summers

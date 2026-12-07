@@ -31,6 +31,13 @@ $grid-line: 3;
 // The portrait monitor, 525×497 in the drawing: its screen and its name plate.
 $portrait-w: 525;
 $portrait-h: 497;
+$portrait-screen: (top: 44, right: 65, bottom: 124, left: 66);
+// Janice's frame on that screen. 202 rows of the sprite fill $face-h.
+$face-left: 126.05;
+$face-w: 273.9;
+$face-h: 312.55;
+$face-sink: 36;
+$face-top: 60.45 + $face-sink;
 
 @function px($n) {
   @return calc(#{$n} * var(--px));
@@ -112,14 +119,29 @@ $portrait-h: 497;
   height: 100%;
 }
 
-// One frame's window on the portrait screen: centered, standing on the
-// screen's bottom edge, and nearly as tall as the screen.
-.face {
+// The portrait screen, inside its frame. Janice is cut off at its edges, so
+// she reads as sitting behind the glass.
+.view {
   position: absolute;
-  top: pct(60.45, $portrait-h);
-  bottom: pct(124, $portrait-h);
-  left: pct(126.05, $portrait-w);
-  width: pct(273.9, $portrait-w);
+  top: pct(map.get($portrait-screen, top), $portrait-h);
+  right: pct(map.get($portrait-screen, right), $portrait-w);
+  bottom: pct(map.get($portrait-screen, bottom), $portrait-h);
+  left: pct(map.get($portrait-screen, left), $portrait-w);
+  overflow: hidden;
+}
+
+// One frame's window on the sprite sheet: centered, nearly as tall as the
+// screen, and sunk below its bottom edge, so the frame hides where her
+// drawing stops.
+.face {
+  $view-w: $portrait-w - map.get($portrait-screen, left) - map.get($portrait-screen, right);
+  $view-h: $portrait-h - map.get($portrait-screen, top) - map.get($portrait-screen, bottom);
+
+  position: absolute;
+  top: pct($face-top - map.get($portrait-screen, top), $view-h);
+  left: pct($face-left - map.get($portrait-screen, left), $view-w);
+  width: pct($face-w, $view-w);
+  height: pct($face-h, $view-h);
   overflow: hidden;
 }
 
