@@ -9,11 +9,15 @@
 // between them stretch. Its screen is cut out of the pieces, because the
 // stylesheet paints the screen under them at whatever size the panel has.
 //
-// janice/ holds the talking frames as drawn, some of them repeated. Each
-// different frame goes once into a sprite sheet, the closed mouth first.
+// janice/ holds Janice's talking loop, frame by frame, as exported: every
+// frame the same size, with the drawing in the same place. Each different
+// frame goes once into a sprite sheet, whole, in a grid. talk-sheet.ts gets
+// the grid and the order the loop plays the sheet in.
 //
 // The cuts here are in the drawing's pixels. panel.module.scss sizes the
 // pieces from the same numbers, so change both together.
+import { createHash } from "node:crypto";
+import { readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import sharp, { type Sharp } from "sharp";
 
@@ -57,13 +61,20 @@ const knuckles = [
 // the tone.
 const anchorRows = 3;
 
-// Frames by their file name. 08 has the mouth closed. The others are the
-// different mouth shapes, in the order drawn. talkLoop in chat.tsx plays the
-// drawn sequence by these places on the sheet, so change both together.
-const closed = "08";
-const talking = ["01", "02", "04", "06", "10", "12", "14", "16", "17", "18"];
-// Every frame's figure fits in this box of the 318px drawings.
-const face = { left: 69, top: 33, width: 177, height: 202 };
+// The frame she rests on, with her mouth closed.
+const closedFrame = "Janice_TalkingPortrait_0007.png";
+// Every frame with her lips closed. When she stops talking, the loop plays on
+// to the next of these.
+const closedLips = [
+  "Janice_TalkingPortrait_0007.png",
+  "Janice_TalkingPortrait_0021.png",
+  "Janice_TalkingPortrait_0023.png",
+  "Janice_TalkingPortrait_0033.png",
+  "Janice_TalkingPortrait_0047.png",
+];
+// Sheet columns. A grid keeps the sheet narrow enough for the image
+// optimizer to serve it sharp.
+const sheetColumns = 6;
 
 async function pieces() {
   const source = sharp(path.join(art, "monitors.png"));
@@ -142,24 +153,77 @@ async function portraitMonitor(source: Sharp) {
 }
 
 async function sprite() {
-  const frames = [closed, ...talking];
-  const tiles = await Promise.all(
-    frames.map((name) =>
-      sharp(path.join(art, "janice", `${name}.png`)).extract(face).png().toBuffer(),
-    ),
+  const dir = path.join(art, "janice");
+  const names = (await readdir(dir)).filter((name) => name.endsWith(".png")).sort();
+  const frames = await Promise.all(
+    names.map(async (name) => {
+      const { data, info } = await sharp(path.join(dir, name))
+        .ensureAlpha()
+        .raw()
+        .toBuffer({ resolveWithObject: true });
+      return { name, data, info, hash: createHash("sha1").update(data).digest("hex") };
+    }),
   );
+  const { width, height } = frames[0].info;
+  for (const frame of frames) {
+    if (frame.info.width !== width || frame.info.height !== height) {
+      throw new Error(`${frame.name} is not ${width}×${height}`);
+    }
+  }
+
+  // Each different drawing once, in the order it first plays.
+  const tiles: (typeof frames)[number][] = [];
+  const tileOf = new Map<string, number>();
+  for (const frame of frames) {
+    if (!tileOf.has(frame.hash)) {
+      tileOf.set(frame.hash, tiles.length);
+      tiles.push(frame);
+    }
+  }
+  const loop = frames.map((frame) => tileOf.get(frame.hash)!);
+  const closed = frames.find((frame) => frame.name === closedFrame);
+  if (!closed) throw new Error(`${closedFrame} is missing`);
+  const closedTiles = closedLips.map((name) => {
+    const frame = frames.find((each) => each.name === name);
+    if (!frame) throw new Error(`${name} is missing`);
+    return tileOf.get(frame.hash)!;
+  });
+  const rows = Math.ceil(tiles.length / sheetColumns);
 
   await sharp({
     create: {
-      width: face.width * frames.length,
-      height: face.height,
+      width: width * sheetColumns,
+      height: height * rows,
       channels: 4,
       background: { r: 0, g: 0, b: 0, alpha: 0 },
     },
   })
-    .composite(tiles.map((input, index) => ({ input, left: index * face.width, top: 0 })))
+    .composite(
+      tiles.map((tile, index) => ({
+        input: tile.data,
+        raw: { width, height, channels: 4 as const },
+        left: (index % sheetColumns) * width,
+        top: Math.floor(index / sheetColumns) * height,
+      })),
+    )
     .webp(webp)
     .toFile(path.join(portraitOut, "janice.webp"));
+
+  await writeFile(
+    path.join(portraitOut, "talk-sheet.ts"),
+    `// Written by scripts/chat-art.mts from art/chat/janice. Do not edit.
+
+// The sprite sheet's grid, in frames.
+export const sheetColumns = ${sheetColumns};
+export const sheetRows = ${rows};
+// The frame she rests on, with her mouth closed.
+export const closedTile = ${tileOf.get(closed.hash)};
+// Every frame with her lips closed.
+export const closedTiles = [${[...new Set(closedTiles)].join(", ")}];
+// The talking loop, frame by frame, as tiles of the sheet.
+export const talkLoop = [${loop.join(", ")}];
+`,
+  );
 }
 
 await Promise.all([pieces(), sprite()]);

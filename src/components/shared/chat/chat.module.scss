@@ -1,4 +1,5 @@
 @use "sass:map";
+@use "sass:math";
 @use "motion" as *;
 @use "tokens" as *;
 
@@ -9,15 +10,17 @@
 $portrait-w: 525;
 $portrait-h: 497;
 $portrait-screen: (top: 44, right: 65, bottom: 124, left: 66);
-// Janice's frame on that screen. The sprite is 202 rows tall and her
-// drawing stops at row 200, straight across her shoulders. That row sits on
-// the screen's bottom edge, one pixel under the frame so no gap shows.
-$face-left: 126.05;
-$face-w: 273.9;
-$face-h: 312.55;
-$sprite-rows: 202;
-$drawn-rows: 200;
-$face-top: $portrait-h - map.get($portrait-screen, bottom) + 1 - $face-h * $drawn-rows / $sprite-rows;
+// Janice's frames are 318px square, the whole frame as drawn. On the screen
+// they are this much larger than drawn, with the frame's column 69 at 126.05
+// on the drawing above. Her drawing stops at row 233, straight across her
+// shoulders. That row sits on the screen's bottom edge, one pixel under the
+// frame so no gap shows.
+$frame: 318;
+$frame-scale: math.div(273.9, 177);
+$frame-size: $frame * $frame-scale;
+$frame-left: 126.05 - 69 * $frame-scale;
+$drawn-bottom: 233;
+$frame-top: $portrait-h - map.get($portrait-screen, bottom) + 1 - $drawn-bottom * $frame-scale;
 // The name plate under the screen.
 $plate: (top: 388, left: 96, width: 335, height: 50);
 // The portrait's shadow goes as it docks, and comes back as it leaves.
@@ -130,28 +133,27 @@ $shadow-fade: 300ms;
   overflow: hidden;
 }
 
-// One frame's window on the sprite sheet: centered, nearly as tall as the
-// screen, and standing on its bottom edge.
+// One frame's window on the sprite sheet, with her drawing standing on the
+// screen's bottom edge.
 .face {
   $view-w: $portrait-w - map.get($portrait-screen, left) - map.get($portrait-screen, right);
   $view-h: $portrait-h - map.get($portrait-screen, top) - map.get($portrait-screen, bottom);
 
   position: absolute;
-  top: pct($face-top - map.get($portrait-screen, top), $view-h);
-  left: pct($face-left - map.get($portrait-screen, left), $view-w);
-  width: pct($face-w, $view-w);
-  height: pct($face-h, $view-h);
+  top: pct($frame-top - map.get($portrait-screen, top), $view-h);
+  left: pct($frame-left - map.get($portrait-screen, left), $view-w);
+  width: pct($frame-size, $view-w);
+  height: pct($frame-size, $view-h);
   overflow: hidden;
 }
 
-// Eleven frames side by side. chat.tsx slides the sheet to the one showing.
+// The frames in a grid. chat.tsx sizes the sheet to the grid, and slides it
+// to the frame showing.
 .sprite {
   position: absolute;
   top: 0;
   left: 0;
-  width: 1100%;
   max-width: none;
-  height: 100%;
 }
 
 // The name plate is the chat's one button: it opens the chat, then closes
