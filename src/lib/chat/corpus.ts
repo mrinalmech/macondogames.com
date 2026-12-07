@@ -57,10 +57,15 @@ function pages() {
   ];
 }
 
+// "Posted by" names who published the post, as the blog shows it. The writer
+// may be someone else, credited in the post's text.
 function post(entry: CorpusPost) {
-  const byline = [`Published ${day(entry.publishedAt)}`, entry.postedBy && `by ${entry.postedBy}`]
+  const byline = [
+    `Published ${day(entry.publishedAt)}`,
+    entry.postedBy && `posted by ${entry.postedBy}`,
+  ]
     .filter(Boolean)
-    .join(" ");
+    .join(", ");
   const summary = entry.excerpt?.trim();
 
   return [

@@ -75,6 +75,16 @@ describe("buildCorpus", () => {
     expect(corpus).toContain("Walks and runs.");
   });
 
+  // The Studio stamps who published a post. Janice took a bare "by" as the
+  // writer and contradicted the credit in the post's own text.
+  it("names who posted a post, not who wrote it", () => {
+    const corpus = buildCorpus([
+      post({ postedBy: "Mrinal Mech", body: [block("Written by Aayush Ray Chaudhuri")] }),
+    ]);
+
+    expect(corpus).toContain("Published 2024-01-01, posted by Mrinal Mech.");
+  });
+
   it("lists posts newest first, whatever order they arrive in", () => {
     const corpus = buildCorpus([
       post({ title: "Old", slug: "old", publishedAt: "2022-04-20T00:00:00Z" }),
