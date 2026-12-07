@@ -33,7 +33,9 @@ $plate: (top: 388, left: 96, width: 335, height: 50);
 // Open, and while it moves, it is over the panel (z 75).
 .portrait {
   position: fixed;
-  right: 1rem;
+  // Straight below its place at the top of the panel, so it moves only up
+  // and down.
+  right: calc((min(100%, #{$chat-width}) - #{$chat-portrait-width}) / 2);
   bottom: calc(1rem + env(safe-area-inset-bottom));
   z-index: 45;
   width: $chat-portrait-width;
@@ -44,19 +46,21 @@ $plate: (top: 388, left: 96, width: 335, height: 50);
     z-index: 76;
   }
 
-  // Open, it keeps its size and moves to the top of the panel.
+  // Open, it keeps its size and moves up to the top of the panel. Without
+  // the scrollbar the page is wider, so it keeps clear of where that was.
   .chat[data-open] & {
     top: $chat-inset;
-    right: calc((min(100%, #{$chat-width}) - #{$chat-portrait-width}) / 2);
+    right: calc((min(100%, #{$chat-width}) - #{$chat-portrait-width}) / 2 + var(--scrollbar-gap, 0px));
     bottom: auto;
     z-index: 76;
   }
 
   @media (max-width: $compact) {
     width: $chat-portrait-width-compact;
+    right: $chat-portrait-right-compact;
 
     .chat[data-open] & {
-      right: calc((100% - #{$chat-portrait-width-compact}) / 2);
+      right: calc(#{$chat-portrait-right-compact} + var(--scrollbar-gap, 0px));
     }
   }
 }
@@ -145,10 +149,6 @@ $plate: (top: 388, left: 96, width: 335, height: 50);
 
   // Open, only the plate closes it. It is under 24px tall, so a tap counts
   // a little beyond it.
-  .chat[data-open] & {
-    font-size: 7cqi;
-  }
-
   .chat[data-open] &::after {
     inset: -0.4rem -0.25rem;
   }

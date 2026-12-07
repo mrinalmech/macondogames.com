@@ -82,17 +82,22 @@ export function Chat() {
     for (const node of blocked) node.inert = true;
     const gap = window.innerWidth - document.documentElement.clientWidth;
     document.body.style.overflow = "hidden";
-    if (gap > 0) document.body.style.paddingRight = `${gap}px`;
+    // The scrollbar goes, and the page and the chat keep their places.
+    if (gap > 0) {
+      document.body.style.paddingRight = `${gap}px`;
+      root.current?.style.setProperty("--scrollbar-gap", `${gap}px`);
+    }
 
     return () => {
       for (const node of blocked) node.inert = false;
       document.body.style.overflow = "";
       document.body.style.paddingRight = "";
+      root.current?.style.removeProperty("--scrollbar-gap");
     };
   }, [open]);
 
   // The portrait is drawn at its new place, then slides there from where it
-  // was.
+  // was: straight up or down, since the corner is under its docked place.
   useLayoutEffect(() => {
     const start = from.current;
     from.current = null;
@@ -175,13 +180,7 @@ export function Chat() {
           onPointerEnter={() => void loadPanel()}
           onFocus={() => void loadPanel()}
         >
-          {open ? (
-            <>
-              End transmission<span className="sr-only">: close chat</span>
-            </>
-          ) : (
-            "Ask Janice"
-          )}
+          {open ? "Close chat" : "Ask Janice"}
         </button>
       </div>
       {mounted ? (

@@ -34,14 +34,14 @@ test("the name plate opens the panel over an inert page, and Escape puts focus b
   await expect(page.locator("[data-page]")).toHaveJSProperty("inert", false);
 });
 
-test("the same plate reads End transmission while open, and closes the panel", async ({
+test("the same plate reads Close chat while open, and closes the panel", async ({
   page,
 }) => {
   await page.getByRole("button", { name: "Ask Janice" }).click();
   const panel = page.getByRole("dialog", { name: "Janice Summers" });
   await expect(panel).toBeVisible();
 
-  await panel.getByRole("button", { name: "End transmission: close chat" }).click();
+  await panel.getByRole("button", { name: "Close chat" }).click();
 
   await expect(panel).toBeHidden();
   await expect(page.locator("#chat-panel")).toBeHidden();

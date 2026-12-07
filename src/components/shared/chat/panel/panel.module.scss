@@ -50,7 +50,8 @@ $grid-line: 3;
 .panel {
   position: fixed;
   top: 0;
-  right: 0;
+  // Where the scrollbar was, while the open chat has taken it away.
+  right: var(--scrollbar-gap, 0px);
   bottom: 0;
   z-index: 75;
   display: flex;
@@ -85,8 +86,11 @@ $grid-line: 3;
   width: $chat-portrait-width;
   aspect-ratio: $chat-portrait-ratio;
 
+  // On a phone it keeps to the right, over the corner it came from.
   @media (max-width: $compact) {
+    align-self: flex-end;
     width: $chat-portrait-width-compact;
+    margin-right: $chat-portrait-right-compact - $chat-inset;
   }
 }
 
