@@ -11,6 +11,10 @@ function afterHero(page: Page) {
 const opacity = (page: Page) =>
   afterHero(page).evaluate((element) => getComputedStyle(element).opacity);
 
+// Janice's portrait monitor, which waits for the opening as the grid does.
+const janiceOpacity = (page: Page) =>
+  page.locator("[data-chat] [data-frame]").evaluate((element) => getComputedStyle(element).opacity);
+
 async function scrollPastHero(page: Page) {
   await expect(page.locator("[data-hero]")).toHaveAttribute("data-intro", "play");
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
@@ -30,6 +34,8 @@ test.describe("home page arrival", () => {
     await page.goto("/");
 
     await expect(page.locator("[data-hero]")).toHaveAttribute("data-intro", "scene");
+    // Janice waits for the opening from the first paint, before any script.
+    expect(await janiceOpacity(page)).toBe("0");
   });
 
   // The hold sat in front of the home page's largest paint on a throttled
@@ -61,6 +67,7 @@ test.describe("home page arrival", () => {
     await expect(page.locator("html")).not.toHaveAttribute("data-midway");
     await expect(page.locator("[data-hero]")).toHaveAttribute("data-intro", "play");
     await expect.poll(() => opacity(page)).toBe("1");
+    await expect.poll(() => janiceOpacity(page)).toBe("1");
   });
 
   test("a reload below the hero paints everything at once", async ({ page }) => {
@@ -72,6 +79,18 @@ test.describe("home page arrival", () => {
     await expect(page.locator("html")).toHaveAttribute("data-midway", "");
     // Visible from the first check, not after a fade.
     expect(await opacity(page)).toBe("1");
+    expect(await janiceOpacity(page)).toBe("1");
+  });
+
+  test("coming to home from another page, Janice is already there", async ({ page }) => {
+    await page.goto("/press");
+    await expect.poll(() => janiceOpacity(page)).toBe("1");
+
+    await page.getByRole("banner").getByRole("link").first().click();
+
+    await expect(page.locator("[data-hero]")).toBeVisible();
+    // The hero plays its opening again, but the portrait does not wait for it.
+    expect(await janiceOpacity(page)).toBe("1");
   });
 
   test("coming back to the page below the hero paints everything at once", async ({ page }) => {

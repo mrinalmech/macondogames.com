@@ -31,6 +31,29 @@ $shadow-fade: 300ms;
   position: relative;
 }
 
+// On a visit that lands on the home page with the hero in view, the
+// portrait waits out the hero's opening and fades in with the grid, at
+// "play" ("copy" under reduced motion, with no fade). A visit that lands
+// below the hero (data-midway), or that has moved on from the page it
+// landed on, shows it at once, as it shows the grid.
+@media (scripting: enabled) {
+  :global(:root:not([data-midway]):has([data-hero]:is([data-intro="hold"], [data-intro="scene"])))
+    .chat:not([data-moved])
+    .portrait {
+    visibility: hidden;
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(:root:not([data-midway]):has([data-hero][data-intro="copy"]))
+      .chat:not([data-moved])
+      .portrait {
+      visibility: hidden;
+      opacity: 0;
+    }
+  }
+}
+
 // The open mobile menu makes the chat inert. The page, menu and all, is one
 // layer under the chat, so the portrait hides rather than sit on the menu.
 .chat[inert] .portrait {
@@ -53,7 +76,9 @@ $shadow-fade: 300ms;
   // what is behind, and a soft one below lifts it. drop-shadow follows the
   // drawing's bevelled outline, where a box shadow would show a rectangle.
   filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.5)) drop-shadow(0 10px 16px rgb(0 0 0 / 0.55));
-  transition: filter $shadow-fade;
+  transition:
+    filter $shadow-fade,
+    opacity $intro ease;
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;

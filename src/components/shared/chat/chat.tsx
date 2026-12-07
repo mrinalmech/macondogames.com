@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import janice from "./janice.webp";
 import monitor from "./monitor.webp";
@@ -52,6 +53,14 @@ export function Chat() {
   const [talking, setTalking] = useState(false);
   const mouth = useMouth(talking);
   const reduced = useReducedMotion();
+
+  // A visit that lands on the home page holds the portrait for the hero's
+  // opening, as it holds the grid (chat.module.scss). Once the visitor has
+  // moved to another page, the portrait is there to stay.
+  const pathname = usePathname();
+  const [landing] = useState(pathname);
+  const [moved, setMoved] = useState(false);
+  if (!moved && pathname !== landing) setMoved(true);
   const root = useRef<HTMLDivElement>(null);
   const portrait = useRef<HTMLDivElement>(null);
   const plate = useRef<HTMLButtonElement>(null);
@@ -133,6 +142,7 @@ export function Chat() {
       className={styles.chat}
       // The mobile menu finds it by this, to block it while the menu is open.
       data-chat=""
+      data-moved={moved ? "" : undefined}
       data-open={open ? "" : undefined}
       role={open ? "dialog" : undefined}
       aria-modal={open ? true : undefined}
