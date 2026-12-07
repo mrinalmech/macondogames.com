@@ -41,6 +41,10 @@ $plate: (top: 388, left: 96, width: 335, height: 50);
   width: $chat-portrait-width;
   aspect-ratio: $chat-portrait-ratio;
   container-type: inline-size;
+  // It floats over the page: a tight shadow sets its edges off what is
+  // behind, and a soft one below lifts it. drop-shadow follows the drawing's
+  // bevelled outline, where a box shadow would show a rectangle.
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.5)) drop-shadow(0 10px 16px rgb(0 0 0 / 0.55));
 
   &[data-moving] {
     z-index: 76;
