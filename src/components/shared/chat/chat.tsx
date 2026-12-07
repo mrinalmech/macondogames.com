@@ -131,6 +131,8 @@ export function Chat() {
     <div
       ref={root}
       className={styles.chat}
+      // The mobile menu finds it by this, to block it while the menu is open.
+      data-chat=""
       data-open={open ? "" : undefined}
       role={open ? "dialog" : undefined}
       aria-modal={open ? true : undefined}

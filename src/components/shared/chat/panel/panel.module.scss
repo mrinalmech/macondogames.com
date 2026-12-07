@@ -1,4 +1,5 @@
 @use "sass:map";
+@use "held-tape" as *;
 @use "motion" as *;
 @use "tokens" as *;
 
@@ -36,11 +37,13 @@ $grid-line: 3;
   }
 }
 
+// The page behind the chat is a held tape, as behind the mobile menu.
 .scrim {
   position: fixed;
   inset: 0;
   z-index: 74;
-  background: rgb(0 0 0 / 0.6);
+
+  @include held-tape;
 
   &[hidden] {
     display: none;

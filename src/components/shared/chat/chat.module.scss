@@ -20,6 +20,8 @@ $drawn-rows: 200;
 $face-top: $portrait-h - map.get($portrait-screen, bottom) + 1 - $face-h * $drawn-rows / $sprite-rows;
 // The name plate under the screen.
 $plate: (top: 388, left: 96, width: 335, height: 50);
+// The portrait's shadow goes as it docks, and comes back as it leaves.
+$shadow-fade: 300ms;
 
 @function pct($n, $of) {
   @return calc(100% * #{$n} / #{$of});
@@ -27,6 +29,12 @@ $plate: (top: 388, left: 96, width: 335, height: 50);
 
 .chat {
   position: relative;
+}
+
+// The open mobile menu makes the chat inert. The page, menu and all, is one
+// layer under the chat, so the portrait hides rather than sit on the menu.
+.chat[inert] .portrait {
+  visibility: hidden;
 }
 
 // Under the cookie banner (z 50), which is answered first, and the header.
@@ -41,18 +49,25 @@ $plate: (top: 388, left: 96, width: 335, height: 50);
   width: $chat-portrait-width;
   aspect-ratio: $chat-portrait-ratio;
   container-type: inline-size;
-  // It floats over the page: a tight shadow sets its edges off what is
-  // behind, and a soft one below lifts it. drop-shadow follows the drawing's
-  // bevelled outline, where a box shadow would show a rectangle.
+  // In the corner it floats over the page: a tight shadow sets its edges off
+  // what is behind, and a soft one below lifts it. drop-shadow follows the
+  // drawing's bevelled outline, where a box shadow would show a rectangle.
   filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.5)) drop-shadow(0 10px 16px rgb(0 0 0 / 0.55));
+  transition: filter $shadow-fade;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 
   &[data-moving] {
     z-index: 76;
   }
 
   // Open, it keeps its size and moves up to the top of the panel. Without
-  // the scrollbar the page is wider, so it keeps clear of where that was.
+  // the scrollbar the page is wider, so it keeps clear of where that was. It
+  // is part of the chat then, over the held page, so its shadow goes.
   .chat[data-open] & {
+    filter: drop-shadow(0 2px 2px transparent) drop-shadow(0 10px 16px transparent);
     top: $chat-inset;
     right: calc(#{$chat-portrait-right} + var(--scrollbar-gap, 0px));
     bottom: auto;
