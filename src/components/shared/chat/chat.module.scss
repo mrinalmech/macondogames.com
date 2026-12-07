@@ -5,10 +5,6 @@
 // Janice's portrait monitor: the chat's launcher in the corner, and the top
 // of the comms panel when it is open. chat.tsx moves it between the two.
 
-// The monitor in the corner, before the chat opens.
-$launcher-width: 11rem;
-$launcher-width-compact: 9rem;
-
 // The drawing, 525×497, and its screen.
 $portrait-w: 525;
 $portrait-h: 497;
@@ -40,26 +36,28 @@ $plate: (top: 388, left: 96, width: 335, height: 50);
   right: 1rem;
   bottom: calc(1rem + env(safe-area-inset-bottom));
   z-index: 45;
-  width: $launcher-width;
+  width: $chat-portrait-width;
   aspect-ratio: $chat-portrait-ratio;
   container-type: inline-size;
-  // chat.tsx scales it from its old box to its new one.
-  transform-origin: top left;
 
   &[data-moving] {
     z-index: 76;
   }
 
+  // Open, it keeps its size and moves to the top of the panel.
   .chat[data-open] & {
     top: $chat-inset;
     right: calc((min(100%, #{$chat-width}) - #{$chat-portrait-width}) / 2);
     bottom: auto;
     z-index: 76;
-    width: $chat-portrait-width;
   }
 
   @media (max-width: $compact) {
-    width: $launcher-width-compact;
+    width: $chat-portrait-width-compact;
+
+    .chat[data-open] & {
+      right: calc((100% - #{$chat-portrait-width-compact}) / 2);
+    }
   }
 }
 

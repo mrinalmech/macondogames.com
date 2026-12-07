@@ -91,8 +91,8 @@ export function Chat() {
     };
   }, [open]);
 
-  // The portrait is drawn at its new place, then slides and scales there
-  // from where it was.
+  // The portrait is drawn at its new place, then slides there from where it
+  // was.
   useLayoutEffect(() => {
     const start = from.current;
     from.current = null;
@@ -100,13 +100,12 @@ export function Chat() {
     if (!start || !node || reduced) return;
     for (const animation of node.getAnimations()) animation.cancel();
     const end = node.getBoundingClientRect();
-    if (!end.width) return;
     // Over the panel while it moves, as the panel fades out under it.
     node.dataset.moving = "";
     const animation = node.animate(
       [
         {
-          transform: `translate(${start.left - end.left}px, ${start.top - end.top}px) scale(${start.width / end.width})`,
+          transform: `translate(${start.left - end.left}px, ${start.top - end.top}px)`,
         },
         { transform: "none" },
       ],
@@ -140,7 +139,7 @@ export function Chat() {
         <Image
           src={monitor}
           alt=""
-          sizes="15rem"
+          sizes="11rem"
           fetchPriority="low"
           data-part=""
           className={styles.monitor}
@@ -150,7 +149,7 @@ export function Chat() {
             <Image
               src={janice}
               alt=""
-              sizes="86rem"
+              sizes="64rem"
               fetchPriority="low"
               data-part=""
               className={styles.sprite}

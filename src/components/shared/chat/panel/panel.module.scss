@@ -64,6 +64,10 @@ $grid-line: 3;
   &[hidden] {
     display: none;
   }
+
+  @media (max-width: $compact) {
+    width: 100%;
+  }
 }
 
 .frame {
@@ -75,12 +79,15 @@ $grid-line: 3;
   min-height: 0;
 }
 
-// The portrait monitor's place. It shrinks on a short screen, so the
-// conversation keeps its room.
+// The portrait monitor's place.
 .dock {
   flex: none;
   width: $chat-portrait-width;
   aspect-ratio: $chat-portrait-ratio;
+
+  @media (max-width: $compact) {
+    width: $chat-portrait-width-compact;
+  }
 }
 
 // The text monitor. It is never narrower than its corners and decorated base
