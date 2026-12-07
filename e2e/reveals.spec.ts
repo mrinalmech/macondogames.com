@@ -12,8 +12,14 @@ const opacity = (page: Page) =>
   afterHero(page).evaluate((element) => getComputedStyle(element).opacity);
 
 // Janice's portrait monitor, which waits for the opening as the grid does.
+const janice = (page: Page) => page.locator("[data-chat] [data-frame]");
 const janiceOpacity = (page: Page) =>
-  page.locator("[data-chat] [data-frame]").evaluate((element) => getComputedStyle(element).opacity);
+  janice(page).evaluate((element) => getComputedStyle(element).opacity);
+// The opening holds her hidden. Her pictures loading slowly is another
+// matter: frame-reveal.ts fades any slow frame, so opacity alone can't say
+// whether she was held.
+const janiceHeld = (page: Page) =>
+  janice(page).evaluate((element) => getComputedStyle(element).visibility === "hidden");
 
 async function scrollPastHero(page: Page) {
   await expect(page.locator("[data-hero]")).toHaveAttribute("data-intro", "play");
@@ -79,7 +85,7 @@ test.describe("home page arrival", () => {
     await expect(page.locator("html")).toHaveAttribute("data-midway", "");
     // Visible from the first check, not after a fade.
     expect(await opacity(page)).toBe("1");
-    expect(await janiceOpacity(page)).toBe("1");
+    expect(await janiceHeld(page)).toBe(false);
   });
 
   test("coming to home from another page, Janice is already there", async ({ page }) => {
@@ -90,7 +96,7 @@ test.describe("home page arrival", () => {
 
     await expect(page.locator("[data-hero]")).toBeVisible();
     // The hero plays its opening again, but the portrait does not wait for it.
-    expect(await janiceOpacity(page)).toBe("1");
+    expect(await janiceHeld(page)).toBe(false);
   });
 
   test("coming back to the page below the hero paints everything at once", async ({ page }) => {
