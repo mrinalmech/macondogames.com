@@ -21,31 +21,38 @@ const Panel = dynamic(loadPanel, { ssr: false });
 const spriteFrames = 11;
 // The talking loop as drawn in art/chat/janice, 01 to 19, by its place on
 // the sheet. Most drawings are held for two steps, and 08 and 09 close the
-// mouth for a beat. The mouth sits further left in some drawings than in
-// others, so the loop plays in this order: picked at random, it jumped from
-// side to side.
+// mouth for a beat.
 const talkLoop = [1, 2, 2, 3, 3, 4, 4, 0, 0, 5, 5, 6, 6, 7, 7, 8, 9, 10, 10];
 // Steps of the loop a second. The holds make it about nine mouth shapes.
 const talkFps = 18;
 
-// Which sprite frame shows: closed while she listens or pauses, the talking
-// loop while her words appear. After a pause the loop carries on where it
-// stopped, so each sentence does not open on the same shapes. Under reduced
-// motion her mouth stays closed.
+// Which sprite frame shows. When her words start to appear, the talking loop
+// plays from 01, round and round. When they stop, it plays on to the end of
+// the loop and rests on the closed mouth. Under reduced motion her mouth
+// stays closed.
 function useMouth(talking: boolean) {
   const reduced = useReducedMotion();
-  const [step, setStep] = useState(0);
+  // The loop's step, or -1 at rest.
+  const [step, setStep] = useState(-1);
+  const playing = step >= 0;
+  const talkingNow = useRef(talking);
+  useEffect(() => {
+    talkingNow.current = talking;
+  });
 
   useEffect(() => {
-    if (!talking || reduced) return;
+    if (reduced || (!talking && !playing)) return;
     const timer = window.setInterval(() => {
-      setStep((current) => (current + 1) % talkLoop.length);
+      setStep((current) => {
+        const next = current + 1;
+        if (next < talkLoop.length) return next;
+        return talkingNow.current ? 0 : -1;
+      });
     }, 1000 / talkFps);
     return () => window.clearInterval(timer);
-  }, [talking, reduced]);
+  }, [talking, playing, reduced]);
 
-  const frame = talkLoop[step];
-  return talking && !reduced ? frame : 0;
+  return playing && !reduced ? talkLoop[step] : 0;
 }
 
 export function Chat() {
