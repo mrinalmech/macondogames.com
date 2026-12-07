@@ -40,14 +40,19 @@ const screen = [
 
 // The portrait monitor, short of its hinges.
 const portrait = { left: 89, top: 0, width: 614 - 89, height: 497 };
-// The hinges' knuckles sit on the portrait monitor's right rail. They are
-// painted over with a plain stretch of the same rail from between them.
+// The hinges' knuckles sit on the portrait monitor's right rail. Each one
+// is painted over row by row, blending from the clean rail just above it to
+// the clean rail just below it, so the tone runs on with no step. The grain
+// of a plain stretch of the rail from between them goes on top.
 const rail = { left: 588, width: 614 - 588 };
 const plainRail = { top: 182, height: 80 };
 const knuckles = [
   { top: 72, height: 106 },
   { top: 266, height: 108 },
 ];
+// Rows averaged on each side of a knuckle, so one stray stroke does not set
+// the tone.
+const anchorRows = 3;
 
 // Frames by their file name. 08 has the mouth closed. The others are the
 // different mouth shapes, in the order drawn.
@@ -92,21 +97,44 @@ async function pieces() {
 }
 
 async function portraitMonitor(source: Sharp) {
-  const patches = await Promise.all(
-    knuckles.map(async (knuckle) => ({
-      input: await source
-        .clone()
-        .extract({ left: rail.left, top: plainRail.top, width: rail.width, height: plainRail.height })
-        .resize(rail.width, knuckle.height, { fit: "fill" })
-        .png()
-        .toBuffer(),
-      left: rail.left,
-      top: knuckle.top,
-    })),
-  );
-  const patched = await source.clone().composite(patches).png().toBuffer();
+  const { data, info } = await source
+    .clone()
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const index = (x: number, y: number) => (y * info.width + rail.left + x) * 4;
 
-  await sharp(patched).extract(portrait).webp(webp).toFile(path.join(out, "monitor.webp"));
+  // The mean of some rows of the rail, per column and channel.
+  const mean = (top: number, rows: number) =>
+    Array.from({ length: rail.width }, (_, x) =>
+      [0, 1, 2, 3].map((c) => {
+        let sum = 0;
+        for (let y = top; y < top + rows; y++) sum += data[index(x, y) + c];
+        return sum / rows;
+      }),
+    );
+  const plain = mean(plainRail.top, plainRail.height);
+
+  for (const knuckle of knuckles) {
+    const above = mean(knuckle.top - anchorRows, anchorRows);
+    const below = mean(knuckle.top + knuckle.height, anchorRows);
+    for (let row = 0; row < knuckle.height; row++) {
+      const t = (row + 1) / (knuckle.height + 1);
+      const grain = plainRail.top + (row % plainRail.height);
+      for (let x = 0; x < rail.width; x++) {
+        for (let c = 0; c < 4; c++) {
+          const tone = above[x][c] + (below[x][c] - above[x][c]) * t;
+          const noise = c === 3 ? 0 : data[index(x, grain) + c] - plain[x][c];
+          data[index(x, knuckle.top + row) + c] = Math.round(Math.min(255, Math.max(0, tone + noise)));
+        }
+      }
+    }
+  }
+
+  await sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } })
+    .extract(portrait)
+    .webp(webp)
+    .toFile(path.join(out, "monitor.webp"));
 }
 
 async function sprite() {
