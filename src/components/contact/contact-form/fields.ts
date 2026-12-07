@@ -1,3 +1,5 @@
+import { isEmail } from "@/lib/email";
+
 // The form and the server action both check a message with these rules,
 // so an error the browser shows is the same one the server would return.
 
@@ -9,7 +11,6 @@ export const topics = [
 ] as const;
 
 export const nameMax = 100;
-export const emailMax = 254;
 export const messageMin = 20;
 export const messageMax = 5000;
 
@@ -18,8 +19,6 @@ export const fieldNames = ["name", "email", "topic", "message"] as const;
 export type FieldName = (typeof fieldNames)[number];
 export type Fields = Record<FieldName, string>;
 export type FieldErrors = Partial<Record<FieldName, string>>;
-
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function fieldError(name: FieldName, raw: string) {
   const value = raw.trim();
@@ -31,7 +30,7 @@ function fieldError(name: FieldName, raw: string) {
       return undefined;
     case "email":
       if (!value) return "Enter your email so we can reply.";
-      if (value.length > emailMax || !emailPattern.test(value)) {
+      if (!isEmail(value)) {
         return "That email doesn't look right.";
       }
       return undefined;

@@ -19,8 +19,8 @@ import {
   validate,
 } from "./fields";
 import { type SendState, sendMessage } from "./send-message";
-import { getRecaptchaToken, loadRecaptcha, recaptchaSiteKey } from "./recaptcha";
 import { trackEvent } from "@/lib/analytics";
+import { getRecaptchaToken, recaptchaActions, warmRecaptcha } from "@/lib/recaptcha";
 import { site } from "@/lib/site";
 import styles from "./contact-form.module.scss";
 
@@ -104,7 +104,7 @@ function Form() {
     setCaptchaFailed(false);
     setVerifying(true);
     try {
-      data.set("g-recaptcha-response", await getRecaptchaToken());
+      data.set("g-recaptcha-response", await getRecaptchaToken(recaptchaActions.contact));
       startTransition(() => formAction(data));
     } catch {
       setCaptchaFailed(true);
@@ -128,6 +128,15 @@ function Form() {
           Thanks, {values.name.trim()}. We read every message and will reply to{" "}
           {values.email.trim()}.
         </p>
+        {state.newsletter === "pending" ? (
+          <p>To get studio news, open the email from us and confirm your subscription.</p>
+        ) : null}
+        {state.newsletter === "failed" ? (
+          <p>
+            We couldn&apos;t sign you up for studio news just now. Try again from the home
+            page.
+          </p>
+        ) : null}
       </div>
     );
   }
@@ -142,7 +151,7 @@ function Form() {
       action={formAction}
       onSubmit={handleSubmit}
       // Fetches reCAPTCHA while the visitor writes. A failure here is retried on send.
-      onFocus={recaptchaSiteKey ? () => void loadRecaptcha().catch(() => {}) : undefined}
+      onFocus={warmRecaptcha}
       noValidate
     >
 
@@ -233,6 +242,12 @@ function Form() {
         />
         {errorText("message")}
       </div>
+
+      {/* Unticked unless the visitor ticks it: news needs their consent. */}
+      <label className={styles.optIn}>
+        <input type="checkbox" name="newsletter" value="yes" />
+        <span>Receive the latest news. You can unsubscribe at any time.</span>
+      </label>
 
       {/* People never see this field. Bots that fill every input do. */}
       <div className={styles.trap} aria-hidden="true">

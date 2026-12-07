@@ -1,0 +1,99 @@
+@use "copy" as *;
+@use "field" as *;
+@use "motion" as *;
+@use "tokens" as *;
+
+$panel-width: 44rem;
+
+.newsletter {
+  padding: 0 1.25rem 5rem;
+}
+
+.panel {
+  box-sizing: border-box;
+  max-width: $panel-width;
+  margin-inline: auto;
+  padding: 1.5rem 1.5rem 1.25rem;
+  border: 2px solid $signal;
+  background: var(--panel);
+  font-family: $vcr-font;
+  letter-spacing: $vcr-tracking;
+  -webkit-font-smoothing: none;
+  @include reading-copy(1.35);
+}
+
+// The heading and the copy around the form center under LATEST INTEL. The
+// label and its error stay left, lined up with the field they belong to.
+.heading,
+.intro,
+.legal,
+.joined {
+  text-align: center;
+}
+
+.heading {
+  margin: 0;
+  color: $signal;
+  font-size: 2rem;
+  font-weight: 400;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.intro {
+  margin: 0.6rem 0 1.1rem;
+}
+
+.form {
+  position: relative;
+  display: grid;
+  gap: 0.3rem;
+}
+
+.label {
+  color: $signal;
+  font-size: 1.15rem;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.control {
+  @include control;
+  flex: 1 1 14rem;
+  width: auto;
+  min-width: 0;
+}
+
+.submit {
+  @include submit;
+}
+
+.error {
+  @include error-line;
+}
+
+.alert {
+  @include error-text;
+}
+
+.trap {
+  @include bot-trap;
+}
+
+.legal {
+  margin: 0.6rem 0 0;
+  @include fine-print;
+}
+
+.joined {
+  margin: 0.6rem 0 0;
+  overflow-wrap: anywhere;
+  // Focus lands here only by script, to announce the sign-up.
+  outline: none;
+}

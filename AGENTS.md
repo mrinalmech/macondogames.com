@@ -29,6 +29,7 @@ Environment variables, kept in `.env.local` locally:
 - `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` and `RECAPTCHA_SECRET_KEY` (reCAPTCHA v3, score based) guard the contact form. The site key is read at build time; deploys take it from the `RECAPTCHA_SITE_KEY` repository variable. Locally, without either key, the form skips the check. In production, a missing secret makes the form refuse every message.
 - `NEXT_PUBLIC_GA_ID` is the Google Analytics 4 measurement ID. It is read at build time; deploys take it from the `GA_ID` repository variable. Without it there is no cookie banner and no analytics. The tag loads only after a visitor accepts cookies.
 - `CONTACT_TO` is the comma-separated list of addresses the contact form emails. Deploys take it from the `CONTACT_TO` repository secret. The form sends through Amazon SES in `ap-south-1` from `contact@macondogames.com`, with the ECS task role's permission. Locally, without `CONTACT_TO`, a message is accepted but not emailed; with it, sending needs AWS credentials on the machine.
+- `KIT_API_KEY` and `KIT_FORM_ID` sign people up for studio news in Kit, from the home page banner and the contact form's checkbox (`src/lib/newsletter.ts`). The Kit form is double opt-in, so Kit sends the confirmation email, keeps the list, and handles unsubscribes. Issues are written and sent in Kit. Deploys take the key from the `KIT_API_KEY` repository secret and the form ID from the `KIT_FORM_ID` repository variable. Locally, without them, a sign-up is accepted but only logged. In production, a missing one makes every sign-up fail.
 
 Local dev reads and writes the same `production` dataset as the live site.
 
@@ -214,13 +215,13 @@ In Claude Code, a hook in `.claude/settings.json` runs eslint on each file Claud
 
 Test features, not lines. A test exists because a visitor, an editor, or a crawler would notice the thing it guards breaking. Do not write a test to raise coverage, and do not snapshot markup or test static copy.
 
-A unit test sits beside the file it tests as `*.test.ts` and runs in Node. It covers logic with rules: the contact form's validation, reCAPTCHA check, and SES email; the feed's parsing and merge (`parse-feed.ts`); the domain redirects in `proxy.ts`; the API routes; the press zips; how posts get their images; and the cache clearing a Studio publish triggers (`bust-cache.ts`). Fake the edges (`fetch`, `next/headers`, SES, Sanity) with `vi.mock` and `vi.stubEnv`. Keep code that needs testing out of `"use cache"` functions, as `parse-feed.ts` is kept out of `load-feed.ts`.
+A unit test sits beside the file it tests as `*.test.ts` and runs in Node. It covers logic with rules: the contact form's validation, reCAPTCHA check, and SES email; the newsletter sign-up and its Kit calls; the feed's parsing and merge (`parse-feed.ts`); the domain redirects in `proxy.ts`; the API routes; the press zips; how posts get their images; and the cache clearing a Studio publish triggers (`bust-cache.ts`). Fake the edges (`fetch`, `next/headers`, SES, Sanity) with `vi.mock` and `vi.stubEnv`. Keep code that needs testing out of `"use cache"` functions, as `parse-feed.ts` is kept out of `load-feed.ts`.
 
 An end-to-end test lives in `e2e/` and covers what only a browser shows: forms, consent, the menu, reveals, frames, the chrome titles, and the checks in `site.spec.ts` that run on every page (axe, the CSP, metadata, and internal links). Playwright builds the site and serves it on port 3100, in Chromium and Firefox. `E2E_SKIP_BUILD=1 npm run test:e2e` reuses the last build. Locally a server already on 3100 is reused.
 
 - Import `test` and `expect` from `e2e/fixtures.ts`. It answers Google Analytics requests itself, so no test reaches Google, and it starts each test with a saved cookie answer. Set `test.use({ consent: "unset" })` to see the banner.
 - The build sets a placeholder `NEXT_PUBLIC_GA_ID`, so the banner and the footer's Cookie settings exist under test.
-- Never submit a valid contact form in an end-to-end test. Its server side is covered by the unit tests. `contact.spec.ts` fails if the form posts at all.
+- Never submit a valid contact form or newsletter sign-up in an end-to-end test. Their server side is covered by the unit tests. `contact.spec.ts` and `newsletter.spec.ts` fail if the form posts at all.
 - Tests read the live dataset. Find posts through the sitemap (`blogPostPaths`), never by title or slug.
 - A new page is covered by `site.spec.ts` once it is in `src/lib/static-routes.ts`.
 

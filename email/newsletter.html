@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<!--
+  The Kit template for Mission briefings, the studio newsletter.
+  Kit keeps the live copy (Broadcasts > Templates > "Macondo Games").
+  Paste this file there after a change. Kit fills in the {{ }} variables.
+  The logo is public/email/global-steel-logo.png on the live site.
+-->
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <!-- The email is dark by design. This asks mail apps not to invert it. -->
+  <meta name="color-scheme" content="dark">
+  <meta name="supported-color-schemes" content="dark">
+  <title>Macondo Games</title>
+  <style>
+    body { margin: 0; padding: 0; background-color: #0e2442; }
+    table { border-collapse: collapse; }
+    img { border: 0; line-height: 100%; outline: none; text-decoration: none; }
+
+    .content p { margin: 0 0 16px; }
+    .content a { color: #4de8e0; text-decoration: underline; }
+    .content h1, .content h2, .content h3 {
+      margin: 28px 0 12px;
+      color: #4de8e0;
+      font-family: "Courier New", Courier, monospace;
+      font-weight: bold;
+      letter-spacing: 1px;
+      line-height: 1.2;
+      text-transform: uppercase;
+    }
+    .content h1 { font-size: 26px; }
+    .content h2 { font-size: 21px; }
+    .content h3 { font-size: 17px; }
+    .content > :first-child, .content h1:first-child, .content h2:first-child { margin-top: 0; }
+    .content img { max-width: 100%; height: auto; }
+    .content ul, .content ol { margin: 0 0 16px; padding-left: 22px; }
+    .content li { margin: 0 0 6px; }
+    .content blockquote {
+      margin: 0 0 16px;
+      padding: 4px 0 4px 16px;
+      border-left: 3px solid #4de8e0;
+      color: #d7f6ef;
+    }
+    .content hr { margin: 24px 0; border: 0; border-top: 1px solid #2a3a4f; }
+
+    .social a { color: #d7f6ef; text-decoration: none; }
+    .legal a { color: #9fb3c8; text-decoration: underline; }
+
+    @media only screen and (max-width: 620px) {
+      .wrap { width: 100% !important; }
+      .pad { padding: 24px 20px !important; }
+      .logo { width: 260px !important; }
+    }
+  </style>
+</head>
+<body style="margin:0; padding:0; background-color:#0e2442;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#0e2442" style="background-color:#0e2442;">
+    <tr>
+      <td align="center" style="padding:32px 12px;">
+        <table role="presentation" class="wrap" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px; max-width:600px;">
+
+          <!-- Logo -->
+          <tr>
+            <td align="center" style="padding:0 0 24px;">
+              <a href="https://macondogames.com/" style="text-decoration:none;">
+                <img class="logo" src="https://macondogames.com/email/global-steel-logo.png" width="320" alt="Global Steel" style="display:block; width:320px; max-width:100%; height:auto; border:0; color:#4de8e0; font-family:'Courier New', Courier, monospace; font-size:24px; font-weight:bold;">
+              </a>
+            </td>
+          </tr>
+
+          <!-- The issue -->
+          <tr>
+            <td class="pad content" bgcolor="#10151d" style="background-color:#10151d; border:2px solid #4de8e0; padding:32px 36px; color:#e8eef4; font-family:Arial, Helvetica, sans-serif; font-size:16px; line-height:1.6;">
+              {{ message_content }}
+            </td>
+          </tr>
+
+          <!-- Wishlist -->
+          <tr>
+            <td align="center" style="padding:28px 12px 8px;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td bgcolor="#4de8e0" style="background-color:#4de8e0;">
+                    <a href="https://store.steampowered.com/app/1073970/" style="display:inline-block; padding:12px 22px; color:#10151d; font-family:'Courier New', Courier, monospace; font-size:16px; font-weight:bold; letter-spacing:1px; text-decoration:none; text-transform:uppercase;">Wishlist Global Steel on Steam</a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Links -->
+          <tr>
+            <td class="social" align="center" style="padding:20px 12px 8px; color:#d7f6ef; font-family:'Courier New', Courier, monospace; font-size:14px; letter-spacing:1px; line-height:1.8; text-transform:uppercase;">
+              <a href="https://macondogames.com/blog" style="color:#d7f6ef; text-decoration:none;">Blog</a> &nbsp;&middot;&nbsp;
+              <a href="https://discord.gg/qVBvuy7Ny3" style="color:#d7f6ef; text-decoration:none;">Discord</a> &nbsp;&middot;&nbsp;
+              <a href="https://www.youtube.com/channel/UCfYKziK0Ll8UZ9AiMTZT9DA" style="color:#d7f6ef; text-decoration:none;">YouTube</a> &nbsp;&middot;&nbsp;
+              <a href="https://x.com/macondogames_in" style="color:#d7f6ef; text-decoration:none;">X</a> &nbsp;&middot;&nbsp;
+              <a href="https://www.instagram.com/macondogames_in" style="color:#d7f6ef; text-decoration:none;">Instagram</a>
+            </td>
+          </tr>
+
+          <!-- Required: why, who, and how to leave -->
+          <tr>
+            <td class="legal" align="center" style="padding:16px 12px 0; color:#9fb3c8; font-family:Arial, Helvetica, sans-serif; font-size:12px; line-height:1.6;">
+              <!-- Linked here so Gmail does not link it itself, in visited purple. -->
+              You're getting this because you signed up for news at <a href="https://macondogames.com/" style="color:#9fb3c8; text-decoration:underline;">macondogames.com</a>.<br>
+              <!-- Kit's address leaves out the country set in its settings. -->
+              {{ address }}, India<br>
+              <a href="{{ unsubscribe_url }}" style="color:#9fb3c8; text-decoration:underline;">Unsubscribe</a> &nbsp;&middot;&nbsp;
+              <a href="{{ subscriber_preferences_url }}" style="color:#9fb3c8; text-decoration:underline;">Update your preferences</a>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

@@ -94,3 +94,12 @@ test("the bot trap is off screen and out of the tab order", async ({ page }) => 
   await expect(page.getByRole("textbox", { name: "Website" })).toHaveCount(0);
   expect(await trap.evaluate((input) => input.getBoundingClientRect().right)).toBeLessThanOrEqual(0);
 });
+
+test("the newsletter box starts unticked and is named for what it does", async ({ page }) => {
+  const optIn = page.getByRole("checkbox", { name: /Receive the latest news/ });
+
+  await expect(optIn).not.toBeChecked();
+  await optIn.focus();
+  await page.keyboard.press("Space");
+  await expect(optIn).toBeChecked();
+});
