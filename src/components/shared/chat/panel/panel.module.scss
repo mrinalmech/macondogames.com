@@ -318,11 +318,16 @@ $grid-line: 3;
   }
 }
 
+// A faint rule under the conversation, like a terminal's command line, so
+// scrolled text ends at a clear edge.
 .form {
   display: flex;
   flex: none;
   gap: 0.5rem;
   align-items: stretch;
+  margin-top: 0.25rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid glow($signal, 0.35);
 }
 
 .field {
