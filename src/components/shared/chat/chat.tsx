@@ -19,30 +19,32 @@ const Panel = dynamic(loadPanel, { ssr: false });
 
 // The sprite sheet: the closed mouth, then the talking frames.
 const spriteFrames = 11;
-// Mouth shapes per second while a reply streams in.
-const talkFps = 9;
+// The talking loop as drawn in art/chat/janice, 01 to 19, by its place on
+// the sheet. Most drawings are held for two steps, and 08 and 09 close the
+// mouth for a beat. The mouth sits further left in some drawings than in
+// others, so the loop plays in this order: picked at random, it jumped from
+// side to side.
+const talkLoop = [1, 2, 2, 3, 3, 4, 4, 0, 0, 5, 5, 6, 6, 7, 7, 8, 9, 10, 10];
+// Steps of the loop a second. The holds make it about nine mouth shapes.
+const talkFps = 18;
 
-// Which sprite frame shows: closed while she listens, a random mouth shape
-// while her words arrive. Under reduced motion her mouth stays closed.
+// Which sprite frame shows: closed while she listens or pauses, the talking
+// loop while her words appear. After a pause the loop carries on where it
+// stopped, so each sentence does not open on the same shapes. Under reduced
+// motion her mouth stays closed.
 function useMouth(talking: boolean) {
   const reduced = useReducedMotion();
-  const [frame, setFrame] = useState(0);
+  const [step, setStep] = useState(0);
 
   useEffect(() => {
     if (!talking || reduced) return;
     const timer = window.setInterval(() => {
-      setFrame((current) => {
-        let next = current;
-        while (next === current) next = 1 + Math.floor(Math.random() * (spriteFrames - 1));
-        return next;
-      });
+      setStep((current) => (current + 1) % talkLoop.length);
     }, 1000 / talkFps);
-    return () => {
-      window.clearInterval(timer);
-      setFrame(0);
-    };
+    return () => window.clearInterval(timer);
   }, [talking, reduced]);
 
+  const frame = talkLoop[step];
   return talking && !reduced ? frame : 0;
 }
 

@@ -58,7 +58,8 @@ const knuckles = [
 const anchorRows = 3;
 
 // Frames by their file name. 08 has the mouth closed. The others are the
-// different mouth shapes, in the order drawn.
+// different mouth shapes, in the order drawn. talkLoop in chat.tsx plays the
+// drawn sequence by these places on the sheet, so change both together.
 const closed = "08";
 const talking = ["01", "02", "04", "06", "10", "12", "14", "16", "17", "18"];
 // Every frame's figure fits in this box of the 318px drawings.
