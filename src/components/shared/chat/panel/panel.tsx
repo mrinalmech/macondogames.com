@@ -313,10 +313,13 @@ export function Panel({
                 />
               </div>
             </div>
-            {/* The dialog's name. The name plate in the drawing stays blank. */}
             <h2 id="chat-heading" className="sr-only">
               Janice Summers
             </h2>
+            {/* The name plate in the drawing cuts the link. */}
+            <button type="button" className={styles.plate} onClick={close}>
+              End transmission<span className="sr-only">: close chat</span>
+            </button>
           </div>
           <div className={styles.console}>
             <div className={styles.screen} />
@@ -331,10 +334,6 @@ export function Panel({
               />
             ))}
             <div className={styles.content}>
-              <button type="button" className={styles.close} onClick={close}>
-                <span className="sr-only">Close chat</span>
-                <span aria-hidden="true">×</span>
-              </button>
               <ol
                 ref={log}
                 className={styles.log}
@@ -345,7 +344,7 @@ export function Panel({
                   pinned.current = list.scrollHeight - list.scrollTop - list.clientHeight < 24;
                 }}
               >
-                <li className={`${styles.janice} ${styles.greeting}`}>
+                <li className={styles.janice}>
                   <span className="sr-only">Janice: </span>
                   {greeting}
                 </li>

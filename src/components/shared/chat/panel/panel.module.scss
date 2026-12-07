@@ -12,7 +12,6 @@ $slide: 220ms;
 $screen: #0d241c;
 $screen-grid: #142f21;
 $janice-text: #c6f7d2;
-$close-size: 1.9rem;
 
 // scripts/chat-art.mts cuts the text monitor from the drawing. These are its
 // pieces in the drawing's pixels. --px turns them into lengths.
@@ -147,6 +146,47 @@ $face-top: $portrait-h - map.get($portrait-screen, bottom) + 1 - $face-h * $draw
   width: pct($face-w, $view-w);
   height: pct($face-h, $view-h);
   overflow: hidden;
+}
+
+// The name plate under the screen is the close button. Black lettering, as
+// stamped on the plate, that lights up in the frame's pink.
+.plate {
+  position: absolute;
+  top: pct(388, $portrait-h);
+  left: pct(96, $portrait-w);
+  width: pct(335, $portrait-w);
+  height: pct(50, $portrait-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #000;
+  font-family: $vcr-font;
+  font-size: 7.5cqi;
+  letter-spacing: $vcr-tracking;
+  line-height: 1;
+  text-align: center;
+  text-transform: uppercase;
+  cursor: pointer;
+
+  // The plate is under 24px tall, so a tap counts a little beyond it.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -0.4rem -0.25rem;
+  }
+
+  &:hover {
+    color: $chroma;
+    text-shadow: 1px 1px 0 #000;
+  }
+
+  &:focus-visible {
+    outline: $focus-ring solid $signal;
+    outline-offset: 1px;
+  }
 }
 
 // Eleven frames side by side. The panel slides the sheet to the one showing.
@@ -314,38 +354,6 @@ $face-top: $portrait-h - map.get($portrait-screen, bottom) + 1 - $face-h * $draw
   white-space: pre-wrap;
 }
 
-// The greeting starts beside the close button, so it keeps clear of it.
-.greeting {
-  padding-right: $close-size;
-}
-
-// In the screen's top right corner. Replies scroll under it.
-.close {
-  position: absolute;
-  top: 0.35rem;
-  right: 0.35rem;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: $close-size;
-  height: $close-size;
-  border: 1px solid glow($signal, 0.6);
-  background: $screen;
-  color: $signal;
-  font-size: 1.5rem;
-  line-height: 1;
-  cursor: pointer;
-
-  &:hover {
-    border-color: $nav-hover;
-    color: $nav-hover;
-  }
-
-  &:focus-visible {
-    outline: $focus-ring solid $signal;
-    outline-offset: 0;
-  }
-}
 
 .visitor {
   align-self: flex-end;
