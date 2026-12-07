@@ -318,11 +318,6 @@ export function Panel({
               Janice Summers
             </h2>
           </div>
-          <button type="button" className={styles.close} onClick={close}>
-            <span className="sr-only">Close chat</span>
-            <span aria-hidden="true">×</span>
-          </button>
-
           <div className={styles.console}>
             <div className={styles.screen} />
             {pieces.map((piece) => (
@@ -336,6 +331,10 @@ export function Panel({
               />
             ))}
             <div className={styles.content}>
+              <button type="button" className={styles.close} onClick={close}>
+                <span className="sr-only">Close chat</span>
+                <span aria-hidden="true">×</span>
+              </button>
               <ol
                 ref={log}
                 className={styles.log}
@@ -346,7 +345,7 @@ export function Panel({
                   pinned.current = list.scrollHeight - list.scrollTop - list.clientHeight < 24;
                 }}
               >
-                <li className={styles.janice}>
+                <li className={`${styles.janice} ${styles.greeting}`}>
                   <span className="sr-only">Janice: </span>
                   {greeting}
                 </li>

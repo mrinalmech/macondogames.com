@@ -12,6 +12,7 @@ $slide: 220ms;
 $screen: #0d241c;
 $screen-grid: #142f21;
 $janice-text: #c6f7d2;
+$close-size: 1.9rem;
 
 // scripts/chat-art.mts cuts the text monitor from the drawing. These are its
 // pieces in the drawing's pixels. --px turns them into lengths.
@@ -82,9 +83,10 @@ $face-top: $portrait-h - map.get($portrait-screen, bottom) + 1 - $face-h * $draw
   display: flex;
   width: min(100%, $panel-width);
   padding: 0.75rem 0.75rem calc(0.75rem + env(safe-area-inset-bottom));
-  border-left: 2px solid $signal;
-  background: #000;
   container-type: inline-size;
+  // Only the two monitors are drawn. A click beside them lands on the scrim
+  // and closes the panel.
+  pointer-events: none;
   animation: slide-in $slide ease-out;
 
   &[hidden] {
@@ -108,6 +110,7 @@ $face-top: $portrait-h - map.get($portrait-screen, bottom) + 1 - $face-h * $draw
 
 .portrait {
   position: relative;
+  pointer-events: auto;
   flex: none;
   // Shrinks on a short screen, so the conversation keeps its room.
   width: clamp(8rem, 30dvh, 15rem);
@@ -157,33 +160,6 @@ $face-top: $portrait-h - map.get($portrait-screen, bottom) + 1 - $face-h * $draw
   height: 100%;
 }
 
-
-.close {
-  position: absolute;
-  top: 0;
-  right: 0;
-  display: grid;
-  place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border: 2px solid $signal;
-  background: var(--panel);
-  color: $signal;
-  font-size: 1.75rem;
-  line-height: 1;
-  cursor: pointer;
-
-  &:hover {
-    border-color: $nav-hover;
-    color: $nav-hover;
-  }
-
-  &:focus-visible {
-    outline: $focus-ring solid $signal;
-    outline-offset: $focus-offset;
-  }
-}
-
 // The text monitor. It is never narrower than its corners and decorated base
 // together, and --px shrinks the whole frame to fit a narrow panel.
 .console {
@@ -193,6 +169,7 @@ $face-top: $portrait-h - map.get($portrait-screen, bottom) + 1 - $face-h * $draw
   flex: 1;
   width: 100%;
   min-height: 15rem;
+  pointer-events: auto;
 }
 
 .screen {
@@ -336,6 +313,39 @@ $face-top: $portrait-h - map.get($portrait-screen, bottom) + 1 - $face-h * $draw
 .janice {
   color: $janice-text;
   white-space: pre-wrap;
+}
+
+// The greeting starts beside the close button, so it keeps clear of it.
+.greeting {
+  padding-right: $close-size;
+}
+
+// In the screen's top right corner. Replies scroll under it.
+.close {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: $close-size;
+  height: $close-size;
+  border: 1px solid glow($signal, 0.6);
+  background: $screen;
+  color: $signal;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+
+  &:hover {
+    border-color: $nav-hover;
+    color: $nav-hover;
+  }
+
+  &:focus-visible {
+    outline: $focus-ring solid $signal;
+    outline-offset: 0;
+  }
 }
 
 .visitor {
