@@ -4,12 +4,12 @@
 // the site, link the page she used, and say so when the site does not say.
 //
 // It needs the dev server (npm run dev), which builds her request from the
-// live knowledge pack, and a key for the model in this shell: either
-// ANTHROPIC_API_KEY, or a sign-in from `ant auth login`. Each run is billed,
-// about a cent on Haiku.
+// live knowledge pack, and a key for the model: ANTHROPIC_API_KEY in
+// .env.local or the shell, or a sign-in from `ant auth login`. Each run is
+// billed, about a cent on Haiku.
 //
-//   node scripts/chat-eval.mjs
-//   node scripts/chat-eval.mjs "One question of your own"
+//   npm run chat:eval
+//   npm run chat:eval -- "One question of your own"
 //
 // SITE points it at another dev server.
 import Anthropic from "@anthropic-ai/sdk";
