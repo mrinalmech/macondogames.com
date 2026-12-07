@@ -3,12 +3,10 @@
 @use "tokens" as *;
 
 // The comms panel docks to the right edge, full height. On a phone it takes
-// the whole screen. Janice's portrait monitor sits on top at a fixed shape,
-// and the text monitor below it grows to fill the rest.
+// the whole screen. Janice's portrait monitor (chat.module.scss) docks at its
+// top, and the text monitor below it grows to fill the rest.
 
-$panel-width: 27rem;
-$slide: 220ms;
-// The screen of both monitors, and its faint grid.
+// The text monitor's screen, and its faint grid, as drawn on the portrait.
 $screen: #0d241c;
 $screen-grid: #142f21;
 $janice-text: #c6f7d2;
@@ -28,32 +26,8 @@ $screen-inset: (top: 48, right: 75, bottom: 82, left: 74);
 $grid-step: 35.75;
 $grid-line: 3;
 
-// The portrait monitor, 525×497 in the drawing, and its screen.
-$portrait-w: 525;
-$portrait-h: 497;
-$portrait-screen: (top: 44, right: 65, bottom: 124, left: 66);
-// Janice's frame on that screen. The sprite is 202 rows tall and her
-// drawing stops at row 200, straight across her shoulders. That row sits on
-// the screen's bottom edge, one pixel under the frame so no gap shows.
-$face-left: 126.05;
-$face-w: 273.9;
-$face-h: 312.55;
-$sprite-rows: 202;
-$drawn-rows: 200;
-$face-top: $portrait-h - map.get($portrait-screen, bottom) + 1 - $face-h * $drawn-rows / $sprite-rows;
-
 @function px($n) {
   @return calc(#{$n} * var(--px));
-}
-
-@function pct($n, $of) {
-  @return calc(100% * #{$n} / #{$of});
-}
-
-@keyframes slide-in {
-  from {
-    transform: translateX(100%);
-  }
 }
 
 @keyframes blink {
@@ -80,20 +54,15 @@ $face-top: $portrait-h - map.get($portrait-screen, bottom) + 1 - $face-h * $draw
   bottom: 0;
   z-index: 75;
   display: flex;
-  width: min(100%, $panel-width);
-  padding: 0.75rem 0.75rem calc(0.75rem + env(safe-area-inset-bottom));
+  width: min(100%, $chat-width);
+  padding: $chat-inset $chat-inset calc(#{$chat-inset} + env(safe-area-inset-bottom));
   container-type: inline-size;
   // Only the two monitors are drawn. A click beside them lands on the scrim
   // and closes the panel.
   pointer-events: none;
-  animation: slide-in $slide ease-out;
 
   &[hidden] {
     display: none;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
   }
 }
 
@@ -106,97 +75,12 @@ $face-top: $portrait-h - map.get($portrait-screen, bottom) + 1 - $face-h * $draw
   min-height: 0;
 }
 
-.portrait {
-  position: relative;
-  pointer-events: auto;
+// The portrait monitor's place. It shrinks on a short screen, so the
+// conversation keeps its room.
+.dock {
   flex: none;
-  // Shrinks on a short screen, so the conversation keeps its room.
-  width: clamp(8rem, 30dvh, 15rem);
-  aspect-ratio: #{$portrait-w} / #{$portrait-h};
-  container-type: inline-size;
-}
-
-.monitor {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-// The portrait screen, inside its frame. Janice is cut off at its edges, so
-// she reads as sitting behind the glass.
-.view {
-  position: absolute;
-  top: pct(map.get($portrait-screen, top), $portrait-h);
-  right: pct(map.get($portrait-screen, right), $portrait-w);
-  bottom: pct(map.get($portrait-screen, bottom), $portrait-h);
-  left: pct(map.get($portrait-screen, left), $portrait-w);
-  overflow: hidden;
-}
-
-// One frame's window on the sprite sheet: centered, nearly as tall as the
-// screen, and standing on its bottom edge.
-.face {
-  $view-w: $portrait-w - map.get($portrait-screen, left) - map.get($portrait-screen, right);
-  $view-h: $portrait-h - map.get($portrait-screen, top) - map.get($portrait-screen, bottom);
-
-  position: absolute;
-  top: pct($face-top - map.get($portrait-screen, top), $view-h);
-  left: pct($face-left - map.get($portrait-screen, left), $view-w);
-  width: pct($face-w, $view-w);
-  height: pct($face-h, $view-h);
-  overflow: hidden;
-}
-
-// The name plate under the screen is the close button. Black lettering, as
-// stamped on the plate, that lights up in the frame's pink.
-.plate {
-  position: absolute;
-  top: pct(388, $portrait-h);
-  left: pct(96, $portrait-w);
-  width: pct(335, $portrait-w);
-  height: pct(50, $portrait-h);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: #000;
-  font-family: $vcr-font;
-  font-size: 7.5cqi;
-  letter-spacing: $vcr-tracking;
-  line-height: 1;
-  text-align: center;
-  text-transform: uppercase;
-  cursor: pointer;
-
-  // The plate is under 24px tall, so a tap counts a little beyond it.
-  &::after {
-    content: "";
-    position: absolute;
-    inset: -0.4rem -0.25rem;
-  }
-
-  &:hover {
-    color: $chroma;
-    text-shadow: 1px 1px 0 #000;
-  }
-
-  &:focus-visible {
-    outline: $focus-ring solid $signal;
-    outline-offset: 1px;
-  }
-}
-
-// Eleven frames side by side. The panel slides the sheet to the one showing.
-.sprite {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 1100%;
-  max-width: none;
-  height: 100%;
+  width: $chat-portrait-width;
+  aspect-ratio: $chat-portrait-ratio;
 }
 
 // The text monitor. It is never narrower than its corners and decorated base

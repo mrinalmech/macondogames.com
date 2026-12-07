@@ -110,3 +110,11 @@ $shine-sweep-stop: math.percentage(math.div($_shine-sweep, $shine-loop));
 @mixin frame-delay {
   animation-delay: calc(var(--i) * 1s / var(--fps));
 }
+
+// Janice's chat docks to a column at the right edge, with her portrait
+// monitor centered at its top. The launcher is that same monitor.
+$chat-width: 27rem;
+$chat-inset: 0.75rem;
+$chat-portrait-width: clamp(8rem, 30dvh, 15rem);
+// The portrait monitor's drawing is 525×497.
+$chat-portrait-ratio: math.div(525, 497);

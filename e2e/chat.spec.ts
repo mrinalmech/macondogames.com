@@ -1,6 +1,7 @@
 import { chatReply, chatStream, expect, scan, test } from "./fixtures";
 
-// Janice's comms panel. The fixtures answer /api/chat, so no test reaches
+// Janice's comms panel, opened and closed from the name plate on her
+// portrait monitor. The fixtures answer /api/chat, so no test reaches
 // the model. The route itself is covered by src/app/api/chat/route.test.ts.
 
 test.beforeEach(async ({ page }) => {
@@ -14,8 +15,10 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/contact");
 });
 
-test("the button opens the panel over an inert page, and Escape puts focus back", async ({ page }) => {
-  const launcher = page.getByRole("button", { name: "Talk to Janice" });
+test("the name plate opens the panel over an inert page, and Escape puts focus back", async ({
+  page,
+}) => {
+  const launcher = page.getByRole("button", { name: "Ask Janice" });
   await launcher.click();
 
   const panel = page.getByRole("dialog", { name: "Janice Summers" });
@@ -26,15 +29,30 @@ test("the button opens the panel over an inert page, and Escape puts focus back"
   await page.keyboard.press("Escape");
 
   await expect(panel).toBeHidden();
+  await expect(page.locator("#chat-panel")).toBeHidden();
   await expect(launcher).toBeFocused();
   await expect(page.locator("[data-page]")).toHaveJSProperty("inert", false);
+});
+
+test("the same plate reads End transmission while open, and closes the panel", async ({
+  page,
+}) => {
+  await page.getByRole("button", { name: "Ask Janice" }).click();
+  const panel = page.getByRole("dialog", { name: "Janice Summers" });
+  await expect(panel).toBeVisible();
+
+  await panel.getByRole("button", { name: "End transmission: close chat" }).click();
+
+  await expect(panel).toBeHidden();
+  await expect(page.locator("#chat-panel")).toBeHidden();
+  await expect(page.getByRole("button", { name: "Ask Janice" })).toBeFocused();
 });
 
 test("a question gets Janice's reply, with the pages she names as links", async ({
   page,
   chatRequests,
 }) => {
-  await page.getByRole("button", { name: "Talk to Janice" }).click();
+  await page.getByRole("button", { name: "Ask Janice" }).click();
   const field = page.getByRole("textbox", { name: "Message Janice" });
 
   await field.fill("Where are the logos?");
@@ -71,7 +89,7 @@ test("a refused question and a busy line each get a note, not a blank", async ({
       }),
     { times: 1 },
   );
-  await page.getByRole("button", { name: "Talk to Janice" }).click();
+  await page.getByRole("button", { name: "Ask Janice" }).click();
   const field = page.getByRole("textbox", { name: "Message Janice" });
   const log = page.getByRole("list", { name: "Conversation" });
 
@@ -89,7 +107,7 @@ test("a refused question and a busy line each get a note, not a blank", async ({
 });
 
 test("the open panel, mid-conversation, has no axe violations", async ({ page }) => {
-  await page.getByRole("button", { name: "Talk to Janice" }).click();
+  await page.getByRole("button", { name: "Ask Janice" }).click();
   const field = page.getByRole("textbox", { name: "Message Janice" });
   await field.fill("Where are the logos?");
   await field.press("Enter");

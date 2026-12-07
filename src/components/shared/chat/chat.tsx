@@ -2,34 +2,77 @@
 
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
-import janice from "./panel/janice.webp";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import janice from "./janice.webp";
+import monitor from "./monitor.webp";
+import { dockEasing, dockMs, useReducedMotion } from "./motion";
 import styles from "./chat.module.scss";
 
-// The button that opens Janice's comms panel, on every page. The panel and
-// its pictures load the first time it opens, so a page that never opens it
-// pays only for the button.
+// Janice's portrait monitor, on every page. Closed, it waits in the corner,
+// and its name plate opens the chat. Open, it docks at the top of the comms
+// panel, over the text monitor her replies scroll in, and the plate closes
+// it. The panel's code and pictures load the first time it opens.
 
 const loadPanel = () => import("./panel/panel").then((module) => module.Panel);
 const Panel = dynamic(loadPanel, { ssr: false });
+
+// The sprite sheet: the closed mouth, then the talking frames.
+const spriteFrames = 11;
+// Mouth shapes per second while a reply streams in.
+const talkFps = 9;
+
+// Which sprite frame shows: closed while she listens, a random mouth shape
+// while her words arrive. Under reduced motion her mouth stays closed.
+function useMouth(talking: boolean) {
+  const reduced = useReducedMotion();
+  const [frame, setFrame] = useState(0);
+
+  useEffect(() => {
+    if (!talking || reduced) return;
+    const timer = window.setInterval(() => {
+      setFrame((current) => {
+        let next = current;
+        while (next === current) next = 1 + Math.floor(Math.random() * (spriteFrames - 1));
+        return next;
+      });
+    }, 1000 / talkFps);
+    return () => {
+      window.clearInterval(timer);
+      setFrame(0);
+    };
+  }, [talking, reduced]);
+
+  return talking && !reduced ? frame : 0;
+}
 
 export function Chat() {
   const [open, setOpen] = useState(false);
   // Stays true after the first open, so the conversation survives a close.
   const [mounted, setMounted] = useState(false);
-  const button = useRef<HTMLButtonElement>(null);
+  const [talking, setTalking] = useState(false);
+  const mouth = useMouth(talking);
+  const reduced = useReducedMotion();
   const root = useRef<HTMLDivElement>(null);
+  const portrait = useRef<HTMLDivElement>(null);
+  const plate = useRef<HTMLButtonElement>(null);
 
-  // Set when the panel closes from the keyboard or its close button, so
-  // focus lands back on the button once it shows again.
+  // Where the portrait was drawn when the chat last opened or closed. It
+  // moves on from there, even from partway through a move.
+  const from = useRef<DOMRect | null>(null);
+  // Set when the chat closes from the keyboard or the plate, so focus lands
+  // back on the plate.
   const restore = useRef(false);
 
-  const close = useCallback(() => setOpen(false), []);
+  const move = useCallback((next: boolean) => {
+    from.current = portrait.current?.getBoundingClientRect() ?? null;
+    setOpen(next);
+  }, []);
+  const close = useCallback(() => move(false), [move]);
   const returnFocus = useCallback(() => {
     restore.current = true;
   }, []);
 
-  // While the panel is open, everything else on the page is inert and the
+  // While the chat is open, everything else on the page is inert and the
   // page behind it does not scroll.
   useLayoutEffect(() => {
     if (!open) return;
@@ -48,37 +91,103 @@ export function Chat() {
     };
   }, [open]);
 
+  // The portrait is drawn at its new place, then slides and scales there
+  // from where it was.
+  useLayoutEffect(() => {
+    const start = from.current;
+    from.current = null;
+    const node = portrait.current;
+    if (!start || !node || reduced) return;
+    for (const animation of node.getAnimations()) animation.cancel();
+    const end = node.getBoundingClientRect();
+    if (!end.width) return;
+    // Over the panel while it moves, as the panel fades out under it.
+    node.dataset.moving = "";
+    const animation = node.animate(
+      [
+        {
+          transform: `translate(${start.left - end.left}px, ${start.top - end.top}px) scale(${start.width / end.width})`,
+        },
+        { transform: "none" },
+      ],
+      { duration: dockMs, easing: dockEasing },
+    );
+    const settle = () => delete node.dataset.moving;
+    animation.finished.then(settle, () => {});
+  }, [open, reduced]);
+
   useLayoutEffect(() => {
     if (open || !restore.current) return;
     restore.current = false;
-    button.current?.focus();
+    plate.current?.focus();
   }, [open]);
 
   return (
-    <div ref={root} className={styles.chat}>
-      <button
-        ref={button}
-        type="button"
-        className={styles.launcher}
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        aria-controls={mounted ? "chat-panel" : undefined}
-        hidden={open}
-        onClick={() => {
-          setMounted(true);
-          setOpen(true);
-        }}
-        // Starts fetching the panel's code before the click lands.
-        onPointerEnter={() => void loadPanel()}
-        onFocus={() => void loadPanel()}
-      >
-        <span className={styles.face} aria-hidden="true">
-          {/* The sheet is eleven faces across, so it paints 11 × 2.6rem wide. */}
-          <Image src={janice} alt="" sizes="29rem" fetchPriority="low" className={styles.sprite} />
-        </span>
-        <span className={styles.label}>Talk to Janice</span>
-      </button>
-      {mounted ? <Panel open={open} onClose={close} returnFocus={returnFocus} /> : null}
+    <div
+      ref={root}
+      className={styles.chat}
+      data-open={open ? "" : undefined}
+      role={open ? "dialog" : undefined}
+      aria-modal={open ? true : undefined}
+      aria-labelledby={open ? "chat-heading" : undefined}
+    >
+      {open ? (
+        <h2 id="chat-heading" className="sr-only">
+          Janice Summers
+        </h2>
+      ) : null}
+      <div ref={portrait} className={styles.portrait} data-frame="" suppressHydrationWarning>
+        <Image
+          src={monitor}
+          alt=""
+          sizes="15rem"
+          fetchPriority="low"
+          data-part=""
+          className={styles.monitor}
+        />
+        <div className={styles.view}>
+          <div className={styles.face}>
+            <Image
+              src={janice}
+              alt=""
+              sizes="86rem"
+              fetchPriority="low"
+              data-part=""
+              className={styles.sprite}
+              style={{ transform: `translateX(${(-100 * mouth) / spriteFrames}%)` }}
+            />
+          </div>
+        </div>
+        <button
+          ref={plate}
+          type="button"
+          className={styles.plate}
+          aria-expanded={open}
+          onClick={() => {
+            if (open) {
+              close();
+              returnFocus();
+            } else {
+              setMounted(true);
+              move(true);
+            }
+          }}
+          // Starts fetching the panel's code before the click lands.
+          onPointerEnter={() => void loadPanel()}
+          onFocus={() => void loadPanel()}
+        >
+          {open ? (
+            <>
+              End transmission<span className="sr-only">: close chat</span>
+            </>
+          ) : (
+            "Ask Janice"
+          )}
+        </button>
+      </div>
+      {mounted ? (
+        <Panel open={open} onClose={close} returnFocus={returnFocus} onTalking={setTalking} />
+      ) : null}
     </div>
   );
 }

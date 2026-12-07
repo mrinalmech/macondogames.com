@@ -1,56 +1,101 @@
+@use "sass:map";
 @use "motion" as *;
 @use "tokens" as *;
 
-// Under the cookie banner (z 50), which is answered first, and the header.
-.chat {
-  position: relative;
-  z-index: 45;
+// Janice's portrait monitor: the chat's launcher in the corner, and the top
+// of the comms panel when it is open. chat.tsx moves it between the two.
+
+// The monitor in the corner, before the chat opens.
+$launcher-width: 11rem;
+$launcher-width-compact: 9rem;
+
+// The drawing, 525×497, and its screen.
+$portrait-w: 525;
+$portrait-h: 497;
+$portrait-screen: (top: 44, right: 65, bottom: 124, left: 66);
+// Janice's frame on that screen. The sprite is 202 rows tall and her
+// drawing stops at row 200, straight across her shoulders. That row sits on
+// the screen's bottom edge, one pixel under the frame so no gap shows.
+$face-left: 126.05;
+$face-w: 273.9;
+$face-h: 312.55;
+$sprite-rows: 202;
+$drawn-rows: 200;
+$face-top: $portrait-h - map.get($portrait-screen, bottom) + 1 - $face-h * $drawn-rows / $sprite-rows;
+// The name plate under the screen.
+$plate: (top: 388, left: 96, width: 335, height: 50);
+
+@function pct($n, $of) {
+  @return calc(100% * #{$n} / #{$of});
 }
 
-.launcher {
+.chat {
+  position: relative;
+}
+
+// Under the cookie banner (z 50), which is answered first, and the header.
+// Open, and while it moves, it is over the panel (z 75).
+.portrait {
   position: fixed;
   right: 1rem;
   bottom: calc(1rem + env(safe-area-inset-bottom));
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.3rem 0.9rem 0.3rem 0.3rem;
-  border: 2px solid $signal;
-  background: var(--panel);
-  color: $signal;
-  font-family: $vcr-font;
-  font-size: 1.25rem;
-  letter-spacing: $vcr-tracking;
-  line-height: 1;
-  text-transform: uppercase;
-  cursor: pointer;
-  box-shadow: 0 0 $focus-glow glow($signal, $focus-alpha);
+  z-index: 45;
+  width: $launcher-width;
+  aspect-ratio: $chat-portrait-ratio;
+  container-type: inline-size;
+  // chat.tsx scales it from its old box to its new one.
+  transform-origin: top left;
 
-  &[hidden] {
-    display: none;
+  &[data-moving] {
+    z-index: 76;
   }
 
-  &:hover {
-    border-color: $nav-hover;
-    color: $nav-hover;
+  .chat[data-open] & {
+    top: $chat-inset;
+    right: calc((min(100%, #{$chat-width}) - #{$chat-portrait-width}) / 2);
+    bottom: auto;
+    z-index: 76;
+    width: $chat-portrait-width;
   }
 
-  &:focus-visible {
-    outline: $focus-ring solid $signal;
-    outline-offset: $focus-offset;
+  @media (max-width: $compact) {
+    width: $launcher-width-compact;
   }
 }
 
-// One frame of the sprite sheet: the closed mouth, the first of eleven.
-.face {
-  position: relative;
-  flex: none;
-  width: 2.6rem;
-  aspect-ratio: 177 / 202;
+.monitor {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+// The portrait screen, inside its frame. Janice is cut off at its edges, so
+// she reads as sitting behind the glass.
+.view {
+  position: absolute;
+  top: pct(map.get($portrait-screen, top), $portrait-h);
+  right: pct(map.get($portrait-screen, right), $portrait-w);
+  bottom: pct(map.get($portrait-screen, bottom), $portrait-h);
+  left: pct(map.get($portrait-screen, left), $portrait-w);
   overflow: hidden;
-  background: #0d241c;
 }
 
+// One frame's window on the sprite sheet: centered, nearly as tall as the
+// screen, and standing on its bottom edge.
+.face {
+  $view-w: $portrait-w - map.get($portrait-screen, left) - map.get($portrait-screen, right);
+  $view-h: $portrait-h - map.get($portrait-screen, top) - map.get($portrait-screen, bottom);
+
+  position: absolute;
+  top: pct($face-top - map.get($portrait-screen, top), $view-h);
+  left: pct($face-left - map.get($portrait-screen, left), $view-w);
+  width: pct($face-w, $view-w);
+  height: pct($face-h, $view-h);
+  overflow: hidden;
+}
+
+// Eleven frames side by side. chat.tsx slides the sheet to the one showing.
 .sprite {
   position: absolute;
   top: 0;
@@ -60,23 +105,67 @@
   height: 100%;
 }
 
-.label {
-  padding-top: 0.15rem;
-}
+// The name plate is the chat's one button: it opens the chat, then closes
+// it. Black lettering, as stamped on the plate, that lights up in the
+// frame's pink.
+.plate {
+  position: absolute;
+  top: pct(map.get($plate, top), $portrait-h);
+  left: pct(map.get($plate, left), $portrait-w);
+  width: pct(map.get($plate, width), $portrait-w);
+  height: pct(map.get($plate, height), $portrait-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #000;
+  font-family: $vcr-font;
+  // Sized so the label fits the plate, open or closed.
+  font-size: 9cqi;
+  letter-spacing: $vcr-tracking;
+  line-height: 1;
+  text-align: center;
+  text-transform: uppercase;
+  cursor: pointer;
 
-// On a phone the button is just her face, so it covers less of the page.
-// The words stay for screen readers.
-@media (max-width: $compact) {
-  .launcher {
-    padding: 0.3rem;
+  // Closed, the whole monitor answers a click, so the button is easy to hit
+  // in the corner.
+  &::after {
+    content: "";
+    position: absolute;
+    top: calc(-100% * #{map.get($plate, top)} / #{map.get($plate, height)});
+    right: calc(
+      -100% * #{$portrait-w - map.get($plate, left) - map.get($plate, width)} / #{map.get($plate, width)}
+    );
+    bottom: calc(
+      -100% * #{$portrait-h - map.get($plate, top) - map.get($plate, height)} / #{map.get($plate, height)}
+    );
+    left: calc(-100% * #{map.get($plate, left)} / #{map.get($plate, width)});
   }
 
-  .label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+  // Open, only the plate closes it. It is under 24px tall, so a tap counts
+  // a little beyond it.
+  .chat[data-open] & {
+    font-size: 7cqi;
+  }
+
+  .chat[data-open] &::after {
+    inset: -0.4rem -0.25rem;
+  }
+
+  &:hover {
+    color: $chroma;
+    text-shadow: 1px 1px 0 #000;
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+
+  &:focus-visible::after {
+    outline: $focus-ring solid $signal;
+    outline-offset: 1px;
   }
 }

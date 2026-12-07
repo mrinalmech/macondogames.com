@@ -18,7 +18,10 @@ import path from "node:path";
 import sharp, { type Sharp } from "sharp";
 
 const art = path.resolve("art/chat");
+// The portrait monitor and Janice are the chat's launcher, and the text
+// monitor is the panel's.
 const out = path.resolve("src/components/shared/chat/panel");
+const portraitOut = path.resolve("src/components/shared/chat");
 const webp = { quality: 90, alphaQuality: 100, effort: 6 } as const;
 
 // The text monitor's edges, and where its corners end.
@@ -134,7 +137,7 @@ async function portraitMonitor(source: Sharp) {
   await sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } })
     .extract(portrait)
     .webp(webp)
-    .toFile(path.join(out, "monitor.webp"));
+    .toFile(path.join(portraitOut, "monitor.webp"));
 }
 
 async function sprite() {
@@ -155,8 +158,8 @@ async function sprite() {
   })
     .composite(tiles.map((input, index) => ({ input, left: index * face.width, top: 0 })))
     .webp(webp)
-    .toFile(path.join(out, "janice.webp"));
+    .toFile(path.join(portraitOut, "janice.webp"));
 }
 
 await Promise.all([pieces(), sprite()]);
-console.log("Chat art written to", path.relative(process.cwd(), out));
+console.log("Chat art written to", path.relative(process.cwd(), portraitOut));

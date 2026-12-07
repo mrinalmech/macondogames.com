@@ -14,8 +14,7 @@ import { type ChatEnd, decodeEvents } from "@/lib/chat/events";
 import { greeting } from "@/lib/chat/janice";
 import { type ChatTurn, messageMax } from "@/lib/chat/request";
 import { getRecaptchaToken, recaptchaActions, warmRecaptcha } from "@/lib/recaptcha";
-import janice from "./janice.webp";
-import monitor from "./monitor.webp";
+import { fadeInDelayMs, fadeMs, useReducedMotion } from "../motion";
 import { replyParts } from "./reply-links";
 import screenB from "./screen-b.webp";
 import screenBfl from "./screen-bfl.webp";
@@ -29,9 +28,10 @@ import screenTl from "./screen-tl.webp";
 import screenTr from "./screen-tr.webp";
 import styles from "./panel.module.scss";
 
-// The comms panel: Janice's portrait monitor over the text monitor her
-// replies scroll in. The two monitors are one frame (lib/frame-reveal.ts),
-// so the panel shows whole once every piece has loaded.
+// The comms panel: the text monitor Janice's replies scroll in. Her portrait
+// monitor (chat.tsx) docks in the room left at its top. The text monitor is
+// one frame (lib/frame-reveal.ts), so it shows whole once every piece has
+// loaded.
 
 type Message = {
   id: number;
@@ -41,11 +41,6 @@ type Message = {
   // failed send, and is never sent back to the model.
   state?: "streaming" | ChatEnd | "note";
 };
-
-// The sprite sheet: the closed mouth, then the talking frames.
-const spriteFrames = 11;
-// Mouth shapes per second while a reply streams in.
-const talkFps = 9;
 
 // The text monitor's pieces, as panel.module.scss places them.
 const pieces = [
@@ -82,42 +77,6 @@ function history(messages: Message[]): ChatTurn[] {
   return turns;
 }
 
-function useReducedMotion() {
-  const [reduced, setReduced] = useState(false);
-  useEffect(() => {
-    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setReduced(query.matches);
-    update();
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
-  }, []);
-  return reduced;
-}
-
-// Which sprite frame shows: closed while she listens, a random mouth shape
-// while her words arrive. Under reduced motion her mouth stays closed.
-function useMouth(talking: boolean) {
-  const reduced = useReducedMotion();
-  const [frame, setFrame] = useState(0);
-
-  useEffect(() => {
-    if (!talking || reduced) return;
-    const timer = window.setInterval(() => {
-      setFrame((current) => {
-        let next = current;
-        while (next === current) next = 1 + Math.floor(Math.random() * (spriteFrames - 1));
-        return next;
-      });
-    }, 1000 / talkFps);
-    return () => {
-      window.clearInterval(timer);
-      setFrame(0);
-    };
-  }, [talking, reduced]);
-
-  return talking && !reduced ? frame : 0;
-}
-
 function Reply({ text, onLeave }: { text: string; onLeave: () => void }) {
   return replyParts(text).map((part, index) => {
     if (part.kind === "text") return part.text;
@@ -136,15 +95,21 @@ function Reply({ text, onLeave }: { text: string; onLeave: () => void }) {
   });
 }
 
+const fadeIn = [{ opacity: 0 }, { opacity: 1 }];
+const fadeOut = [{ opacity: 1 }, { opacity: 0 }];
+
 export function Panel({
   open,
   onClose,
   returnFocus,
+  onTalking,
 }: {
   open: boolean;
   onClose: () => void;
   // The control that opened the panel. Focus goes back to it on close.
   returnFocus: () => void;
+  // Whether Janice's words are arriving, so her mouth moves.
+  onTalking: (talking: boolean) => void;
 }) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [draft, setDraft] = useState("");
@@ -157,7 +122,50 @@ export function Panel({
 
   const last = messages.at(-1);
   const replying = last?.state === "streaming";
-  const mouth = useMouth(replying && Boolean(last?.text));
+  const talking = replying && Boolean(last?.text);
+  const reduced = useReducedMotion();
+  const scrim = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+
+  // Closing, the panel stays drawn while it fades out.
+  const [closing, setClosing] = useState(false);
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    setClosing(!open && !reduced);
+  }
+  const shown = open || closing;
+
+  useEffect(() => onTalking(talking), [talking, onTalking]);
+
+  // Opening, the scrim fades in with the portrait's move, and the text
+  // monitor follows once the portrait is most of the way up.
+  useLayoutEffect(() => {
+    if (!open || reduced) return;
+    const fades = [
+      scrim.current?.animate(fadeIn, { duration: fadeMs }),
+      panel.current?.animate(fadeIn, { duration: fadeMs, delay: fadeInDelayMs, fill: "backwards" }),
+    ];
+    return () => {
+      for (const fade of fades) fade?.cancel();
+    };
+  }, [open, reduced]);
+
+  useEffect(() => {
+    if (!closing) return;
+    const fades = [scrim.current, panel.current].map((node) =>
+      node?.animate(fadeOut, { duration: fadeMs, fill: "forwards" }),
+    );
+    let live = true;
+    void Promise.all(fades.map((fade) => fade?.finished)).then(
+      () => live && setClosing(false),
+      () => {},
+    );
+    return () => {
+      live = false;
+      for (const fade of fades) fade?.cancel();
+    };
+  }, [closing]);
 
   function close() {
     onClose();
@@ -289,38 +297,18 @@ export function Panel({
 
   return (
     <>
-      <div className={styles.scrim} hidden={!open} onClick={close} aria-hidden="true" />
       <div
-        id="chat-panel"
-        className={styles.panel}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="chat-heading"
-        hidden={!open}
-      >
+        ref={scrim}
+        className={styles.scrim}
+        hidden={!shown}
+        onClick={close}
+        aria-hidden="true"
+      />
+      <div ref={panel} id="chat-panel" className={styles.panel} hidden={!shown}>
         <div className={styles.frame} data-frame="" suppressHydrationWarning>
-          <div className={styles.portrait}>
-            <Image src={monitor} alt="" sizes="15rem" data-part="" className={styles.monitor} />
-            <div className={styles.view}>
-              <div className={styles.face}>
-                <Image
-                  src={janice}
-                  alt=""
-                  sizes="86rem"
-                  data-part=""
-                  className={styles.sprite}
-                  style={{ transform: `translateX(${(-100 * mouth) / spriteFrames}%)` }}
-                />
-              </div>
-            </div>
-            <h2 id="chat-heading" className="sr-only">
-              Janice Summers
-            </h2>
-            {/* The name plate in the drawing cuts the link. */}
-            <button type="button" className={styles.plate} onClick={close}>
-              End transmission<span className="sr-only">: close chat</span>
-            </button>
-          </div>
+          {/* Room for the portrait monitor, which docks here. */}
+          <div className={styles.dock} />
+
           <div className={styles.console}>
             <div className={styles.screen} />
             {pieces.map((piece) => (
