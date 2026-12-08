@@ -139,3 +139,19 @@ test("the open panel, mid-conversation, has no axe violations", async ({ page })
 
   expect(await scan(page)).toEqual([]);
 });
+
+// On a phone the launcher covered the footer's links, which sit at the end
+// of the page and cannot scroll out from under it.
+test("on a phone, the footer's links end above the launcher", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/contact");
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+
+  const launcher = await page.locator("[data-chat] > [data-frame]").boundingBox();
+  const controls = page.locator("footer").locator("a, button");
+  for (const control of await controls.all()) {
+    const box = await control.boundingBox();
+    if (!box || !launcher) continue;
+    expect(box.y + box.height, await control.innerText()).toBeLessThanOrEqual(launcher.y);
+  }
+});
