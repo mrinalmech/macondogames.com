@@ -118,7 +118,12 @@ $shine-sweep-stop: math.percentage(math.div($_shine-sweep, $shine-loop));
 $chat-width: 24rem;
 $chat-inset: 0.75rem;
 $chat-portrait-width: 13rem;
-$chat-portrait-width-compact: 10rem;
+$chat-portrait-width-compact: 8rem;
 $chat-portrait-right: 1rem;
+$chat-portrait-bottom: 1rem;
 // The portrait monitor's drawing is 525×497.
 $chat-portrait-ratio: math.div(525, 497);
+// How far up a phone's screen the launcher reaches, above the safe area.
+// The footer leaves this much room, so its links end above her.
+$chat-launcher-clearance-compact: math.div($chat-portrait-width-compact, $chat-portrait-ratio) +
+  $chat-portrait-bottom;

@@ -80,7 +80,7 @@ $shadow-fade: 300ms;
   // Straight below its place at the top of the panel, so it moves only up
   // and down.
   right: $chat-portrait-right;
-  bottom: calc(1rem + env(safe-area-inset-bottom));
+  bottom: calc(#{$chat-portrait-bottom} + env(safe-area-inset-bottom));
   z-index: 45;
   width: $chat-portrait-width;
   aspect-ratio: $chat-portrait-ratio;
