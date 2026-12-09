@@ -1,7 +1,7 @@
 # macondogames.com
 
 The site of Macondo Games and its game, Global Steel: a Next.js 16 app with
-a Sanity blog, served from AWS ECS behind CloudFront.
+a Sanity blog, served from an AWS Lightsail container service behind CloudFront.
 
 [AGENTS.md](AGENTS.md) is the full guide: how the site is put together, its
 environment variables, and the rules for components, styles, images,

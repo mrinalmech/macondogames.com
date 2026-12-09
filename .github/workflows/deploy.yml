@@ -3,6 +3,8 @@ name: Deploy
 on:
   push:
     branches: [main]
+  # Run by hand to redeploy main, such as after changing a secret.
+  workflow_dispatch:
 
 permissions:
   id-token: write
@@ -14,6 +16,12 @@ concurrency:
   group: deploy
   cancel-in-progress: false
 
+env:
+  AWS_REGION: ap-south-1
+  # The Lightsail container service, and the one container it runs.
+  SERVICE: macondogames
+  CONTAINER: web
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -23,70 +31,153 @@ jobs:
       - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
-          aws-region: ap-south-1
+          aws-region: ${{ env.AWS_REGION }}
 
-      - uses: aws-actions/amazon-ecr-login@7290e214a610b32bc0eef81748948b6d466a8783 # v2.2.0
-        id: ecr
-
-      - name: Build and push
+      - name: Build
         env:
           SANITY_API_READ_TOKEN: ${{ secrets.SANITY_API_READ_TOKEN }}
           RECAPTCHA_SITE_KEY: ${{ vars.RECAPTCHA_SITE_KEY }}
           GA_ID: ${{ vars.GA_ID }}
-          IMAGE: ${{ steps.ecr.outputs.registry }}/macondogames
+        # Lightsail runs linux/amd64, which is what this runner builds.
         run: |
           docker build \
             --secret id=SANITY_API_READ_TOKEN,env=SANITY_API_READ_TOKEN \
             --build-arg NEXT_PUBLIC_RECAPTCHA_SITE_KEY="$RECAPTCHA_SITE_KEY" \
             --build-arg NEXT_PUBLIC_GA_ID="$GA_ID" \
-            -t "$IMAGE:${{ github.sha }}" \
+            -t "macondogames:${{ github.sha }}" \
             .
-          # Tagged only by commit, which is what the service runs. The ECR
-          # repository can then make tags immutable, and an earlier image
-          # stays redeployable by its SHA.
-          docker push "$IMAGE:${{ github.sha }}"
 
-      - name: Roll out the service
+      # The AWS CLI pushes to Lightsail through this plugin, which the runner
+      # does not have. The address is the one AWS's Lightsail guide gives.
+      - name: Install the Lightsail plugin
+        run: |
+          sudo curl -fsSL "https://s3.us-west-2.amazonaws.com/lightsailctl/latest/linux-amd64/lightsailctl" \
+            -o /usr/local/bin/lightsailctl
+          sudo chmod +x /usr/local/bin/lightsailctl
+
+      # Lightsail stores the image and names it by service, label, and a
+      # number that rises with each push (":macondogames.web.12"). The commit
+      # goes in the deployment's environment, so a running image can be
+      # traced back to it.
+      - name: Push the image
+        id: push
+        run: |
+          output=$(aws lightsail push-container-image \
+            --region "$AWS_REGION" \
+            --service-name "$SERVICE" \
+            --label "$CONTAINER" \
+            --image "macondogames:${{ github.sha }}")
+          echo "$output"
+          image=$(echo "$output" | grep -o ":$SERVICE\.$CONTAINER\.[0-9]*" | tail -n 1)
+          if [ -z "$image" ]; then
+            echo "Could not read the pushed image's name."
+            exit 1
+          fi
+          echo "image=$image" >> "$GITHUB_OUTPUT"
+
+      # SES has no role to lean on here: Lightsail containers cannot take an
+      # IAM role, so the container gets a key that may only send mail. Its
+      # secrets are named SES_* so they never replace this job's own AWS
+      # credentials, and are renamed AWS_* inside the container, where the
+      # SDK finds them.
+      - name: Deploy
+        id: deploy
         env:
+          IMAGE: ${{ steps.push.outputs.image }}
+          COMMIT: ${{ github.sha }}
           SANITY_API_READ_TOKEN: ${{ secrets.SANITY_API_READ_TOKEN }}
           REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
           INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
           RECAPTCHA_SECRET_KEY: ${{ secrets.RECAPTCHA_SECRET_KEY }}
           CONTACT_TO: ${{ secrets.CONTACT_TO }}
+          SES_ACCESS_KEY_ID: ${{ secrets.SES_ACCESS_KEY_ID }}
+          SES_SECRET_ACCESS_KEY: ${{ secrets.SES_SECRET_ACCESS_KEY }}
           KIT_API_KEY: ${{ secrets.KIT_API_KEY }}
           KIT_FORM_ID: ${{ vars.KIT_FORM_ID }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          IMAGE: ${{ steps.ecr.outputs.registry }}/macondogames:${{ github.sha }}
         # The command answers with the service's whole configuration, secret
         # values included. GitHub masks them only where they match a secret
-        # exactly, so print just the service's address.
+        # exactly, so print just the new deployment's number.
         run: |
-          aws ecs update-express-gateway-service \
-            --query "service.serviceArn" --output text \
-            --region ap-south-1 \
-            --service-arn arn:aws:ecs:ap-south-1:761097097259:service/default/macondogames \
-            --primary-container "$(jq -n \
-              --arg image "$IMAGE" \
-              --arg token "$SANITY_API_READ_TOKEN" \
-              --arg revalidate "$REVALIDATE_SECRET" \
-              --arg instagram "$INSTAGRAM_ACCESS_TOKEN" \
-              --arg recaptcha "$RECAPTCHA_SECRET_KEY" \
-              --arg contact "$CONTACT_TO" \
-              --arg kitKey "$KIT_API_KEY" \
-              --arg kitForm "$KIT_FORM_ID" \
-              --arg anthropic "$ANTHROPIC_API_KEY" \
-              '{image:$image,containerPort:3000,environment:[{name:"SANITY_API_READ_TOKEN",value:$token},{name:"REVALIDATE_SECRET",value:$revalidate},{name:"INSTAGRAM_ACCESS_TOKEN",value:$instagram},{name:"RECAPTCHA_SECRET_KEY",value:$recaptcha},{name:"CONTACT_TO",value:$contact},{name:"KIT_API_KEY",value:$kitKey},{name:"KIT_FORM_ID",value:$kitForm},{name:"ANTHROPIC_API_KEY",value:$anthropic}]}')"
+          containers=$(jq -n \
+            --arg name "$CONTAINER" \
+            --arg image "$IMAGE" \
+            --arg commit "$COMMIT" \
+            --arg token "$SANITY_API_READ_TOKEN" \
+            --arg revalidate "$REVALIDATE_SECRET" \
+            --arg instagram "$INSTAGRAM_ACCESS_TOKEN" \
+            --arg recaptcha "$RECAPTCHA_SECRET_KEY" \
+            --arg contact "$CONTACT_TO" \
+            --arg sesKey "$SES_ACCESS_KEY_ID" \
+            --arg sesSecret "$SES_SECRET_ACCESS_KEY" \
+            --arg kitKey "$KIT_API_KEY" \
+            --arg kitForm "$KIT_FORM_ID" \
+            --arg anthropic "$ANTHROPIC_API_KEY" \
+            '{($name): {
+              image: $image,
+              ports: {"3000": "HTTP"},
+              environment: {
+                COMMIT: $commit,
+                SANITY_API_READ_TOKEN: $token,
+                REVALIDATE_SECRET: $revalidate,
+                INSTAGRAM_ACCESS_TOKEN: $instagram,
+                RECAPTCHA_SECRET_KEY: $recaptcha,
+                CONTACT_TO: $contact,
+                AWS_ACCESS_KEY_ID: $sesKey,
+                AWS_SECRET_ACCESS_KEY: $sesSecret,
+                KIT_API_KEY: $kitKey,
+                KIT_FORM_ID: $kitForm,
+                ANTHROPIC_API_KEY: $anthropic
+              }
+            }}')
+          endpoint=$(jq -n --arg name "$CONTAINER" '{
+            containerName: $name,
+            containerPort: 3000,
+            healthCheck: {
+              path: "/api/health",
+              successCodes: "200",
+              intervalSeconds: 10,
+              timeoutSeconds: 5,
+              healthyThreshold: 2,
+              unhealthyThreshold: 3
+            }
+          }')
+          version=$(aws lightsail create-container-service-deployment \
+            --region "$AWS_REGION" \
+            --service-name "$SERVICE" \
+            --containers "$containers" \
+            --public-endpoint "$endpoint" \
+            --query "containerService.nextDeployment.version" \
+            --output text)
+          echo "Deployment $version started."
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
-      # The step above returns once ECS has the new image, before any task
-      # runs it. This waits until the new tasks are running and healthy and
-      # the old ones are gone (up to about 10 minutes), so a rollout that
-      # fails turns this run red instead of leaving the old version up.
+      # Lightsail keeps the old deployment serving until the new one passes
+      # its health check, then switches. This waits for that switch (up to
+      # about 15 minutes), so a rollout that fails turns this run red instead
+      # of leaving the old version up unnoticed.
       - name: Wait for the rollout
+        env:
+          VERSION: ${{ steps.deploy.outputs.version }}
         run: |
-          aws ecs wait services-stable \
-            --region ap-south-1 \
-            --cluster default \
-            --services macondogames
+          for attempt in $(seq 1 90); do
+            read -r current state next <<< "$(aws lightsail get-container-services \
+              --region "$AWS_REGION" \
+              --service-name "$SERVICE" \
+              --query "containerServices[0].[currentDeployment.version, currentDeployment.state, nextDeployment.state]" \
+              --output text)"
+            echo "Attempt $attempt: current $current ($state), next $next"
+            if [ "$current" = "$VERSION" ] && [ "$state" = "ACTIVE" ]; then
+              exit 0
+            fi
+            if [ "$next" = "FAILED" ] || { [ "$next" = "None" ] && [ "$current" != "$VERSION" ]; }; then
+              echo "Deployment $VERSION failed. Its logs are on the service's Logs tab in Lightsail."
+              exit 1
+            fi
+            sleep 10
+          done
+          echo "Deployment $VERSION did not go live within 15 minutes."
+          exit 1
 
       - name: Check the live site answers
         run: |
@@ -98,3 +189,22 @@ jobs:
           done
           echo "macondogames.com did not answer 200 after the rollout."
           exit 1
+
+      # A service holds a limited number of images. Keep the newest ten, so
+      # an earlier one stays redeployable, and delete the rest. Lightsail
+      # refuses to delete an image a deployment still uses, which is fine.
+      - name: Delete old images
+        run: |
+          aws lightsail get-container-images \
+            --region "$AWS_REGION" \
+            --service-name "$SERVICE" \
+            --query "sort_by(containerImages, &createdAt)[:-10].image" \
+            --output text | tr '\t' '\n' | while read -r image; do
+              [ -z "$image" ] && continue
+              [ "$image" = "None" ] && continue
+              echo "Deleting $image"
+              aws lightsail delete-container-image \
+                --region "$AWS_REGION" \
+                --service-name "$SERVICE" \
+                --image "$image" || echo "Kept $image: still in use."
+            done

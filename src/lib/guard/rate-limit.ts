@@ -1,6 +1,6 @@
 // A cap on requests per key (a visitor's address, say), kept in this
-// server's memory. The site runs on more than one task, so a determined
-// sender gets each task's share: the firewall's rate rule is the real limit,
+// server's memory. The site can run on more than one node, so a determined
+// sender gets each node's share: the firewall's rate rule is the real limit,
 // and this is a backstop that keeps a single runaway tab or script from
 // running up a bill.
 
