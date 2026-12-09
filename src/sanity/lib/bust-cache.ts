@@ -5,7 +5,7 @@ import { createClient, type SanityClient } from "next-sanity";
 import { site } from "@/lib/site";
 import { createRateLimit } from "@/lib/guard/rate-limit";
 import { sanityCacheTag } from "@/sanity/lib/cache-tag";
-import { dataset, projectId } from "@/sanity/env";
+import { dataset, liveDataset, projectId } from "@/sanity/env";
 
 // The Studio's Publish button calls this, so anyone who reads the Studio's
 // bundle can call it too. It clears the cache only when the published
@@ -61,6 +61,8 @@ export async function bustSanityCache() {
   // This server is the live site in production. The request below is how a
   // local publish clears the copy cached on macondogames.com.
   if (process.env.NODE_ENV !== "development") return;
+  // A publish to a local copy of the dataset changed nothing the live site shows.
+  if (dataset !== liveDataset) return;
   const secret = process.env.REVALIDATE_SECRET;
   if (!secret) return;
 

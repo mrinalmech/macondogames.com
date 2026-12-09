@@ -2,6 +2,9 @@
   "name": "macondogames.com",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "node scripts/collect-routes.mts && next dev",
     "build": "node scripts/collect-routes.mts && next build",

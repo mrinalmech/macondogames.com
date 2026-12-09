@@ -1,7 +1,8 @@
-# Opens a pull request when an action pinned in the workflows has a new
-# release, updating its commit SHA and the version comment beside it.
+# Opens pull requests for new releases, grouped so each ecosystem is one PR a
+# month. The Test workflow runs on each, like any other pull request.
 version: 2
 updates:
+  # Actions pinned in the workflows: the commit SHA and the version comment.
   - package-ecosystem: github-actions
     directory: /
     schedule:
@@ -9,3 +10,26 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+
+  # npm packages. Minor and patch releases come together. A major release
+  # gets its own PR, since it can break the build.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    groups:
+      npm:
+        update-types: ["minor", "patch"]
+    # Security fixes, once Dependabot security updates are on in the
+    # repository settings, open their own PRs straight away.
+
+  # The Node base image the Dockerfile pins by digest. Only node 22 updates:
+  # moving to a new major also means changing .nvmrc.
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: monthly
+    ignore:
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]

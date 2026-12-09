@@ -1,10 +1,12 @@
-FROM node:22-alpine AS deps
+# The Node image is pinned by digest, so a rebuild of the same commit gets the
+# same base. Dependabot opens a pull request when node:22-alpine moves.
+FROM node:22-alpine@sha256:4e5e4d771c83a7427bf92fa7706b43a3bb0e0374ff2583319a4af2e46e05e694 AS deps
 RUN apk add --no-cache libc6-compat
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 
-FROM node:22-alpine AS builder
+FROM node:22-alpine@sha256:4e5e4d771c83a7427bf92fa7706b43a3bb0e0374ff2583319a4af2e46e05e694 AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
@@ -19,7 +21,7 @@ RUN --mount=type=secret,id=SANITY_API_READ_TOKEN \
   SANITY_API_READ_TOKEN="$(cat /run/secrets/SANITY_API_READ_TOKEN)" \
   npm run build
 
-FROM node:22-alpine AS runner
+FROM node:22-alpine@sha256:4e5e4d771c83a7427bf92fa7706b43a3bb0e0374ff2583319a4af2e46e05e694 AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 ENV HOSTNAME=0.0.0.0

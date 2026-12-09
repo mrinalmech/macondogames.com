@@ -21,19 +21,23 @@ const sassLoader = {
 
 const isDev = process.env.NODE_ENV === "development";
 
-// Report-Only until a week of reports from the live site comes back clean.
-// Then switch this to "Content-Security-Policy" to enforce the policy.
-const cspHeader = "Content-Security-Policy-Report-Only";
+// Enforced since a week of Report-Only reports from the live site
+// (Dec 4–9, 2026) showed only reCAPTCHA's eval. Violations still post to
+// /api/csp-report, so a new one shows up in the logs.
+const cspHeader = "Content-Security-Policy";
 
 const csp = {
   "default-src": ["'self'"],
   // Next writes each page's data as inline scripts that differ per page, so
   // they cannot be hashed. A nonce would make every page render per request
-  // and give up the cached shells. React needs eval only in development.
+  // and give up the cached shells. React needs eval in development, and
+  // reCAPTCHA's recaptcha__en.js calls window.eval on the live site. Blocking
+  // it risks failing real visitors on the contact form, the newsletter, and
+  // the chat. With 'unsafe-inline' already allowed, eval adds little.
   "script-src": [
     "'self'",
     "'unsafe-inline'",
-    ...(isDev ? ["'unsafe-eval'"] : []),
+    "'unsafe-eval'",
     "https://www.googletagmanager.com",
     "https://www.google.com/recaptcha/",
     "https://www.gstatic.com/recaptcha/",
@@ -81,7 +85,7 @@ const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
-  // frame-ancestors does nothing while the policy is Report-Only.
+  // frame-ancestors covers this in current browsers. Older ones read only this.
   { key: "X-Frame-Options", value: "DENY" },
   // A year, apex only. Subdomains are left out until each one is known to serve HTTPS.
   ...(isDev ? [] : [{ key: "Strict-Transport-Security", value: "max-age=31536000" }]),
@@ -101,6 +105,9 @@ const nextConfig: NextConfig = {
         source: "/:path((?!admin(?:/|$)).*)",
         headers: [
           ...securityHeaders,
+          // A page another site opens cannot reach back into this one, or
+          // the reverse. Left off the Studio, whose sign-in may use a popup.
+          { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
           { key: cspHeader, value: cspValue },
           { key: "Reporting-Endpoints", value: 'csp="/api/csp-report"' },
         ],

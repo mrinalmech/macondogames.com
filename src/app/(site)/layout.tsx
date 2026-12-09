@@ -45,6 +45,18 @@ export const metadata: Metadata = {
     template: `%s | ${site.name}`,
   },
   description: site.description,
+  // Share tags need absolute URLs. opengraph-image.jpg in this folder is the
+  // picture every page shares unless it names its own.
+  metadataBase: new URL(site.url),
+  openGraph: {
+    type: "website",
+    siteName: site.name,
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    site: "@macondogames_in",
+  },
   icons: {
     icon: { url: "/icon.png", sizes: "512x512", type: "image/png" },
     apple: { url: "/apple-icon.png", sizes: "512x512", type: "image/png" },
