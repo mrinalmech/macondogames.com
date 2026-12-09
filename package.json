@@ -19,7 +19,7 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
     "@aws-sdk/client-sesv2": "^3.1184.0",
-    "@portabletext/react": "^7.0.1",
+    "@portabletext/react": "^8.0.2",
     "@portabletext/types": "^4.0.3",
     "@sanity/ui": "^4.4.16",
     "next": "16.5.1",
