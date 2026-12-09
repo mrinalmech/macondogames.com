@@ -3,8 +3,8 @@
 import Image, { getImageProps } from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { flushSync, preload } from "react-dom";
-import { HeldFrames } from "@/components/home/held-frames";
-import { heroHoldCeilingMs, heroPhoneHoldCeilingMs, heroPhoneQuery } from "@/lib/hero-opening";
+import { HeldFrames } from "@/components/shared/held-frames/held-frames";
+import { heroHoldCeilingMs, heroPhoneHoldCeilingMs, heroPhoneQuery } from "@/lib/first-paint/hero-opening";
 import { site } from "@/lib/site";
 import l1 from "./l1.png";
 import l2 from "./l2.png";
@@ -20,6 +20,7 @@ import shot4 from "./screenshots/4.png";
 import wallshade from "./wallshade.png";
 import wallshadeAvif from "./wallshade.avif";
 import styles from "./hero.module.scss";
+import { prefersReducedMotion } from "@/lib/reduced-motion";
 
 const screenshots = [shot0, shot1, shot2, shot3, shot4];
 const [openingShot, ...reel] = screenshots;
@@ -143,7 +144,7 @@ export function Hero() {
     const copy = copyRef.current;
     if (!scene || !copy) return;
 
-    // heroOpeningScript (src/lib/hero-opening.ts) may have started the
+    // heroOpeningScript (src/lib/first-paint/hero-opening.ts) may have started the
     // opening before hydration. Carry on from the phase it reached.
     const reached = scene.parentElement?.getAttribute("data-intro");
     if (phase.current === "hold" && (reached === "scene" || reached === "copy")) {
@@ -169,7 +170,7 @@ export function Hero() {
 
       const wordmarkReady = wordmark ? whenImageReady(wordmark) : Promise.resolve();
 
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (prefersReducedMotion()) {
         if (phase.current !== "copy") flushSync(() => advance("copy"));
         return;
       }

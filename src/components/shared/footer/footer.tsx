@@ -4,8 +4,8 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { BrandIcon } from "@/components/shared/brand-icon/brand-icon";
 import type { Brand } from "@/components/shared/brand-icon/brand-icons";
-import { VcrMark } from "@/components/shared/vcr-mark";
-import { VcrNav } from "@/components/shared/vcr-nav-link";
+import { VcrMark } from "@/components/shared/vcr-mark/vcr-mark";
+import { VcrNav } from "@/components/shared/vcr-nav-link/vcr-nav-link";
 import { gaId } from "@/lib/analytics";
 import { reopenConsent } from "@/lib/consent";
 import { navLinks, socialLinks } from "@/lib/site";
@@ -26,24 +26,25 @@ export function Footer({ year }: { year: ReactNode }) {
 
   return (
     <footer className={`${styles.footer} mt-auto`}>
-      <div className={`${styles.group} edge-links`}>
+      <div className={styles.group}>
         <VcrNav
           label="Footer"
           links={navLinks}
           pathname={pathname}
           className="flex items-center justify-center gap-1"
+          linkClassName={styles.navLink}
         />
         <ul className={styles.social}>
           {socialLinks.map(({ href, label }) => (
             <li key={href}>
               <a
                 aria-label={label}
-                className="vcr-icon-link"
+                className={styles.iconLink}
                 href={href}
                 target="_blank"
                 rel="noreferrer"
               >
-                <VcrMark name="vcr-icon" render={() => <BrandIcon brand={brands[label]} />} />
+                <VcrMark render={() => <BrandIcon brand={brands[label]} />} />
               </a>
             </li>
           ))}

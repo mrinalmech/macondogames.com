@@ -1,3 +1,4 @@
+import "server-only";
 import { site } from "./site";
 
 // Studio news goes out through Kit. The site only signs people up: Kit

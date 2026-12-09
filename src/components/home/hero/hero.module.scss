@@ -326,7 +326,7 @@ $total: $shots * $hold;
 // The rest of the page belongs to the opening while the hero is in view. It
 // waits with the copy and fades in with it, so nothing below the hero sits
 // there alone on a dark scene, however much of the page the screen shows. A
-// visit that lands below the hero paints it at once (see src/lib/arrival.ts).
+// visit that lands below the hero paints it at once (see src/lib/first-paint/arrival.ts).
 // Without scripts the hero never leaves "hold", so nothing waits.
 .hero ~ * {
   transition: opacity $intro ease;

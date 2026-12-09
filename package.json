@@ -3,15 +3,15 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "node scripts/collect-routes.mjs && next dev",
-    "build": "node scripts/collect-routes.mjs && next build",
+    "dev": "node scripts/collect-routes.mts && next dev",
+    "build": "node scripts/collect-routes.mts && next build",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "chat:eval": "node --env-file-if-exists=.env.local scripts/chat-eval.mjs"
+    "chat:eval": "node --env-file-if-exists=.env.local scripts/chat-eval.mts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
@@ -24,6 +24,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "sanity": "^6.23.0",
+    "server-only": "^0.0.1",
     "styled-components": "^6.6.0"
   },
   "devDependencies": {

@@ -9,6 +9,7 @@ import { SteamWidget } from "./steam-widget/steam-widget";
 import upgrades from "./upgrades.webp";
 import styles from "./features.module.scss";
 import chrome from "@/components/shared/chrome-letters/chrome-letters.module.scss";
+import { prefersReducedMotion } from "@/lib/reduced-motion";
 
 const features: {
   title: string;
@@ -53,7 +54,7 @@ export function Features() {
 
     if (
       !("IntersectionObserver" in window) ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      prefersReducedMotion()
     ) {
       return;
     }

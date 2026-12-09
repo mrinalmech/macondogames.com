@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { collectSiteRoutes } from "@/lib/collect-site-routes.mjs";
+import { collectSiteRoutes } from "@/lib/collect-site-routes.mts";
 import { site } from "@/lib/site";
 import { staticRoutes } from "@/lib/static-routes";
 import { loadSitemapPosts } from "@/sanity/lib/posts";

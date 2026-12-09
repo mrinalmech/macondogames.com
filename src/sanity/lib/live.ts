@@ -1,3 +1,4 @@
+import "server-only";
 import { cacheTag } from "next/cache";
 import { createClient } from "next-sanity";
 import { defineLive, type StrictDefinedFetchType } from "next-sanity/live";

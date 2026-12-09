@@ -1,3 +1,5 @@
+// Server side: asks Google to score a token made by recaptcha.ts.
+import "server-only";
 import { headers } from "next/headers";
 import { clientIp } from "./client-ip";
 import { type RecaptchaAction, recaptchaMinScore } from "./recaptcha";

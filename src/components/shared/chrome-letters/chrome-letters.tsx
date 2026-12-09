@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useSyncExternalStore } from "react";
-import { HeldFrames } from "@/components/home/held-frames";
+import { HeldFrames } from "@/components/shared/held-frames/held-frames";
 import {
   bigStarFirstFrame,
   bigStarFrames,

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { type ChatEvent, decodeEvents } from "@/lib/chat/events";
 import { chatModel } from "@/lib/chat/janice";
-import { passesRecaptcha } from "@/lib/verify-recaptcha";
+import { passesRecaptcha } from "@/lib/guard/verify-recaptcha";
 import { POST } from "./route";
 
 const stream = vi.fn();
@@ -17,7 +17,7 @@ vi.mock("@anthropic-ai/sdk", async (importOriginal) => {
   return { ...actual, default: FakeAnthropic };
 });
 vi.mock("@/lib/chat/load-corpus", () => ({ loadCorpus: vi.fn(async () => "THE PACK") }));
-vi.mock("@/lib/verify-recaptcha", () => ({ passesRecaptcha: vi.fn() }));
+vi.mock("@/lib/guard/verify-recaptcha", () => ({ passesRecaptcha: vi.fn() }));
 
 type Reply = { texts: string[]; stopReason?: string; failWith?: Error };
 

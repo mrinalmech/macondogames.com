@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef } from "react";
 import type { SanityVideo } from "@/sanity/types";
 import styles from "./blog-video.module.scss";
+import { reducedMotionQuery } from "@/lib/reduced-motion";
 
 // A clip that replaced a GIF. It downloads nothing until it nears the
 // viewport, plays muted and looping while it is there, and pauses once it
@@ -15,7 +16,7 @@ export function BlogVideo({ video, sizes }: { video: SanityVideo; sizes: string 
     const clip = clipRef.current;
     if (!clip) return;
 
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const reduce = window.matchMedia(reducedMotionQuery);
     let near = false;
     const sync = () => {
       // Muted is a property, which React leaves unset in the server's markup.

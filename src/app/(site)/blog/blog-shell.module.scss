@@ -1,3 +1,5 @@
+// The blog index and each post share this shell: the title, then the post
+// list or the post, beside the feed holder.
 @use "motion" as *;
 
 .page {

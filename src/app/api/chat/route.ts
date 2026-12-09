@@ -3,16 +3,16 @@ import { type ChatEnd, type ChatEvent, encodeEvent } from "@/lib/chat/events";
 import { loadCorpus } from "@/lib/chat/load-corpus";
 import { replyParams } from "@/lib/chat/params";
 import { readChatRequest } from "@/lib/chat/request";
-import { clientIp } from "@/lib/client-ip";
-import { createRateLimit } from "@/lib/rate-limit";
-import { readBody } from "@/lib/read-body";
-import { recaptchaActions } from "@/lib/recaptcha";
-import { passesRecaptcha } from "@/lib/verify-recaptcha";
+import { clientIp } from "@/lib/guard/client-ip";
+import { createRateLimit } from "@/lib/guard/rate-limit";
+import { readBody } from "@/lib/guard/read-body";
+import { recaptchaActions } from "@/lib/guard/recaptcha";
+import { passesRecaptcha } from "@/lib/guard/verify-recaptcha";
 
 // Janice answers here. The panel posts the conversation, and her reply
 // streams back as it is written (lib/chat/events.ts).
 
-// Messages per visitor address, per task. See lib/rate-limit.ts.
+// Messages per visitor address, per task. See lib/guard/rate-limit.ts.
 const allow = createRateLimit({ limit: 20, windowMs: 10 * 60 * 1000 });
 // A real conversation is a few kilobytes.
 const bodyMax = 64 * 1024;
@@ -152,7 +152,7 @@ export async function POST(request: Request) {
 }
 
 // In development only: the exact request the site would send for one
-// question, so scripts/chat-eval.mjs can ask the model what visitors ask.
+// question, so scripts/chat-eval.mts can ask the model what visitors ask.
 export async function GET(request: Request) {
   if (process.env.NODE_ENV === "production") return new Response(null, { status: 404 });
 

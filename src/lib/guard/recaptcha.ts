@@ -1,3 +1,6 @@
+// Browser side: loads the script and makes a token. The server checks the
+// token in verify-recaptcha.ts. The action names and the minimum score are shared.
+//
 // reCAPTCHA v3. It never shows a challenge: execute() returns a token, and
 // the server reads Google's score for it. Each form and its server action
 // share an action name, so a token made for one form is refused by another.

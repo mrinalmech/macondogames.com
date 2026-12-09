@@ -1,8 +1,8 @@
 "use server";
 
 import { subscribe } from "@/lib/newsletter";
-import { recaptchaActions } from "@/lib/recaptcha";
-import { passesRecaptcha } from "@/lib/verify-recaptcha";
+import { recaptchaActions } from "@/lib/guard/recaptcha";
+import { passesRecaptcha } from "@/lib/guard/verify-recaptcha";
 import { type FieldErrors, fieldNames, type Fields, validate } from "./fields";
 import { deliver } from "./deliver";
 

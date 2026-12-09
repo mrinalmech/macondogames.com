@@ -3,7 +3,7 @@
 // sends a batch as application/reports+json. Older browsers send one report
 // as application/csp-report.
 
-import { readBody } from "@/lib/read-body";
+import { readBody } from "@/lib/guard/read-body";
 
 const maxBody = 16 * 1024;
 const maxReports = 20;

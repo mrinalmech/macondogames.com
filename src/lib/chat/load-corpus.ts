@@ -1,3 +1,4 @@
+import "server-only";
 import { cacheTag } from "next/cache";
 import { sanityCacheTag } from "@/sanity/lib/cache-tag";
 import { cachedSanity } from "@/sanity/lib/live";

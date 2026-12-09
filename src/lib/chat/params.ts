@@ -3,7 +3,7 @@ import { chatModel, instructions, replyTokens } from "./janice";
 import type { ChatTurn } from "./request";
 
 // The request Janice's reply is written from. The route sends it, and
-// scripts/chat-eval.mjs sends the same one, so a test run asks what the
+// scripts/chat-eval.mts sends the same one, so a test run asks what the
 // site asks.
 export function replyParams(corpus: string, messages: ChatTurn[]) {
   return {

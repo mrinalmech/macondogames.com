@@ -1,4 +1,4 @@
-// src/lib/frame-reveal.ts marks a frame data-pending while its images load,
+// src/lib/first-paint/frame-reveal.ts marks a frame data-pending while its images load,
 // and data-slow once the wait is long enough to fade. The whole frame waits,
 // with everything inside it: the text and pictures in a container never show
 // before the container does.

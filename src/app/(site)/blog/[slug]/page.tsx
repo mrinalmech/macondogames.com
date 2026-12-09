@@ -8,7 +8,7 @@ import { Holder } from "@/components/shared/holder/holder";
 import { JsonLd } from "@/components/shared/json-ld/json-ld";
 import { blogPosting, graph, organization } from "@/lib/structured-data";
 import { loadPost, loadPostSlugs } from "@/sanity/lib/posts";
-import styles from "../page.module.scss";
+import styles from "@/app/(site)/blog/blog-shell.module.scss";
 
 // The slug decides whether this is an article or a 404, so the route waits
 // for it instead of streaming a shell first.

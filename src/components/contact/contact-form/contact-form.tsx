@@ -20,7 +20,7 @@ import {
 } from "./fields";
 import { type SendState, sendMessage } from "./send-message";
 import { trackEvent } from "@/lib/analytics";
-import { getRecaptchaToken, recaptchaActions, warmRecaptcha } from "@/lib/recaptcha";
+import { getRecaptchaToken, recaptchaActions, warmRecaptcha } from "@/lib/guard/recaptcha";
 import { site } from "@/lib/site";
 import styles from "./contact-form.module.scss";
 

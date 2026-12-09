@@ -1,0 +1,77 @@
+// The VCR look the header and footer share: the tracking jolt, the chroma
+// glitch, and the focus ring. Mixins only, so nothing here is global. A module
+// that animates with vcr-lock-once also includes vcr-lock-keyframes, because a
+// module's keyframe names are local to it.
+@use "sass:list";
+@use "motion" as *;
+@use "tokens" as *;
+
+$vcr-lock-frames: (
+  0%: (0, 0),
+  40%: (-2px, 0),
+  75%: (1px, 0),
+  100%: (0, 0),
+);
+
+@mixin vcr-step-frames($frames) {
+  @each $stop, $offset in $frames {
+    #{$stop} {
+      transform: translate(list.nth($offset, 1), list.nth($offset, 2));
+
+      @if $stop != 100% {
+        animation-timing-function: step-end;
+      }
+    }
+  }
+}
+
+@mixin vcr-lock-keyframes {
+  @keyframes vcr-lock {
+    @include vcr-step-frames($vcr-lock-frames);
+  }
+}
+
+@mixin vcr-lock-once {
+  animation: vcr-lock $vcr-lock linear 1;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@mixin vcr-glitch {
+  text-shadow:
+    2px 0 0 glow($chroma, 0.9),
+    -2px 0 0 glow($signal, 0.9);
+  @include vcr-lock-once;
+}
+
+$rest-glow: 0 0 $focus-glow glow($signal, $focus-alpha);
+
+@mixin vcr-focus-ring {
+  outline: $focus-ring solid var(--signal);
+  outline-offset: $focus-offset;
+  box-shadow: $rest-glow;
+}
+
+// A link or button holding a VcrMark. The mark plays the jolt and the split
+// when its holder is hovered or focused.
+@mixin vcr-mark-holder {
+  color: $nav-rest;
+  transition: color 80ms linear;
+
+  &:hover,
+  &:focus-visible {
+    color: $nav-hover;
+  }
+
+  &:focus-visible {
+    @include vcr-focus-ring;
+  }
+}
+
+// The header's and footer's link rows lean with the bars' tilt.
+@mixin edge-links {
+  flex-wrap: nowrap;
+  transform: rotate(#{"atan2(calc(var(--bar-tilt) * -1), 100vw)"});
+}

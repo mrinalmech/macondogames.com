@@ -9,7 +9,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { getRecaptchaToken, recaptchaActions, warmRecaptcha } from "@/lib/recaptcha";
+import { getRecaptchaToken, recaptchaActions, warmRecaptcha } from "@/lib/guard/recaptcha";
 import { emailError } from "./email-error";
 import { type JoinState, joinNewsletter } from "./join-newsletter";
 import styles from "./newsletter.module.scss";
