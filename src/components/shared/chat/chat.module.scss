@@ -110,7 +110,7 @@ $shadow-fade: 300ms;
     z-index: 76;
   }
 
-  @media (max-width: $compact) {
+  @media (width < #{$chat-portrait-full-from}) {
     width: $chat-portrait-width-compact;
   }
 }

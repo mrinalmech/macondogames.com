@@ -93,7 +93,7 @@ test.describe("content security policy", () => {
 });
 
 test.describe("pages and links", () => {
-  test("every page in the sitemap is served with a title, a description, and one h1", async ({
+  test("every page in the sitemap is served with a title, a description, a canonical address, and one h1", async ({
     page,
   }) => {
     for (const path of await sitemapPaths(page)) {
@@ -103,6 +103,11 @@ test.describe("pages and links", () => {
       await expect(page.locator('meta[name="description"]'), path).toHaveAttribute(
         "content",
         /\S/,
+      );
+      // The site answers on www and blog too. Search engines index one address.
+      await expect(page.locator('link[rel="canonical"]'), path).toHaveAttribute(
+        "href",
+        `https://macondogames.com${path === "/" ? "" : path}`,
       );
       await expect(page.getByRole("heading", { level: 1 }), path).toHaveCount(1);
       await expect(page.getByRole("main"), path).toHaveCount(1);

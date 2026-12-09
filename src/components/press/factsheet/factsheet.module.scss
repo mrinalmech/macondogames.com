@@ -14,9 +14,10 @@
   -webkit-font-smoothing: none;
 }
 
+// The tube's glass has a fixed height, so every fact has to fit in it.
 .facts {
   display: grid;
-  gap: tube-size(0.85rem);
+  gap: tube-size(0.7rem);
   margin: tube-size(1.1rem) 0 0;
 }
 
@@ -39,13 +40,16 @@
     font-family: $vcr-font;
     font-size: tube-size($copy-size);
     letter-spacing: $vcr-tracking;
-    line-height: 1.35;
+    line-height: 1.25;
     overflow-wrap: anywhere;
     -webkit-font-smoothing: none;
   }
 }
 
+// A short value such as PC still gives a 24px target.
 .link {
+  display: inline-block;
+  padding-block: 2px;
   color: $signal;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;

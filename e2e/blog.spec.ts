@@ -167,6 +167,55 @@ test.describe("a post's clips", () => {
   });
 });
 
+test.describe("a post's pictures on a phone", () => {
+  test.use({ viewport: { width: 375, height: 812 }, deviceScaleFactor: 2 });
+  test.slow();
+
+  test("load a file sized for the column, not the full upload", async ({ page }) => {
+    // A picture in the body once left out `sizes`, so the browser fetched a
+    // 1920-pixel file for a picture 232 pixels wide.
+    let checked = 0;
+    for (const path of await blogPostPaths(page)) {
+      await page.goto(path);
+      const pictures = page.locator('article figure img[src*="/_next/image"]');
+      await expect(page.getByRole("main").getByRole("heading", { level: 2 }).first()).toBeVisible();
+      for (const picture of await pictures.all()) {
+        await picture.scrollIntoViewIfNeeded();
+        await expect
+          .poll(() => picture.evaluate((img: HTMLImageElement) => img.currentSrc), { timeout: 15_000 })
+          .not.toBe("");
+        const { chosen, painted } = await picture.evaluate((img: HTMLImageElement) => ({
+          chosen: Number(new URL(img.currentSrc).searchParams.get("w")),
+          painted: img.getBoundingClientRect().width * devicePixelRatio,
+        }));
+        expect(chosen, `${path}: ${chosen}w file for ${Math.round(painted)} device pixels`).toBeLessThanOrEqual(
+          painted * 2.5,
+        );
+        checked++;
+      }
+      if (checked > 0) break;
+    }
+    test.skip(checked === 0, "no post has a picture in its body");
+  });
+});
+
+test("a post's text column is no narrower on a tablet than on a large phone", async ({ page }) => {
+  // Beside the side tube, a 700px window once left the text 285px wide,
+  // less than a 480px phone gave it.
+  const [path] = await blogPostPaths(page);
+  const column = async (width: number) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(path);
+    const body = page.getByRole("main").locator("article p").first();
+    await expect(body).toBeVisible();
+    return (await body.boundingBox())!.width;
+  };
+  const phone = await column(480);
+  for (const width of [700, 900]) {
+    expect(await column(width), `${width}px`).toBeGreaterThanOrEqual(phone);
+  }
+});
+
 test("the first monitor's pieces load ahead of the cover inside it", async ({ page }) => {
   // The frame waits for the bezel and plates, not for the cover, which shows
   // a blurred preview. A preloaded cover took a slow phone's bandwidth first

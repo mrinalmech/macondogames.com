@@ -155,3 +155,23 @@ test("on a phone, the footer's links end above the launcher", async ({ page }) =
     expect(box.y + box.height, await control.innerText()).toBeLessThanOrEqual(launcher.y);
   }
 });
+
+test("on a tablet, the launcher stays small and clear of the footer's links", async ({ page }) => {
+  // At full size it covered the press kit's text and buttons on a tablet.
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.goto("/contact");
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+
+  const launcher = (await page.locator("[data-chat] > [data-frame]").boundingBox())!;
+  expect(launcher.width).toBeLessThanOrEqual(8 * 16);
+  for (const control of await page.locator("footer").locator("a, button").all()) {
+    const box = await control.boundingBox();
+    if (!box) continue;
+    const overlaps =
+      box.x < launcher.x + launcher.width &&
+      launcher.x < box.x + box.width &&
+      box.y < launcher.y + launcher.height &&
+      launcher.y < box.y + box.height;
+    expect(overlaps, await control.innerText()).toBe(false);
+  }
+});
