@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { VT323 } from "next/font/google";
 import localFont from "next/font/local";
 import { Suspense } from "react";
@@ -38,6 +38,11 @@ const commando = localFont({
   fallback: ["Commando Fallback"],
   display: "block",
 });
+
+// Mobile browsers tint their toolbar to match the black header.
+export const viewport: Viewport = {
+  themeColor: "#000000",
+};
 
 export const metadata: Metadata = {
   title: {

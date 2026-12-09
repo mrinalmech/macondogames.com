@@ -12,23 +12,38 @@
   min-width: 0;
 }
 
+// A post's monitor frames its text with a wide bezel, so the column needs
+// room. Beside even the narrow tube a tablet's column was narrower than a
+// phone's. Below this the tube sits under the column instead.
+$blog-side-columns: 64rem;
+// The widest the column gets beside the full tube.
+$blog-column-max: 52rem;
+
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(0, $blog-column-max);
+  justify-content: center;
   gap: $stack-gap;
   align-items: start;
   min-width: 0;
 }
 
-@media (min-width: $side-columns) {
-  .layout {
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: $narrow-side-gap;
-  }
+// Stacked, the tube is the full one, centered under the column. The layout
+// in front outranks the holder's own narrow width.
+.layout > .tube {
+  width: min($holder-width, 100%);
 }
 
-@media (min-width: $nav-desktop) {
+@media (min-width: $blog-side-columns) {
   .layout {
+    grid-template-columns: minmax(0, 1fr) auto;
+    justify-content: stretch;
     column-gap: $side-gap;
+  }
+
+  // Beside the column the tube's track sizes to it, so a share of the
+  // track would resolve to nothing.
+  .layout > .tube {
+    width: $holder-width;
   }
 }

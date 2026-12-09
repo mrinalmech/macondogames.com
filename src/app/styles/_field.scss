@@ -79,9 +79,12 @@ $error-leading: 1.15;
 }
 
 // The reCAPTCHA notice and similar small print under a form.
+// VT323 reads small, so notes stay above 16px. They stop at a readable
+// line length on a wide form.
 @mixin fine-print {
+  max-width: 60ch;
   color: $quiet-ink;
-  font-size: 0.95rem;
+  font-size: 1.05rem;
   line-height: 1.2;
 
   a {

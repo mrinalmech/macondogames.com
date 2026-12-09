@@ -8,7 +8,6 @@ export const facts = [
   { label: "Genre", value: "2D run-and-gun platformer" },
   { label: "Release date", value: "TBA" },
   { label: "Platforms", value: "PC", href: site.featuredGame.steamUrl },
-  { label: "Website", value: "macondogames.com", href: "https://macondogames.com" },
   { label: "Email", value: site.email, href: `mailto:${site.email}` },
 ];
 

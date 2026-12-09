@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: "Privacy",
   description:
     "The privacy policy for macondogames.com, the site of Macondo Games in India.",
+  alternates: { canonical: "/privacy" },
 };
 
 export default function PrivacyPage() {

@@ -10,6 +10,7 @@ export const metadata: Metadata = {
   title: "Press",
   description:
     "Press kit for Global Steel, a 2D run-and-gun from Macondo Games in India.",
+  alternates: { canonical: "/press" },
 };
 
 export default function PressPage() {

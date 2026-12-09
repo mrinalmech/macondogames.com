@@ -7,9 +7,12 @@ import styles from "./holder.module.scss";
 export function Holder({
   aside = false,
   preload = false,
+  className,
   children,
 }: {
   aside?: boolean;
+  // A page's own sizing for the tube in its layout.
+  className?: string;
   // The tube is in the first view. Both sheets preload together.
   preload?: boolean;
   children?: ReactNode;
@@ -19,7 +22,7 @@ export function Holder({
   // The bezel and the glass are one frame, shown whole (see frame-reveal.ts).
   // The feed inside stays visible.
   return (
-    <Tag className={styles.holder} data-frame="" suppressHydrationWarning>
+    <Tag className={className ? `${styles.holder} ${className}` : styles.holder} data-frame="" suppressHydrationWarning>
       <div className={styles.screen}>{children}</div>
       <Image
         src={holder}

@@ -8,6 +8,7 @@ import styles from "./page.module.scss";
 export const metadata: Metadata = {
   title: "Contact",
   description: `Reach Macondo Games, the independent studio in India. Send a message here or email ${site.email}.`,
+  alternates: { canonical: "/contact" },
 };
 
 export default function ContactPage() {

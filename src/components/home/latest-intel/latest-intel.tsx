@@ -11,6 +11,10 @@ import styles from "./latest-intel.module.scss";
 
 const shown = 2;
 
+// These monitors are smaller than the blog's, so the Read more face paints
+// at most about 162px wide here.
+const faceWidth = "11rem";
+
 // Two across beside the tube, two across above it, then one column.
 const cardSizes =
   "(min-width: 72rem) 25rem, (min-width: 64rem) calc((100vw - 25rem) / 2), (min-width: 48rem) calc((100vw - 4rem) / 2), min(28rem, calc(100vw - 2.5rem))";
@@ -38,7 +42,7 @@ export async function LatestIntel() {
                     image={post.cover}
                     compact
                     sizes={{ bezel: cardSizes, screen: cardSizes }}
-                    control={<ReadMore href={`/blog/${post.slug}`} title={post.title} />}
+                    control={<ReadMore href={`/blog/${post.slug}`} title={post.title} faceWidth={faceWidth} />}
                   >
                     <h3 className={styles.title}>{post.title}</h3>
                     <p className={styles.meta}>

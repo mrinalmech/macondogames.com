@@ -53,6 +53,11 @@ function useMouth(talking: boolean) {
   return playing && !reduced ? talkLoop[step] : closedTile;
 }
 
+// The portrait is 13rem from 64rem ($chat-portrait-full-from) and 8rem below.
+// Her sprite sheet paints at 75/13 of the portrait's width.
+const portraitSizes = "(min-width: 64rem) 13rem, 8rem";
+const spriteSizes = "(min-width: 64rem) 75rem, 46.2rem";
+
 export function Chat() {
   const [open, setOpen] = useState(false);
   // Stays true after the first open, so the conversation survives a close.
@@ -170,7 +175,7 @@ export function Chat() {
         <Image
           src={monitor}
           alt=""
-          sizes="13rem"
+          sizes={portraitSizes}
           quality={90}
           loading="eager"
           fetchPriority="low"
@@ -182,7 +187,7 @@ export function Chat() {
             <Image
               src={janice}
               alt=""
-              sizes="75rem"
+              sizes={spriteSizes}
               quality={90}
               loading="eager"
               fetchPriority="low"
