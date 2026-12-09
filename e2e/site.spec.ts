@@ -81,6 +81,7 @@ test.describe("content security policy", () => {
     expect(site.headers()["content-security-policy-report-only"]).toBeUndefined();
     expect(site.headers()["x-frame-options"]).toBe("DENY");
     expect(site.headers()["cross-origin-opener-policy"]).toBe("same-origin");
+    expect(site.headers()["strict-transport-security"]).toBe("max-age=31536000; includeSubDomains");
 
     const studio = await request.get("/admin");
     // The Studio's sign-in may open a provider's window and wait for its reply.
