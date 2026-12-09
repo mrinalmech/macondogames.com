@@ -1,5 +1,5 @@
 // Browsers post Content Security Policy violations here, and each one is
-// logged to the container's output (CloudWatch on ECS). The Reporting API
+// logged to the container's output (the Logs tab of the Lightsail container service). The Reporting API
 // sends a batch as application/reports+json. Older browsers send one report
 // as application/csp-report.
 

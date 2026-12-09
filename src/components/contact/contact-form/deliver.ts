@@ -5,8 +5,8 @@ import { type Fields, topics } from "./fields";
 
 // The SES identity for macondogames.com lives in the same region as the site.
 const sesRegion = "ap-south-1";
-// SES signs mail from this address with the domain's DKIM key. The IAM
-// policy on the task role allows sending from this address only.
+// SES signs mail from this address with the domain's DKIM key. The live
+// site's key belongs to an IAM user allowed to send from this address only.
 const sender = `${site.name} Contact <contact@macondogames.com>`;
 
 let client: SESv2Client | undefined;
