@@ -31,6 +31,11 @@ updates:
       # when a Next release raises that range.
       - dependency-name: typescript
         versions: [">=6.1.0"]
+      # Sanity 7 moved useDocumentOperation (the Publish action) and
+      # ObjectInputMember (the pair inputs) into an entry point outside
+      # semver. Upgrade by hand once there is a public replacement.
+      - dependency-name: sanity
+        update-types: ["version-update:semver-major"]
     # Security fixes, once Dependabot security updates are on in the
     # repository settings, open their own PRs straight away.
 
