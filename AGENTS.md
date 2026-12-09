@@ -35,7 +35,7 @@ Environment variables, kept in `.env.local` locally:
 - `KIT_API_KEY` and `KIT_FORM_ID` sign people up for studio news in Kit, from the home page banner and the contact form's checkbox (`src/lib/newsletter.ts`). The Kit form is double opt-in, so Kit sends the confirmation email, keeps the list, and handles unsubscribes. Issues are written and sent in Kit. Deploys take the key from the `KIT_API_KEY` repository secret and the form ID from the `KIT_FORM_ID` repository variable. Locally, without them, a sign-up is accepted but only logged. In production, a missing one makes every sign-up fail.
 - `ANTHROPIC_API_KEY` lets Janice answer. Deploys take it from the `ANTHROPIC_API_KEY` repository secret. Locally, without it (or an `ANTHROPIC_AUTH_TOKEN`), she replies that comms are offline and gives the knowledge pack's size, without calling the model. In production, a missing key makes every message fail with a note to use the contact form. The chat shares the reCAPTCHA keys with the forms, and limits each address to 20 messages in 10 minutes per server task. The address comes from `src/lib/guard/client-ip.ts`, which skips whatever the visitor wrote into `X-Forwarded-For`.
 
-Local dev reads and writes the same `production` dataset as the live site, unless `NEXT_PUBLIC_SANITY_DATASET` in `.env.local` names a copy (`npx sanity dataset copy production development`). A publish to a copy does not clear the live site's cache.
+Local dev reads and writes the same `production` dataset as the live site.
 
 ## Component layout
 

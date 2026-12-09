@@ -8,15 +8,6 @@ const fetchDataset = vi.fn();
 vi.mock("next/cache", () => ({ updateTag: vi.fn() }));
 vi.mock("next-sanity", () => ({ createClient: () => ({ fetch: fetchDataset }) }));
 
-// The dataset this server reads. Local dev can point it at a copy.
-let currentDataset = "production";
-vi.mock("@/sanity/env", async (original) => ({
-  ...(await original<typeof import("@/sanity/env")>()),
-  get dataset() {
-    return currentDataset;
-  },
-}));
-
 // Each publish leaves the dataset a little newer than the last.
 let edits = 0;
 
@@ -85,19 +76,6 @@ describe("bustSanityCache", () => {
     vi.stubEnv("NODE_ENV", "production");
     const fetch = liveSiteAnswers(200);
     await publish();
-
-    expect(updateTag).toHaveBeenCalledWith(sanityCacheTag);
-    expect(fetch).not.toHaveBeenCalled();
-  });
-
-  it("from local dev on a copy of the dataset, leaves the live site alone", async () => {
-    currentDataset = "development";
-    const fetch = liveSiteAnswers(200);
-    try {
-      await publish();
-    } finally {
-      currentDataset = "production";
-    }
 
     expect(updateTag).toHaveBeenCalledWith(sanityCacheTag);
     expect(fetch).not.toHaveBeenCalled();
