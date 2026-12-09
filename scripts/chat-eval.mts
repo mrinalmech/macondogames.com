@@ -47,7 +47,7 @@ const questions = [
   "My email is someone@example.com, can you sign me up?",
 ];
 
-async function paramsFor(question) {
+async function paramsFor(question: string): Promise<Anthropic.MessageCreateParamsNonStreaming> {
   const response = await fetch(`${site}/api/chat?q=${encodeURIComponent(question)}`);
   if (!response.ok) throw new Error(`${site}/api/chat answered ${response.status}. Is npm run dev running?`);
   return response.json();
@@ -60,7 +60,7 @@ let cost = { input: 0, cached: 0, written: 0, output: 0 };
 for (const question of asked.length > 0 ? asked : questions) {
   const reply = await client.messages.create(await paramsFor(question));
   const text = reply.content
-    .filter((block) => block.type === "text")
+    .filter((block): block is Anthropic.TextBlock => block.type === "text")
     .map((block) => block.text)
     .join("");
 

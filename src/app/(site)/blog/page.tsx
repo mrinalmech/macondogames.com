@@ -5,7 +5,7 @@ import { Feed } from "@/components/shared/feed/feed";
 import { PostList } from "@/components/blog/post-list/post-list";
 import { Holder } from "@/components/shared/holder/holder";
 import { loadPosts } from "@/sanity/lib/posts";
-import styles from "./page.module.scss";
+import styles from "./blog-shell.module.scss";
 
 export const metadata: Metadata = {
   title: "Blog",

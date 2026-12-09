@@ -5,8 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { headerNavLinks, site } from "@/lib/site";
-import { VcrMark } from "@/components/shared/vcr-mark";
-import { VcrNav, VcrNavLink } from "@/components/shared/vcr-nav-link";
+import { VcrMark } from "@/components/shared/vcr-mark/vcr-mark";
+import { VcrNav, VcrNavLink } from "@/components/shared/vcr-nav-link/vcr-nav-link";
 import logo from "./logo.png";
 import styles from "./navbar.module.scss";
 
@@ -187,8 +187,8 @@ export function Navbar() {
         data-open={open ? "" : undefined}
       >
         <div ref={fillRef} className={styles.barFill} aria-hidden />
-        <Link ref={logoRef} href="/" className="vcr-logo-link -translate-y-1">
-          <span className="vcr-logo-mark">
+        <Link ref={logoRef} href="/" className={`${styles.logoLink} -translate-y-1`}>
+          <span className={styles.logoMark}>
             <Image
               src={logo}
               alt={site.name}
@@ -196,7 +196,7 @@ export function Navbar() {
               className={styles.logo}
             />
             <svg
-              className="vcr-logo-sweep"
+              className={styles.logoSweep}
               viewBox="0 0 137 159"
               aria-hidden="true"
             >
@@ -233,7 +233,7 @@ export function Navbar() {
               </defs>
               <g mask="url(#vcr-logo-red-mask)">
                 <rect
-                  className="vcr-logo-shine"
+                  className={styles.logoShine}
                   x="0"
                   y="0"
                   width="137"
@@ -249,19 +249,19 @@ export function Navbar() {
           label="Primary"
           links={headerNavLinks}
           pathname={pathname}
-          className="edge-links hidden items-center gap-1 self-start md:flex"
+          className={`${styles.edgeLinks} hidden items-center gap-1 self-start md:flex`}
         />
 
         <button
           ref={menuButtonRef}
           type="button"
-          className="vcr-menu-button grid h-10 w-10 place-items-center self-start md:hidden"
+          className={`${styles.menuButton} grid h-10 w-10 place-items-center self-start md:hidden`}
           aria-expanded={open}
           aria-controls="mobile-nav"
           onClick={() => setOpen((value) => !value)}
         >
           <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
-          <VcrMark name="vcr-menu" hidden render={() => <MenuGlyph open={open} />} />
+          <VcrMark display="block" className={styles.menuMark} hidden render={() => <MenuGlyph open={open} />} />
         </button>
       </div>
 
@@ -281,7 +281,7 @@ export function Navbar() {
           <ul className={styles.mobileLinks}>
             {headerNavLinks.map((link) => (
               <li key={link.href}>
-                <VcrNavLink pathname={pathname} {...link} />
+                <VcrNavLink pathname={pathname} className={styles.mobileLink} {...link} />
               </li>
             ))}
           </ul>

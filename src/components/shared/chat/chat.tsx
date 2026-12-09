@@ -6,7 +6,8 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import janice from "./janice.webp";
 import monitor from "./portrait-monitor.webp";
-import { dockEasing, dockMs, useReducedMotion } from "./motion";
+import { useReducedMotion } from "@/lib/reduced-motion";
+import { dockEasing, dockMs } from "./motion";
 import { closedTile, closedTiles, sheetColumns, sheetRows, talkLoop } from "./talk-sheet";
 import styles from "./chat.module.scss";
 

@@ -31,7 +31,7 @@ Environment variables, kept in `.env.local` locally:
 - `NEXT_PUBLIC_GA_ID` is the Google Analytics 4 measurement ID. It is read at build time; deploys take it from the `GA_ID` repository variable. Without it there is no cookie banner and no analytics. The tag loads only after a visitor accepts cookies.
 - `CONTACT_TO` is the comma-separated list of addresses the contact form emails. Deploys take it from the `CONTACT_TO` repository secret. The form sends through Amazon SES in `ap-south-1` from `contact@macondogames.com`, with the ECS task role's permission. Locally, without `CONTACT_TO`, a message is accepted but not emailed; with it, sending needs AWS credentials on the machine.
 - `KIT_API_KEY` and `KIT_FORM_ID` sign people up for studio news in Kit, from the home page banner and the contact form's checkbox (`src/lib/newsletter.ts`). The Kit form is double opt-in, so Kit sends the confirmation email, keeps the list, and handles unsubscribes. Issues are written and sent in Kit. Deploys take the key from the `KIT_API_KEY` repository secret and the form ID from the `KIT_FORM_ID` repository variable. Locally, without them, a sign-up is accepted but only logged. In production, a missing one makes every sign-up fail.
-- `ANTHROPIC_API_KEY` lets Janice answer. Deploys take it from the `ANTHROPIC_API_KEY` repository secret. Locally, without it (or an `ANTHROPIC_AUTH_TOKEN`), she replies that comms are offline and gives the knowledge pack's size, without calling the model. In production, a missing key makes every message fail with a note to use the contact form. The chat shares the reCAPTCHA keys with the forms, and limits each address to 20 messages in 10 minutes per server task. The address comes from `src/lib/client-ip.ts`, which skips whatever the visitor wrote into `X-Forwarded-For`.
+- `ANTHROPIC_API_KEY` lets Janice answer. Deploys take it from the `ANTHROPIC_API_KEY` repository secret. Locally, without it (or an `ANTHROPIC_AUTH_TOKEN`), she replies that comms are offline and gives the knowledge pack's size, without calling the model. In production, a missing key makes every message fail with a note to use the contact form. The chat shares the reCAPTCHA keys with the forms, and limits each address to 20 messages in 10 minutes per server task. The address comes from `src/lib/guard/client-ip.ts`, which skips whatever the visitor wrote into `X-Forwarded-For`.
 
 Local dev reads and writes the same `production` dataset as the live site.
 
@@ -55,6 +55,27 @@ Move it when the callers change:
 - A nested component is imported by another section of the same page: lift it to that page's folder.
 
 A CSS module stays beside its component and moves with it.
+
+### Files and folders
+
+File and folder names are kebab-case. A folder is named for its main file (`footer/footer.tsx`), and a component that has its own module or tests gets a folder. A small piece with neither, used only by its parent, sits beside the parent as a plain file (`footer/copyright-year.tsx`). Do not add an `index.ts` that only re-exports; import the file itself. Sanity's `src/sanity/schema/index.ts` is the exception, because Sanity expects it.
+
+A component's folder also holds the logic only it uses: helpers, their tests, and its server action. A form's server action is named for what it does (`send-message.ts`, `join-newsletter.ts`) and starts with `"use server"`. A `"use server"` file can only export async functions, so rules that need testing go in a plain sibling file (`fields.ts`, `deliver.ts`).
+
+## Modules outside components
+
+Code that is not a component follows the same rule: place it by who imports it now.
+
+- A helper used by one component sits beside that component.
+- A feature's helpers, once there are two or more files, go in `src/lib/<feature>/`: `lib/chat` (Janice's knowledge pack and request), `lib/guard` (reCAPTCHA, the visitor's address, the rate limit, body limits), and `lib/first-paint` (the scripts the layout inlines to run before the first paint).
+- Only code the whole site uses goes in the `src/lib` root (`site.ts`, `structured-data.ts`, `consent.ts`).
+- When three files in the `lib` root serve one concern, group them in a folder.
+
+A browser check that two or more files make is one helper. The reduced-motion setting is `src/lib/reduced-motion.ts` (`prefersReducedMotion()` and `useReducedMotion()`). The first-paint scripts are strings, so they keep their own copy.
+
+A module that reads a secret or calls a paid or outside service starts with `import "server-only"`. A client component that imports it then fails the build instead of shipping the secret. Examples are `lib/newsletter.ts`, `lib/guard/verify-recaptcha.ts`, `contact-form/deliver.ts`, `feed/load-feed.ts`, and `sanity/lib/live.ts`. A `"use server"` file does not take it, because client code imports server actions. Vitest maps `server-only` to its empty entry, so the unit tests can load these modules.
+
+Import across folders with `@/` (for `src/`) or `@root/` (for the repo root, such as `public/` and `sanity.config.ts`), and within a folder with `./`. Do not import through `../`. The scripts Node runs directly are the exception, because Node does not read the `tsconfig` aliases.
 
 ## Page composition
 
@@ -82,11 +103,15 @@ Name a section for what it is (`hero`, `factsheet`, `kit`) and keep its module b
 
 The page is the only place that assembles the whole route.
 
+When two routes share one shell, the module is named for the shell and sits in the parent route's folder. The blog index and each post use `blog/blog-shell.module.scss`.
+
 ## Sass styles
 
 `src/app/globals.scss` is the stylesheet entry. It keeps the Tailwind import and pulls in shared partials with `@use`. Do not add component rules there.
 
 Shared styles live in partials under `src/app/styles/`. A partial filename starts with `_`, for example `src/app/styles/_tokens.scss`. From `globals.scss`, import it as `@use "styles/tokens"`. `sassOptions.loadPaths` includes that directory, so any stylesheet can `@use "tokens"` or `@use "motion"`.
+
+A partial that a module `@use`s emits no CSS: only variables, mixins, and functions. Sass copies a partial's rules into every module that uses it, and a module's keyframe names are local, so a module that animates with a shared mixin also includes the keyframes mixin (`_vcr.scss` has `vcr-lock-keyframes`). A partial that emits CSS is loaded only by `globals.scss`, and only styles what sits outside any component: the theme, font fallbacks, the reCAPTCHA badge, and frames.
 
 Styles for one component live in a CSS module beside that component, for example `src/components/shared/navbar/navbar.module.scss`, imported from `navbar.tsx`. Layout that is already a Tailwind utility stays a utility class on the component.
 
@@ -116,7 +141,7 @@ A `quality` other than 75 must be listed in `images.qualities`. Logos use 90, wh
 
 Every picture holds its box before it loads. A static import or `width` and `height` set the box. A `fill` picture needs a frame that sets it. An empty frame paints `tube-glass` from `_tube.scss`, not black.
 
-A picture built from several pieces shows whole or not at all, and so does everything inside it. Examples are the blog monitor (housing, bezel, cover, and the post's text), the home hero's monitor and its screenshot, the Steam card's rails, and the holder sheets. Nothing in a container shows before the container. Put `data-frame` and `suppressHydrationWarning` on the outermost wrapper, and `data-part` on each piece. `src/lib/frame-reveal.ts` hides the whole frame, contents included, until every piece has loaded. A background image cannot be a piece, so a container painted from a picture uses an `Image` with `data-part`. A piece with a blurred preview also takes `data-preview`, so the frame does not wait for the full file.
+A picture built from several pieces shows whole or not at all, and so does everything inside it. Examples are the blog monitor (housing, bezel, cover, and the post's text), the home hero's monitor and its screenshot, the Steam card's rails, and the holder sheets. Nothing in a container shows before the container. Put `data-frame` and `suppressHydrationWarning` on the outermost wrapper, and `data-part` on each piece. `src/lib/first-paint/frame-reveal.ts` hides the whole frame, contents included, until every piece has loaded. A background image cannot be a piece, so a container painted from a picture uses an `Image` with `data-part`. A piece with a blurred preview also takes `data-preview`, so the frame does not wait for the full file.
 
 ```tsx
 <span className={styles.monitor} data-frame="" suppressHydrationWarning>
@@ -147,7 +172,7 @@ A token that is still read stays, including a custom property used only from a m
 
 A fade plays only on a genuine first arrival. Anything already on screen appears instantly, with no fade. That includes anything already scrolled past, anything there on a reload partway down, and anything there when the visitor comes back to a page. Render it visible from the server, and let the client hide only what has yet to arrive. A server render that starts hidden flashes on reload.
 
-The home hero's opening is the one exception. While the hero is in view on arrival, everything after it waits and fades in with the hero's copy (`hero.module.scss`), and the grid and Janice's portrait monitor fade in with the opening. Once the visitor has moved to another page, both are there at once (`chat.module.scss`). `src/lib/arrival.ts` marks a visit that lands below the hero with `data-midway` on `<html>` before the first paint, and that visit paints everything at once. The opening itself must not wait for hydration, or the JavaScript bundle sits in front of the home page's largest paint. `src/lib/hero-opening.ts` starts the scene fade from the server's markup once the first frame has loaded, and `hero.tsx` carries on from the phase it finds.
+The home hero's opening is the one exception. While the hero is in view on arrival, everything after it waits and fades in with the hero's copy (`hero.module.scss`), and the grid and Janice's portrait monitor fade in with the opening. Once the visitor has moved to another page, both are there at once (`chat.module.scss`). `src/lib/first-paint/arrival.ts` marks a visit that lands below the hero with `data-midway` on `<html>` before the first paint, and that visit paints everything at once. The opening itself must not wait for hydration, or the JavaScript bundle sits in front of the home page's largest paint. `src/lib/first-paint/hero-opening.ts` starts the scene fade from the server's markup once the first frame has loaded, and `hero.tsx` carries on from the phase it finds.
 
 Every fade, slide, and glow has a `prefers-reduced-motion: reduce` path. With reduced motion, the element shows in its finished state, not its first frame. The grid, for example, holds at the peak of its glow.
 
@@ -198,6 +223,10 @@ Alt text describes what the picture shows, in one short sentence. It never repea
 
 Looping motion stops under `prefers-reduced-motion` (see Reveals). By choice there is no on-page pause toggle, so do not add one.
 
+## Scripts
+
+Scripts in `scripts/` are TypeScript and start with a comment that says what they do and how to run them. Node runs `.mts` files directly (`node scripts/chat-art.mts`). A script that `sanity exec` runs is `.ts` (`gifs-to-video.ts`). Code that a script and the site share sits in `src/lib` as `.mts`, so Node reads it as a module (`collect-site-routes.mts`).
+
 ## Linting
 
 `npm run lint` must pass with no errors and no warnings. A change is not done while lint fails. Run it on the files you touched before finishing, and fix what it reports.
@@ -229,3 +258,11 @@ An end-to-end test lives in `e2e/` and covers what only a browser shows: forms, 
 - A new page is covered by `site.spec.ts` once it is in `src/lib/static-routes.ts`.
 
 When you change a feature, update its tests in the same change. When a bug is fixed, add the test that would have caught it.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

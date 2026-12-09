@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { staticRoutes } from "../src/lib/static-routes";
+import { staticRoutes } from "@/lib/static-routes";
 import { blogPostPaths, expect, scan, sitemapPaths, test } from "./fixtures";
 
 // Checks that hold on every page: no axe errors, no Content Security Policy

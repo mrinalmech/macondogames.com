@@ -4,7 +4,7 @@ import {
   metadata as studioMetadata,
   viewport as studioViewport,
 } from "next-sanity/studio";
-import config from "../../../../../sanity.config";
+import config from "@root/sanity.config";
 
 export const metadata: Metadata = {
   ...studioMetadata,

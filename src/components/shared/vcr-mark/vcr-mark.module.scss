@@ -1,0 +1,54 @@
+@use "tokens" as *;
+@use "vcr" as *;
+
+// Icons have no glyphs. The resting glow is a drop-shadow on the mark, and the
+// chroma split is two colored copies offset the same way as the text-shadow.
+.mark {
+  position: relative;
+  display: flex;
+}
+
+.face {
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow($rest-glow);
+}
+
+.ghost {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.block,
+.block > .ghost {
+  display: block;
+}
+
+.chroma {
+  color: glow($chroma, 0.9);
+  transform: translateX(2px);
+}
+
+.signal {
+  color: glow($signal, 0.9);
+  transform: translateX(-2px);
+}
+
+// The holder (vcr-mark-holder) is the mark's parent.
+:hover > .mark,
+:focus-visible > .mark {
+  @include vcr-lock-once;
+
+  > .face {
+    filter: none;
+  }
+
+  > .ghost {
+    opacity: 1;
+  }
+}
+
+@include vcr-lock-keyframes;

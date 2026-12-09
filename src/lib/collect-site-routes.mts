@@ -5,7 +5,7 @@ const siteDir = path.join(process.cwd(), "src", "app", "(site)");
 
 // Pages under src/app/(site). Route groups are not part of the URL.
 // A directory with [brackets] is a blog post, which comes from Sanity.
-export function collectSiteRoutes() {
+export function collectSiteRoutes(): string[] | null {
   if (!existsSync(siteDir)) return null;
 
   const routes = walk(siteDir, []);
@@ -13,8 +13,8 @@ export function collectSiteRoutes() {
   return routes;
 }
 
-function walk(dir, segments) {
-  const routes = [];
+function walk(dir: string, segments: string[]): string[] {
+  const routes: string[] = [];
 
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     if (

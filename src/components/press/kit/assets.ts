@@ -1,11 +1,11 @@
 import type { StaticImageData } from "next/image";
 // Imported, not only linked, so the build gives each a blurred preview. The
 // links and the zip still serve the original files from public/press.
-import castle from "../../../../public/press/global-steel-castle.png";
-import command from "../../../../public/press/global-steel-command.png";
-import hallGuards from "../../../../public/press/global-steel-hall-guards.png";
-import stainedGlass from "../../../../public/press/global-steel-stained-glass.png";
-import wasteland from "../../../../public/press/global-steel-wasteland.png";
+import castle from "@root/public/press/global-steel-castle.png";
+import command from "@root/public/press/global-steel-command.png";
+import hallGuards from "@root/public/press/global-steel-hall-guards.png";
+import stainedGlass from "@root/public/press/global-steel-stained-glass.png";
+import wasteland from "@root/public/press/global-steel-wasteland.png";
 
 export const shots: { src: string; image: StaticImageData; alt: string }[] = [
   {

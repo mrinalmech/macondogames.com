@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { consentCookie as cookieName, consentPattern as pattern } from "./consent-script";
+import { consentCookie as cookieName, consentPattern as pattern } from "./first-paint/consent-script";
 
 // The visitor's answer to the cookie banner. It lives in a first-party
 // cookie, which needs no consent of its own because it only holds the answer.

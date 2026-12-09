@@ -1,0 +1,41 @@
+@use "motion" as *;
+@use "tokens" as *;
+@use "vcr" as *;
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.55rem;
+  font-family: $vcr-font;
+  font-size: 22px;
+  line-height: 1;
+  letter-spacing: $vcr-tracking;
+  text-transform: uppercase;
+  color: $nav-rest;
+  text-decoration: none;
+  -webkit-font-smoothing: none;
+  transition: color 80ms linear;
+
+  &[aria-current="page"] {
+    color: var(--signal);
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: $nav-hover;
+
+    .label {
+      @include vcr-glitch;
+    }
+  }
+
+  &:focus-visible {
+    @include vcr-focus-ring;
+  }
+}
+
+.label {
+  text-shadow: $rest-glow;
+}
+
+@include vcr-lock-keyframes;

@@ -1,3 +1,4 @@
+import "server-only";
 import { SESv2Client, SendEmailCommand } from "@aws-sdk/client-sesv2";
 import { site } from "@/lib/site";
 import { type Fields, topics } from "./fields";

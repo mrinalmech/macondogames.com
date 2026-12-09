@@ -3,7 +3,7 @@
 import { updateTag } from "next/cache";
 import { createClient, type SanityClient } from "next-sanity";
 import { site } from "@/lib/site";
-import { createRateLimit } from "@/lib/rate-limit";
+import { createRateLimit } from "@/lib/guard/rate-limit";
 import { sanityCacheTag } from "@/sanity/lib/cache-tag";
 import { dataset, projectId } from "@/sanity/env";
 

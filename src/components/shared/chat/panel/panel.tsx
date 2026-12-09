@@ -13,8 +13,9 @@ import {
 import { type ChatEnd, decodeEvents } from "@/lib/chat/events";
 import { greeting, starters } from "@/lib/chat/janice";
 import { type ChatTurn, messageMax } from "@/lib/chat/request";
-import { getRecaptchaToken, recaptchaActions, warmRecaptcha } from "@/lib/recaptcha";
-import { fadeInDelayMs, fadeMs, useReducedMotion } from "../motion";
+import { getRecaptchaToken, recaptchaActions, warmRecaptcha } from "@/lib/guard/recaptcha";
+import { fadeInDelayMs, fadeMs } from "@/components/shared/chat/motion";
+import { useReducedMotion } from "@/lib/reduced-motion";
 import { replyParts } from "./reply-links";
 import { useTyping } from "./typing";
 import screenB from "./screen-b.webp";
@@ -31,7 +32,7 @@ import styles from "./panel.module.scss";
 
 // The comms panel: the text monitor Janice's replies scroll in. Her portrait
 // monitor (chat.tsx) docks in the room left at its top. The text monitor is
-// one frame (lib/frame-reveal.ts), so it shows whole once every piece has
+// one frame (lib/first-paint/frame-reveal.ts), so it shows whole once every piece has
 // loaded.
 
 type Message = {

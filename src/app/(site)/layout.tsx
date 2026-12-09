@@ -9,10 +9,10 @@ import { Footer } from "@/components/shared/footer/footer";
 import { GoogleAnalytics } from "@/components/shared/google-analytics/google-analytics";
 import { Navbar } from "@/components/shared/navbar/navbar";
 import { PerspectiveGrid } from "@/components/shared/perspective-grid/perspective-grid";
-import { arrivalScript } from "@/lib/arrival";
-import { consentScript } from "@/lib/consent-script";
-import { heroOpeningScript } from "@/lib/hero-opening";
-import { frameRevealScript } from "@/lib/frame-reveal";
+import { arrivalScript } from "@/lib/first-paint/arrival";
+import { consentScript } from "@/lib/first-paint/consent-script";
+import { heroOpeningScript } from "@/lib/first-paint/hero-opening";
+import { frameRevealScript } from "@/lib/first-paint/frame-reveal";
 import { site } from "@/lib/site";
 import "../globals.scss";
 

@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useLayoutEffect, useRef } from "react";
 import styles from "./perspective-grid.module.scss";
+import { prefersReducedMotion } from "@/lib/reduced-motion";
 
 const gap = 56;
 const ns = "http://www.w3.org/2000/svg";
@@ -122,7 +123,7 @@ export function PerspectiveGrid() {
   const coverRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   // The floor fades in once, with the hero intro, when the site opens on
-  // home with the hero in view (no data-midway, see src/lib/arrival.ts). Any
+  // home with the hero in view (no data-midway, see src/lib/first-paint/arrival.ts). Any
   // other arrival shows it at once: a visit that lands below the hero,
   // another page, or a later visit to home.
   // undefined until the first route decides; null once no fade is left.
@@ -215,7 +216,7 @@ export function PerspectiveGrid() {
 
     let pixels: ImageData | null = null;
     let frame = 0;
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduceMotion = prefersReducedMotion();
 
     if (!hero || !img) return;
 
