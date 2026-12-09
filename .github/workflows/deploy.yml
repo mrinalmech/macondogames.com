@@ -8,18 +8,24 @@ permissions:
   id-token: write
   contents: read
 
+# One deploy at a time, in the order they were pushed. A later merge waits
+# for the one before it, so an older image can never land last.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      - uses: aws-actions/configure-aws-credentials@v4
+      - uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4.3.1
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           aws-region: ap-south-1
 
-      - uses: aws-actions/amazon-ecr-login@v2
+      - uses: aws-actions/amazon-ecr-login@7290e214a610b32bc0eef81748948b6d466a8783 # v2.2.0
         id: ecr
 
       - name: Build and push
@@ -63,3 +69,25 @@ jobs:
               --arg contact "$CONTACT_TO"               --arg kitKey "$KIT_API_KEY"               --arg kitForm "$KIT_FORM_ID" \
               --arg anthropic "$ANTHROPIC_API_KEY" \
               '{image:$image,containerPort:3000,environment:[{name:"SANITY_API_READ_TOKEN",value:$token},{name:"REVALIDATE_SECRET",value:$revalidate},{name:"INSTAGRAM_ACCESS_TOKEN",value:$instagram},{name:"RECAPTCHA_SECRET_KEY",value:$recaptcha},{name:"CONTACT_TO",value:$contact},{name:"KIT_API_KEY",value:$kitKey},{name:"KIT_FORM_ID",value:$kitForm},{name:"ANTHROPIC_API_KEY",value:$anthropic}]}')"
+
+      # The step above returns once ECS has the new image, before any task
+      # runs it. This waits until the new tasks are running and healthy and
+      # the old ones are gone (up to about 10 minutes), so a rollout that
+      # fails turns this run red instead of leaving the old version up.
+      - name: Wait for the rollout
+        run: |
+          aws ecs wait services-stable \
+            --region ap-south-1 \
+            --cluster default \
+            --services macondogames
+
+      - name: Check the live site answers
+        run: |
+          for attempt in 1 2 3 4 5; do
+            status=$(curl -s -o /dev/null -w "%{http_code}" https://macondogames.com/)
+            echo "Attempt $attempt: $status"
+            [ "$status" = "200" ] && exit 0
+            sleep 10
+          done
+          echo "macondogames.com did not answer 200 after the rollout."
+          exit 1
