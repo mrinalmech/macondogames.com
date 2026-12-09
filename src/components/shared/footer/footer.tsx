@@ -1,18 +1,9 @@
 "use client";
 
-import { config } from "@fortawesome/fontawesome-svg-core";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  faDiscord,
-  faFacebookF,
-  faInstagram,
-  faSteam,
-  faTwitch,
-  faXTwitter,
-  faYoutube,
-} from "@fortawesome/free-brands-svg-icons";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import { BrandIcon } from "@/components/shared/brand-icon/brand-icon";
+import type { Brand } from "@/components/shared/brand-icon/brand-icons";
 import { VcrMark } from "@/components/shared/vcr-mark";
 import { VcrNav } from "@/components/shared/vcr-nav-link";
 import { gaId } from "@/lib/analytics";
@@ -20,17 +11,15 @@ import { reopenConsent } from "@/lib/consent";
 import { navLinks, socialLinks } from "@/lib/site";
 import styles from "./footer.module.scss";
 
-config.autoAddCss = false;
-
-const icons = {
-  Steam: faSteam,
-  X: faXTwitter,
-  Facebook: faFacebookF,
-  Instagram: faInstagram,
-  YouTube: faYoutube,
-  Discord: faDiscord,
-  Twitch: faTwitch,
-} satisfies Record<(typeof socialLinks)[number]["label"], unknown>;
+const brands = {
+  Steam: "steam",
+  X: "x",
+  Facebook: "facebook",
+  Instagram: "instagram",
+  YouTube: "youtube",
+  Discord: "discord",
+  Twitch: "twitch",
+} satisfies Record<(typeof socialLinks)[number]["label"], Brand>;
 
 export function Footer({ year }: { year: ReactNode }) {
   const pathname = usePathname();
@@ -54,7 +43,7 @@ export function Footer({ year }: { year: ReactNode }) {
                 target="_blank"
                 rel="noreferrer"
               >
-                <VcrMark name="vcr-icon" render={() => <FontAwesomeIcon icon={icons[label]} />} />
+                <VcrMark name="vcr-icon" render={() => <BrandIcon brand={brands[label]} />} />
               </a>
             </li>
           ))}
