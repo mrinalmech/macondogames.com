@@ -92,27 +92,51 @@ $shine-sweep-stop: math.percentage(math.div($_shine-sweep, $shine-loop));
   }
 }
 
-// One picture of the strip, held for a single tick, then hidden.
-// frame-delay lets --i pick which tick.
+// The longest a picture of the strip is held, in ticks (Ticks in
+// held-frames/timeline.ts).
+$_frame-hold-max: 3;
+
+// One picture of the strip, shown for its ticks, then hidden: $name holds
+// one tick, and $name-2 and $name-3 hold two and three. frame-delay lets --i
+// pick the first tick, and frame-hold-pick the keyframes for data-hold.
 @mixin frame-hold($name) {
-  @keyframes #{$name} {
-    0% {
-      opacity: 1;
-      animation-timing-function: step-end;
+  @for $ticks from 1 through $_frame-hold-max {
+    $keyframes: $name;
+    @if $ticks > 1 {
+      $keyframes: "#{$name}-#{$ticks}";
     }
 
-    #{math.percentage(math.div(1, $strip-frames))} {
-      opacity: 0;
-    }
+    @keyframes #{$keyframes} {
+      0% {
+        opacity: 1;
+        animation-timing-function: step-end;
+      }
 
-    100% {
-      opacity: 0;
+      #{math.percentage(math.div($ticks, $strip-frames))} {
+        opacity: 0;
+      }
+
+      100% {
+        opacity: 0;
+      }
     }
   }
 }
 
 @mixin frame-delay {
   animation-delay: calc(var(--i) * 1s / var(--fps));
+}
+
+// Inside the rule that names the frame-hold keyframes. Reduced motion stops
+// the strip, so it never picks a longer hold back up.
+@mixin frame-hold-pick($name) {
+  @media (prefers-reduced-motion: no-preference) {
+    @for $ticks from 2 through $_frame-hold-max {
+      &[data-hold="#{$ticks}"] {
+        animation-name: #{$name}-#{$ticks};
+      }
+    }
+  }
 }
 
 // Janice's chat docks to a column at the right edge, with her portrait

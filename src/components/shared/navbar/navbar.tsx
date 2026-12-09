@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { lockPage, useEscape } from "@/lib/overlay";
 import { headerNavLinks, site } from "@/lib/site";
 import { VcrMark } from "@/components/shared/vcr-mark/vcr-mark";
 import { VcrNav, VcrNavLink } from "@/components/shared/vcr-nav-link/vcr-nav-link";
@@ -137,47 +138,23 @@ export function Navbar() {
     };
   }, []);
 
-  useEffect(() => {
-    if (!open) return;
-
-    // Escape closes the menu and puts focus back on the button that opened it.
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      setOpen(false);
-      menuButtonRef.current?.focus();
-    };
-
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [open]);
+  // Escape closes the menu and puts focus back on the button that opened it.
+  useEscape(open, () => {
+    setOpen(false);
+    menuButtonRef.current?.focus();
+  });
 
   useLayoutEffect(() => {
-    // The hero sizes from its container width. Hiding the scrollbar widens
-    // that box, so replace the bar with the same amount of padding.
-    const gap = open ? window.innerWidth - document.documentElement.clientWidth : 0;
-    document.body.style.overflow = open ? "hidden" : "";
-    document.body.style.paddingRight = gap > 0 ? `${gap}px` : "";
-
-    // The chat sits outside the page, over it, so it is blocked too, and
-    // hides while it is.
-    const blocked = [
+    if (!open) return;
+    // The hero sizes from its container width, so the scrollbar's width
+    // becomes padding. The chat sits outside the page, over it, so it is
+    // blocked too, and hides while it is.
+    return lockPage([
       document.getElementById("content"),
       document.querySelector("footer"),
       document.querySelector<HTMLElement>('a[href="#content"]'),
       document.querySelector<HTMLElement>("[data-chat]"),
-    ];
-
-    for (const node of blocked) {
-      if (node) node.inert = open;
-    }
-
-    return () => {
-      document.body.style.overflow = "";
-      document.body.style.paddingRight = "";
-      for (const node of blocked) {
-        if (node) node.inert = false;
-      }
-    };
+    ]).unlock;
   }, [open]);
 
   return (

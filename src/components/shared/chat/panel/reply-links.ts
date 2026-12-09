@@ -4,7 +4,7 @@ import { site } from "@/lib/site";
 // site as its full address. This finds both in a reply so the panel can make
 // them links. Anything else stays text.
 
-export type ReplyPart =
+type ReplyPart =
   | { kind: "text"; text: string }
   // A page of this site, by path.
   | { kind: "page"; text: string; href: string }

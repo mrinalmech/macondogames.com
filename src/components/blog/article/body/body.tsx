@@ -4,6 +4,7 @@ import {
   type PortableTextMarkComponentProps,
 } from "@portabletext/react";
 import type { PortableTextBlock } from "@portabletext/types";
+import type { ReactNode } from "react";
 import { BlogImage } from "@/components/shared/blog-image/blog-image";
 import type { SanityImage, SanityVideo } from "@/sanity/types";
 import { BlogVideo } from "./blog-video/blog-video";
@@ -57,13 +58,22 @@ function LinkMark({ children, value }: PortableTextMarkComponentProps<LinkAnnota
   );
 }
 
-function Figure({ value }: { value: ImageBlock }) {
-  if (!value.asset?.url) return null;
-
+// A picture or a clip, or a pair side by side, with its caption.
+function Figure({
+  caption,
+  pair = false,
+  children,
+}: {
+  caption?: string | null;
+  pair?: boolean;
+  children: ReactNode;
+}) {
   return (
     <figure className={styles.figure}>
-      <BlogImage image={value} sizes={columnSizes} />
-      {value.caption ? <figcaption className={styles.caption}>{value.caption}</figcaption> : null}
+      {pair ? <div className={styles.row}>{children}</div> : children}
+      {caption ? (
+        <figcaption className={pair ? styles.pairCaption : styles.caption}>{caption}</figcaption>
+      ) : null}
     </figure>
   );
 }
@@ -72,52 +82,53 @@ function hasAsset(image: SanityImage | null | undefined): image is SanityImage {
   return Boolean(image?.asset?.url);
 }
 
-function ImagePair({ value }: { value: ImagePairBlock }) {
-  const images = [value.left, value.right].filter(hasAsset);
-
-  if (images.length === 0) return null;
-
-  return (
-    <figure className={styles.figure}>
-      <div className={styles.row}>
-        {images.map((image) => (
-          <BlogImage key={image.asset?.url} image={image} sizes={halfSizes} />
-        ))}
-      </div>
-      {value.caption ? <figcaption className={styles.pairCaption}>{value.caption}</figcaption> : null}
-    </figure>
-  );
-}
-
-function VideoFigure({ value }: { value: VideoBlock }) {
-  if (!value.src) return null;
-
-  return (
-    <figure className={styles.figure}>
-      <BlogVideo video={value} sizes={columnSizes} />
-      {value.caption ? <figcaption className={styles.caption}>{value.caption}</figcaption> : null}
-    </figure>
-  );
-}
-
 function hasClip(video: SanityVideo | null | undefined): video is SanityVideo {
   return Boolean(video?.src);
 }
 
+function ImageFigure({ value }: { value: ImageBlock }) {
+  if (!hasAsset(value)) return null;
+
+  return (
+    <Figure caption={value.caption}>
+      <BlogImage image={value} sizes={columnSizes} />
+    </Figure>
+  );
+}
+
+function ImagePair({ value }: { value: ImagePairBlock }) {
+  const images = [value.left, value.right].filter(hasAsset);
+  if (images.length === 0) return null;
+
+  return (
+    <Figure caption={value.caption} pair>
+      {images.map((image) => (
+        <BlogImage key={image.asset?.url} image={image} sizes={halfSizes} />
+      ))}
+    </Figure>
+  );
+}
+
+function VideoFigure({ value }: { value: VideoBlock }) {
+  if (!hasClip(value)) return null;
+
+  return (
+    <Figure caption={value.caption}>
+      <BlogVideo video={value} sizes={columnSizes} />
+    </Figure>
+  );
+}
+
 function VideoPair({ value }: { value: VideoPairBlock }) {
   const videos = [value.left, value.right].filter(hasClip);
-
   if (videos.length === 0) return null;
 
   return (
-    <figure className={styles.figure}>
-      <div className={styles.row}>
-        {videos.map((video) => (
-          <BlogVideo key={video.src} video={video} sizes={halfSizes} />
-        ))}
-      </div>
-      {value.caption ? <figcaption className={styles.pairCaption}>{value.caption}</figcaption> : null}
-    </figure>
+    <Figure caption={value.caption} pair>
+      {videos.map((video) => (
+        <BlogVideo key={video.src} video={video} sizes={halfSizes} />
+      ))}
+    </Figure>
   );
 }
 
@@ -131,7 +142,7 @@ const components: PortableTextComponents = {
     link: LinkMark,
   },
   types: {
-    image: ({ value }) => <Figure value={value as ImageBlock} />,
+    image: ({ value }) => <ImageFigure value={value as ImageBlock} />,
     imagePair: ({ value }) => <ImagePair value={value as ImagePairBlock} />,
     video: ({ value }) => <VideoFigure value={value as VideoBlock} />,
     videoPair: ({ value }) => <VideoPair value={value as VideoPairBlock} />,

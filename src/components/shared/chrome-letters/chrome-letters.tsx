@@ -1,13 +1,14 @@
 "use client";
 
 import { useLayoutEffect, useRef, useSyncExternalStore } from "react";
+import { cx } from "@/lib/class-names";
 import { HeldFrames } from "@/components/shared/held-frames/held-frames";
 import {
   bigStarFirstFrame,
   bigStarFrames,
   smallStarFirstFrame,
   smallStarFrames,
-} from "@/components/home/stars/frames";
+} from "./stars/frames";
 import styles from "./chrome-letters.module.scss";
 
 function placeStars(letters: HTMLElement) {
@@ -15,8 +16,7 @@ function placeStars(letters: HTMLElement) {
   if (!fill) return;
   const lines = [...fill.getClientRects()].filter((line) => line.height > 0);
   if (lines.length < 2) {
-    letters.style.removeProperty("--star-lift");
-    letters.style.removeProperty("--star-drop");
+    letters.style.removeProperty("--star-wrap");
     letters.style.removeProperty("--star-inset");
     letters.style.removeProperty("--star-shift");
     return;
@@ -25,8 +25,9 @@ function placeStars(letters: HTMLElement) {
   const first = lines[0];
   const last = lines[lines.length - 1];
   const lineBox = bounds.height / lines.length;
-  letters.style.setProperty("--star-lift", `${bounds.height - lineBox}px`);
-  letters.style.setProperty("--star-drop", `${bounds.height - lineBox}px`);
+  // The lines past the first: the small star rises by this from the bottom,
+  // and the big star drops by it from the top.
+  letters.style.setProperty("--star-wrap", `${bounds.height - lineBox}px`);
   letters.style.setProperty("--star-inset", `${Math.max(0, bounds.right - last.right)}px`);
   letters.style.setProperty("--star-shift", `${first.left - bounds.left}px`);
 }
@@ -194,26 +195,26 @@ export function ChromeLetters({
   return (
     <span
       ref={lettersRef}
-      className={[styles.letters, className].filter(Boolean).join(" ")}
+      className={cx(styles.letters, className)}
       data-letters
     >
-      <span className={[styles.plate, plateClassName].filter(Boolean).join(" ")}>
+      <span className={cx(styles.plate, plateClassName)}>
         <span className={styles.fill} data-fill>
           {text}
         </span>
       </span>
       <span
-        className={[styles.sheen, styles.wash, shineClassName].filter(Boolean).join(" ")}
+        className={cx(styles.sheen, styles.wash, shineClassName)}
         aria-hidden
         data-sheen
       >
         {text}
       </span>
-      <span className={[styles.sheen, styles.edge, shineClassName].filter(Boolean).join(" ")} aria-hidden>
+      <span className={cx(styles.sheen, styles.edge, shineClassName)} aria-hidden>
         {text}
       </span>
       <span
-        className={[styles.bigStar, bigStarClassName].filter(Boolean).join(" ")}
+        className={cx(styles.bigStar, bigStarClassName)}
         aria-hidden="true"
         data-sparkle
       >
@@ -228,7 +229,7 @@ export function ChromeLetters({
         ) : null}
       </span>
       <span
-        className={[styles.smallStar, smallStarClassName].filter(Boolean).join(" ")}
+        className={cx(styles.smallStar, smallStarClassName)}
         aria-hidden="true"
         data-sparkle
       >

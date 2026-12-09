@@ -394,6 +394,7 @@ $total: $shots * $hold;
       animation-name: logo-shine;
       animation-duration: $shine-loop;
       animation-iteration-count: infinite;
+      @include frame-hold-pick(logo-shine);
     }
 
     .shot {

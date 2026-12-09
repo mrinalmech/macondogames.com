@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { cx } from "@/lib/class-names";
 import styles from "./vcr-mark.module.scss";
 
 // Its holder includes the vcr-mark-holder mixin, and the mark is its child.
@@ -13,9 +14,7 @@ export function VcrMark({
   className?: string;
   hidden?: boolean;
 }) {
-  const mark = [styles.mark, display === "block" ? styles.block : "", className]
-    .filter(Boolean)
-    .join(" ");
+  const mark = cx(styles.mark, display === "block" && styles.block, className);
 
   return (
     <span className={mark} aria-hidden={hidden || undefined}>

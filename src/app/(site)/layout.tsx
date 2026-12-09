@@ -4,7 +4,9 @@ import localFont from "next/font/local";
 import { Suspense } from "react";
 import { ChannelChange } from "@/components/shared/channel-change/channel-change";
 import { Chat } from "@/components/shared/chat/chat";
+import { ChromeFilters } from "@/components/shared/chrome-letters/chrome-letters";
 import { ConsentBanner } from "@/components/shared/consent-banner/consent-banner";
+import { FirstPaintScript } from "@/components/shared/first-paint-script/first-paint-script";
 import { CopyrightYear, YearFallback } from "@/components/shared/footer/copyright-year";
 import { Footer } from "@/components/shared/footer/footer";
 import { GoogleAnalytics } from "@/components/shared/google-analytics/google-analytics";
@@ -49,6 +51,21 @@ const plateFont = Michroma({
   display: "block",
 });
 
+// Runs in <head> while the page is parsed, before the first paint, as one
+// script. Each part still runs if another throws, and the error still shows.
+const firstPaintScript = [
+  // Holds back a frame still loading.
+  frameRevealScript,
+  // Marks a visit that lands below the hero.
+  arrivalScript,
+  // Shows the server's cookie banner to a visitor with no answer yet.
+  consentScript,
+  // Starts the home hero's opening without waiting for hydration.
+  heroOpeningScript,
+]
+  .map((part) => `try{${part}}catch(error){setTimeout(()=>{throw error})}`)
+  .join("\n");
+
 // Mobile browsers tint their toolbar to match the black header.
 export const viewport: Viewport = {
   themeColor: "#000000",
@@ -86,15 +103,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <head>
-        {/* Runs while the page is parsed, so a frame still loading is held
-            back before its first paint. */}
-        <script dangerouslySetInnerHTML={{ __html: frameRevealScript }} />
-        {/* Marks a visit that lands below the hero before the first paint. */}
-        <script dangerouslySetInnerHTML={{ __html: arrivalScript }} />
-        {/* Shows the server's cookie banner to a visitor with no answer yet. */}
-        <script dangerouslySetInnerHTML={{ __html: consentScript }} />
-        {/* Starts the home hero's opening without waiting for hydration. */}
-        <script dangerouslySetInnerHTML={{ __html: heroOpeningScript }} />
+        <FirstPaintScript html={firstPaintScript} />
       </head>
       <body className="min-h-dvh">
         {/* The page paints the blue over the black body. overflow-clip keeps
@@ -104,6 +113,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             the cookie banner stays above the navbar and its open menu. */}
         <div data-page data-nosnippet="" className="relative flex min-h-dvh flex-col overflow-clip bg-(--background) [clip-path:inset(0)]">
           <PerspectiveGrid />
+          {/* Every page's chrome title reads these filters. One copy keeps
+              the ids unique, with hidden pages still mounted. */}
+          <ChromeFilters />
           <a
             href="#content"
             className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[80] focus:bg-panel focus:px-3 focus:py-2 focus:text-signal"

@@ -3,7 +3,7 @@
 
 export type ChatTurn = { role: "user" | "assistant"; text: string };
 
-export type ChatRequest = {
+type ChatRequest = {
   messages: ChatTurn[];
   token: string;
 };
@@ -20,7 +20,7 @@ export const historyMax = 12;
 // A request carrying more than this is refused outright.
 const turnsMax = 60;
 
-export function lastTurns(messages: ChatTurn[], count = historyMax) {
+function lastTurns(messages: ChatTurn[], count = historyMax) {
   const kept = messages.slice(-count);
   // A conversation sent to the model starts with the visitor.
   while (kept.length > 0 && kept[0].role !== "user") kept.shift();

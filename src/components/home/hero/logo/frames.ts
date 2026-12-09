@@ -1,5 +1,4 @@
-import type { StaticImageData } from "next/image";
-import { holdFrames } from "@/components/home/hold-frames";
+import { timeline } from "@/components/shared/held-frames/timeline";
 import frame0 from "./shine/0.png";
 import frame1 from "./shine/1.png";
 import frame3 from "./shine/3.png";
@@ -29,22 +28,22 @@ import frame42 from "./shine/42.png";
 import frame44 from "./shine/44.png";
 import frame46 from "./shine/46.png";
 
-// One entry per 24fps step. A repeated picture is a hold, stored once.
-export const logoShineFrames: StaticImageData[] = [
+// One tick per 24fps step. [picture, ticks] holds a picture (timeline.ts).
+export const logoShineFrames = timeline([
   frame0,
-  ...holdFrames(frame1, 2),
-  ...holdFrames(frame3, 2),
-  ...holdFrames(frame5, 2),
-  ...holdFrames(frame7, 2),
-  ...holdFrames(frame9, 2),
-  ...holdFrames(frame11, 2),
-  ...holdFrames(frame13, 2),
-  ...holdFrames(frame15, 2),
-  ...holdFrames(frame0, 2),
-  ...holdFrames(frame19, 2),
-  ...holdFrames(frame21, 2),
-  ...holdFrames(frame23, 2),
-  ...holdFrames(frame25, 3),
+  [frame1, 2],
+  [frame3, 2],
+  [frame5, 2],
+  [frame7, 2],
+  [frame9, 2],
+  [frame11, 2],
+  [frame13, 2],
+  [frame15, 2],
+  [frame0, 2],
+  [frame19, 2],
+  [frame21, 2],
+  [frame23, 2],
+  [frame25, 3],
   frame28,
   frame29,
   frame30,
@@ -55,10 +54,10 @@ export const logoShineFrames: StaticImageData[] = [
   frame35,
   frame36,
   frame37,
-  ...holdFrames(frame38, 2),
-  ...holdFrames(frame40, 2),
-  ...holdFrames(frame42, 2),
-  ...holdFrames(frame44, 2),
+  [frame38, 2],
+  [frame40, 2],
+  [frame42, 2],
+  [frame44, 2],
   frame46,
   frame0,
-];
+]);

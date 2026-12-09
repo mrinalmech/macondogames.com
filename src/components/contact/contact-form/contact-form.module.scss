@@ -229,10 +229,6 @@ $block-gap: 1.4rem;
   @include fine-print;
 }
 
-.trap {
-  @include bot-trap;
-}
-
 .sent {
   max-width: 44rem;
   padding: 1.25rem 1.4rem 1.1rem;

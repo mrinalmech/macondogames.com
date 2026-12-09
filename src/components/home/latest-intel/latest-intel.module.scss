@@ -48,9 +48,9 @@ $card-stack-width: 28rem;
 // The parent class outranks the defaults on the same element.
 .head .letters {
   --star-left: var(--star-shift);
-  --star-bottom: calc(0.258em + var(--star-lift));
+  --star-bottom: calc(0.258em + var(--star-wrap));
   --star-right: calc(0.213em + var(--star-inset));
-  --star-top: calc(0.038em + var(--star-drop));
+  --star-top: calc(0.038em + var(--star-wrap));
 }
 
 .blogLink {

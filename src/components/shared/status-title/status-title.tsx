@@ -1,6 +1,6 @@
 "use client";
 
-import { ChromeFilters, ChromeLetters } from "@/components/shared/chrome-letters/chrome-letters";
+import { ChromeLetters } from "@/components/shared/chrome-letters/chrome-letters";
 import chrome from "@/components/shared/chrome-letters/chrome-letters.module.scss";
 import styles from "./status-title.module.scss";
 
@@ -11,7 +11,6 @@ import styles from "./status-title.module.scss";
 export function StatusTitle({ text, meaning }: { text: "404" | "ERROR"; meaning: string }) {
   return (
     <div className={styles.title} data-word={text}>
-      <ChromeFilters />
       <h1 className={chrome.heading} aria-label={`${text}: ${meaning}`}>
         <ChromeLetters
           text={text}

@@ -7,7 +7,7 @@ import { Holder } from "@/components/shared/holder/holder";
 import { JsonLd } from "@/components/shared/json-ld/json-ld";
 import { site } from "@/lib/site";
 import { blogPosting, graph, organization } from "@/lib/structured-data";
-import { loadPost, loadPostSlugs } from "@/sanity/lib/posts";
+import { loadPost, loadPostPaths } from "@/sanity/lib/posts";
 import styles from "@/app/(site)/blog/blog-shell.module.scss";
 
 // The slug decides whether this is an article or a 404, so the route waits
@@ -15,9 +15,9 @@ import styles from "@/app/(site)/blog/blog-shell.module.scss";
 export const instant = false;
 
 export async function generateStaticParams() {
-  const posts = await loadPostSlugs();
+  const posts = await loadPostPaths();
 
-  return posts;
+  return posts.map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({

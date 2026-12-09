@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { cx } from "@/lib/class-names";
 import type { SanityImage } from "@/sanity/types";
 import styles from "./blog-image.module.scss";
 
@@ -32,9 +33,7 @@ export function BlogImage({
     : asset.lqip
       ? { loading: "eager" as const, fetchPriority: "low" as const }
       : { preload: true };
-  const className = [styles.image, gif ? styles.gif : null, frame ? styles.frame : null]
-    .filter(Boolean)
-    .join(" ");
+  const className = cx(styles.image, gif && styles.gif, frame && styles.frame);
 
   return (
     <Image
@@ -43,7 +42,6 @@ export function BlogImage({
       {...(frame ? { fill: true as const } : { width: asset.width, height: asset.height })}
       sizes={sizes}
       className={className}
-      quality={90}
       {...loading}
       // The optimizer flattens animation. GIFs and the animated webp stay whole.
       unoptimized={keepsFrames(asset.mimeType)}
