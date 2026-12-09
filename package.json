@@ -16,9 +16,9 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
     "@aws-sdk/client-sesv2": "^3.1184.0",
-    "@fortawesome/fontawesome-svg-core": "^7.3.1",
-    "@fortawesome/free-brands-svg-icons": "^7.3.1",
-    "@fortawesome/react-fontawesome": "^3.5.0",
+    "@portabletext/react": "^7.0.1",
+    "@portabletext/types": "^4.0.3",
+    "@sanity/ui": "^4.4.16",
     "next": "16.5.1",
     "next-sanity": "^13.4.0",
     "react": "19.3.1",

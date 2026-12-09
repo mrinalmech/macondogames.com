@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { formatPublished } from "@/sanity/lib/format";
 import { loadFeed } from "./load-feed";
-import { PlatformIcon } from "./platform-icon";
+import { BrandIcon } from "@/components/shared/brand-icon/brand-icon";
 import styles from "./feed.module.scss";
 
 const labels = {
@@ -18,7 +18,7 @@ export async function Feed() {
       {posts.map((post) => (
         <li key={post.id}>
           <a className={styles.post} href={post.href} target="_blank" rel="noreferrer">
-            <PlatformIcon platform={post.platform} className={styles[post.platform]} />
+            <BrandIcon brand={post.platform} className={styles[post.platform]} />
             <span className={styles.text}>
               <span className={styles.name}>{labels[post.platform]}</span>
               <time className={styles.date} dateTime={post.publishedAt}>
