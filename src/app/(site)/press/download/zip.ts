@@ -63,23 +63,41 @@ function storeZip(entries: ZipEntry[]): Buffer {
   return Buffer.concat([...locals, directory, end]);
 }
 
-export async function downloadZip(pack: {
-  filename: string;
-  files: readonly string[];
-}): Promise<Response> {
+// Each pack is built once per server and kept. CloudFront does not cache
+// these routes, so building per request would read the files again for
+// every download.
+const built = new Map<string, Promise<Uint8Array<ArrayBuffer>>>();
+
+async function buildZip(files: readonly string[]) {
   const entries = await Promise.all(
-    pack.files.map(async (src) => ({
+    files.map(async (src) => ({
       name: path.posix.basename(src),
       data: await readFile(path.join(process.cwd(), "public", src.replace(/^\/+/, ""))),
     })),
   );
-  const body = storeZip(entries);
+  return new Uint8Array(storeZip(entries));
+}
 
-  return new Response(new Uint8Array(body), {
+export async function downloadZip(pack: {
+  filename: string;
+  files: readonly string[];
+}): Promise<Response> {
+  let zip = built.get(pack.filename);
+  if (!zip) {
+    zip = buildZip(pack.files);
+    built.set(pack.filename, zip);
+    // A failed read is tried again on the next download.
+    zip.catch(() => built.delete(pack.filename));
+  }
+  const body = await zip;
+
+  return new Response(body, {
     headers: {
       "Content-Type": "application/zip",
       "Content-Disposition": `attachment; filename="${pack.filename}"`,
-      "Content-Length": String(body.length),
+      "Content-Length": String(body.byteLength),
+      // The files change only with a deploy.
+      "Cache-Control": "public, max-age=86400",
     },
   });
 }

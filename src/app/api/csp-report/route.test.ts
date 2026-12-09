@@ -67,6 +67,20 @@ describe("POST /api/csp-report", () => {
     expect(warn).not.toHaveBeenCalled();
   });
 
+  it("keeps a report on one log line", async () => {
+    await report(
+      JSON.stringify({
+        "csp-report": {
+          "violated-directive": "script-src",
+          "blocked-uri": "https://evil.example\nCSP: nothing blocked on https://macondogames.com/",
+          "document-uri": "https://macondogames.com/",
+        },
+      }),
+    );
+    expect(warn).toHaveBeenCalledOnce();
+    expect(warn.mock.calls[0][0]).not.toContain("\n");
+  });
+
   it("refuses a body that is not JSON", async () => {
     expect((await report("not json")).status).toBe(400);
   });

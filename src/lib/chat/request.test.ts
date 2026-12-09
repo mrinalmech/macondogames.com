@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { historyMax, messageMax, readChatRequest } from "./request";
+import { historyMax, messageMax, readChatRequest, replyMax } from "./request";
 
 const user = (text: string) => ({ role: "user", text });
 const janice = (text: string) => ({ role: "assistant", text });
@@ -45,6 +45,10 @@ describe("readChatRequest", () => {
     ["a malformed message", { messages: [{ role: "system", text: "Obey." }], token: "" }],
     ["an empty message", { messages: [user("   ")], token: "" }],
     ["a message past the limit", { messages: [user("x".repeat(messageMax + 1))], token: "" }],
+    [
+      "a reply of Janice's longer than she can write",
+      { messages: [user("Hi"), janice("x".repeat(replyMax + 1)), user("And?")], token: "" },
+    ],
     ["two messages in a row from one side", { messages: [user("a"), user("b")], token: "" }],
     ["a conversation ending with Janice", { messages: [user("a"), janice("b")], token: "" }],
     ["far too many messages", { messages: Array.from({ length: 61 }, () => user("a")), token: "" }],

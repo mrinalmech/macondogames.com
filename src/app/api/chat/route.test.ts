@@ -145,6 +145,17 @@ describe("POST /api/chat", () => {
     expect(statuses[20]).toBe(429);
   });
 
+  it("still stops a visitor who writes a new X-Forwarded-For each time", async () => {
+    modelReplies({ texts: ["Copy."] });
+    const statuses = [];
+    // CloudFront appends the address it saw, and the load balancer its own.
+    for (let sent = 0; sent < 21; sent++) {
+      statuses.push((await ask(question, `1.1.1.${sent}, 10.8.8.8, 130.176.0.1`)).status);
+    }
+
+    expect(statuses[20]).toBe(429);
+  });
+
   it("refuses on the live site when there is no key", async () => {
     vi.stubEnv("ANTHROPIC_API_KEY", "");
     vi.stubEnv("NODE_ENV", "production");

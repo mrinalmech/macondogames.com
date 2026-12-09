@@ -3,6 +3,8 @@
 // sends a batch as application/reports+json. Older browsers send one report
 // as application/csp-report.
 
+import { readBody } from "@/lib/read-body";
+
 const maxBody = 16 * 1024;
 const maxReports = 20;
 
@@ -12,7 +14,8 @@ function field(report: Report, ...keys: string[]) {
   for (const key of keys) {
     const value = report[key];
     if (typeof value === "string" || typeof value === "number") {
-      return String(value).slice(0, 300);
+      // Anyone can post here, so a line break must not start a forged log line.
+      return String(value).replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, " ").slice(0, 300);
     }
   }
   return "?";
@@ -35,8 +38,8 @@ function reportsIn(body: unknown): Report[] {
 }
 
 export async function POST(request: Request) {
-  const text = await request.text();
-  if (text.length > maxBody) return new Response(null, { status: 413 });
+  const text = await readBody(request, maxBody);
+  if (text === null) return new Response(null, { status: 413 });
 
   let body: unknown;
   try {

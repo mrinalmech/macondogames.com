@@ -1,9 +1,10 @@
-// A cap on messages per visitor, kept in this server's memory. The site runs
-// on more than one task, so a determined sender gets each task's share: the
-// firewall's rate rule is the real limit, and this is a backstop that keeps a
-// single runaway tab from running up the bill.
+// A cap on requests per key (a visitor's address, say), kept in this
+// server's memory. The site runs on more than one task, so a determined
+// sender gets each task's share: the firewall's rate rule is the real limit,
+// and this is a backstop that keeps a single runaway tab or script from
+// running up a bill.
 
-// Addresses tracked at once. Past this the oldest is forgotten.
+// Keys tracked at once. Past this the oldest is forgotten.
 const keysMax = 10_000;
 
 export function createRateLimit({ limit, windowMs }: { limit: number; windowMs: number }) {

@@ -3,7 +3,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { bustSanityCache } from "./bust-cache";
 import { sanityCacheTag } from "./cache-tag";
 
+const fetchDataset = vi.fn();
+
 vi.mock("next/cache", () => ({ updateTag: vi.fn() }));
+vi.mock("next-sanity", () => ({ createClient: () => ({ fetch: fetchDataset }) }));
+
+// Each publish leaves the dataset a little newer than the last.
+let edits = 0;
+
+function datasetIsNewer() {
+  edits += 1;
+  fetchDataset.mockResolvedValue({ count: 10, latest: `2026-12-09T00:00:${String(edits).padStart(2, "0")}Z` });
+}
 
 let error: ReturnType<typeof vi.spyOn>;
 
@@ -23,6 +34,8 @@ async function publish() {
 beforeEach(() => {
   vi.useFakeTimers();
   vi.mocked(updateTag).mockReset();
+  fetchDataset.mockReset();
+  datasetIsNewer();
   error = vi.spyOn(console, "error").mockImplementation(() => {});
   vi.stubEnv("NODE_ENV", "development");
   vi.stubEnv("REVALIDATE_SECRET", "correct-horse");
@@ -93,5 +106,38 @@ describe("bustSanityCache", () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
     await expect(publish()).resolves.toBeUndefined();
     expect(error).toHaveBeenCalledWith("Live site cache was not cleared.");
+  });
+
+  it("leaves the cache alone when nothing was published since the last clear", async () => {
+    liveSiteAnswers(200);
+    await publish();
+    vi.mocked(updateTag).mockReset();
+
+    // Same dataset: a call from someone who is not publishing.
+    await publish();
+    expect(updateTag).not.toHaveBeenCalled();
+
+    datasetIsNewer();
+    await publish();
+    expect(updateTag).toHaveBeenCalledWith(sanityCacheTag);
+  });
+
+  it("clears anyway when the dataset cannot be read", async () => {
+    liveSiteAnswers(200);
+    fetchDataset.mockRejectedValue(new Error("offline"));
+    await publish();
+    expect(updateTag).toHaveBeenCalledWith(sanityCacheTag);
+  });
+
+  it("stops checking past 30 calls a minute", async () => {
+    liveSiteAnswers(200);
+    fetchDataset.mockClear();
+    const calls = Array.from({ length: 40 }, () => bustSanityCache());
+    await vi.advanceTimersByTimeAsync(3000);
+    await Promise.all(calls);
+
+    // Earlier tests in this file already used some of the minute's share.
+    expect(fetchDataset.mock.calls.length).toBeLessThanOrEqual(30);
+    expect(fetchDataset.mock.calls.length).toBeGreaterThan(0);
   });
 });
