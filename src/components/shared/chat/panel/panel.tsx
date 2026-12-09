@@ -14,7 +14,9 @@ import { type ChatEnd, decodeEvents } from "@/lib/chat/events";
 import { greeting, starters } from "@/lib/chat/janice";
 import { type ChatTurn, messageMax } from "@/lib/chat/request";
 import { getRecaptchaToken, recaptchaActions, warmRecaptcha } from "@/lib/guard/recaptcha";
+import { useEscape } from "@/lib/overlay";
 import { fadeInDelayMs, fadeMs } from "@/components/shared/chat/motion";
+import { RecaptchaNotice } from "@/components/shared/recaptcha-notice/recaptcha-notice";
 import { useReducedMotion } from "@/lib/reduced-motion";
 import { replyParts } from "./reply-links";
 import { useTyping } from "./typing";
@@ -184,16 +186,7 @@ export function Panel({
   }, [open]);
 
   // Escape closes the panel, from anywhere in it.
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      onClose();
-      returnFocus();
-    };
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose, returnFocus]);
+  useEscape(open, close);
 
   // Follow the reply as it grows, unless the visitor has scrolled up to read.
   useLayoutEffect(() => {
@@ -417,25 +410,7 @@ export function Panel({
                 <Link href="/privacy" className={styles.link} onClick={onClose}>
                   privacy policy
                 </Link>
-                . This site is protected by reCAPTCHA and the{" "}
-                <a
-                  href="https://policies.google.com/privacy"
-                  className={styles.link}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Google Privacy Policy
-                </a>{" "}
-                and{" "}
-                <a
-                  href="https://policies.google.com/terms"
-                  className={styles.link}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Google Terms of Service
-                </a>{" "}
-                apply.
+                . <RecaptchaNotice linkClassName={styles.link} />
               </p>
             </div>
           </div>

@@ -38,12 +38,11 @@
   // upper-right edge. Measured on the Commando ink, inside the line box.
   // A wrapped title keeps those corners: the first line's bottom and the
   // last line's top. The script sets the offsets; one line leaves them at 0.
-  --star-lift: 0px;
-  --star-drop: 0px;
+  --star-wrap: 0px;
   --star-inset: 0px;
   --star-shift: 0px;
-  --star-top: calc(0.073em + var(--star-drop));
-  --star-bottom: calc(0.255em + var(--star-lift));
+  --star-top: calc(0.073em + var(--star-wrap));
+  --star-bottom: calc(0.255em + var(--star-wrap));
   --star-left: calc(0.1em + var(--star-shift));
   --star-right: calc(0.023em + var(--star-inset));
 }
@@ -231,6 +230,7 @@ $star-scale: 0.5;
   pointer-events: none;
   animation: feature-star-frame $shine-loop infinite;
   @include frame-delay;
+  @include frame-hold-pick(feature-star-frame);
 }
 
 @include frame-hold(feature-star-frame);

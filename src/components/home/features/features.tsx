@@ -18,6 +18,8 @@ const features: {
   image: StaticImageData;
   alt: string;
   from: "left" | "right";
+  // A title whose own corner shapes set the stars (features.module.scss).
+  corners?: string;
 }[] = [
   {
     title: "THE GOOD",
@@ -39,6 +41,7 @@ const features: {
     image: upgrades,
     alt: "Three different guns, disassembled so you can see their interiors.",
     from: "left",
+    corners: "as",
   },
 ];
 
@@ -127,10 +130,7 @@ export function Features() {
                 </div>
               </div>
               <div className={styles.copy}>
-                <h2
-                  className={chrome.heading}
-                  {...(feature.title === "AND THE UPGRADES" ? { "data-corners": "as" } : {})}
-                >
+                <h2 className={chrome.heading} data-corners={feature.corners}>
                   <ChromeLetters text={feature.title} />
                 </h2>
                 <p className={styles.body}>{feature.copy}</p>

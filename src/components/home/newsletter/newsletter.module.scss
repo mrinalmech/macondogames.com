@@ -86,10 +86,6 @@ $panel-width: 44rem;
   @include error-text;
 }
 
-.trap {
-  @include bot-trap;
-}
-
 .legal {
   margin: 0.6rem auto 0;
   @include fine-print;

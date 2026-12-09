@@ -1,7 +1,7 @@
 import type { PortableTextBlock } from "@portabletext/types";
 import { loadImageAssets, type StoredAsset } from "@/sanity/lib/images";
 import { cachedSanity } from "@/sanity/lib/live";
-import { postQuery, postSlugsQuery, postsQuery, sitemapPostsQuery } from "@/sanity/lib/queries";
+import { postQuery, postsQuery, postPathsQuery } from "@/sanity/lib/queries";
 import type { Post, PostCard, SanityAsset, SanityImage, SanityVideo } from "@/sanity/types";
 
 type ImageRef = {
@@ -35,19 +35,7 @@ type VideoBlock = PortableTextBlock &
   };
 
 function assetMap(assets: StoredAsset[]) {
-  const byId = new Map<string, SanityAsset>();
-
-  for (const asset of assets) {
-    byId.set(asset._id, {
-      url: asset.url,
-      mimeType: asset.mimeType,
-      width: asset.width,
-      height: asset.height,
-      lqip: asset.lqip,
-    });
-  }
-
-  return byId;
+  return new Map<string, SanityAsset>(assets.map(({ _id, ...asset }) => [_id, asset]));
 }
 
 function resolved(ref: string | null | undefined, assets: Map<string, SanityAsset>) {
@@ -165,22 +153,13 @@ export async function loadPost(slug: string) {
   } as Post;
 }
 
-export async function loadSitemapPosts() {
+// Every post's slug and last publish, for the sitemap and the static post pages.
+export async function loadPostPaths() {
   const { data } = await cachedSanity({
-    query: sitemapPostsQuery,
+    query: postPathsQuery,
     perspective: "published",
     stega: false,
   });
 
   return (data ?? []) as { slug: string; updatedAt: string }[];
-}
-
-export async function loadPostSlugs() {
-  const { data } = await cachedSanity({
-    query: postSlugsQuery,
-    perspective: "published",
-    stega: false,
-  });
-
-  return (data ?? []) as { slug: string }[];
 }

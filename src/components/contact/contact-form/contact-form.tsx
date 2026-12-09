@@ -3,10 +3,8 @@
 import {
   type ChangeEvent,
   type FormEvent,
-  startTransition,
   useActionState,
   useEffect,
-  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -19,8 +17,12 @@ import {
   validate,
 } from "./fields";
 import { type SendState, sendMessage } from "./send-message";
+import { BotTrap } from "@/components/shared/bot-trap/bot-trap";
+import { RecaptchaNotice } from "@/components/shared/recaptcha-notice/recaptcha-notice";
 import { trackEvent } from "@/lib/analytics";
-import { getRecaptchaToken, recaptchaActions, warmRecaptcha } from "@/lib/guard/recaptcha";
+import { useGuardedSubmit } from "@/lib/form/use-guarded-submit";
+import { useVisitKey } from "@/lib/form/use-visit-key";
+import { recaptchaActions, warmRecaptcha } from "@/lib/guard/recaptcha";
 import { site } from "@/lib/site";
 import styles from "./contact-form.module.scss";
 
@@ -31,23 +33,20 @@ const allTouched = Object.fromEntries(fieldNames.map((name) => [name, true])) as
   boolean
 >;
 
-// Next keeps a page it leaves mounted but hidden, so a half-written message
-// or the sent panel would still be there on return. Hiding runs this cleanup,
-// and the new key brings the form back blank on the next visit.
+// Blank again on every visit to the page (use-visit-key.ts).
 export function ContactForm() {
-  const [visit, setVisit] = useState(0);
-
-  useLayoutEffect(() => () => setVisit((current) => current + 1), []);
-
-  return <Form key={visit} />;
+  return <Form key={useVisitKey()} />;
 }
 
 function Form() {
   const [values, setValues] = useState(empty);
   const [touched, setTouched] = useState<Partial<Record<FieldName, boolean>>>({});
-  const [verifying, setVerifying] = useState(false);
-  const [captchaFailed, setCaptchaFailed] = useState(false);
   const [state, formAction, sending] = useActionState(sendMessage, idle);
+  const { send, busy, captchaFailed } = useGuardedSubmit(
+    recaptchaActions.contact,
+    formAction,
+    sending,
+  );
 
   const form = useRef<HTMLFormElement>(null);
 
@@ -100,17 +99,7 @@ function Form() {
       return;
     }
 
-    const data = new FormData(event.currentTarget);
-    setCaptchaFailed(false);
-    setVerifying(true);
-    try {
-      data.set("g-recaptcha-response", await getRecaptchaToken(recaptchaActions.contact));
-      startTransition(() => formAction(data));
-    } catch {
-      setCaptchaFailed(true);
-    } finally {
-      setVerifying(false);
-    }
+    await send(event);
   }
 
   if (state.status === "sent") {
@@ -141,7 +130,6 @@ function Form() {
     );
   }
 
-  const busy = verifying || sending;
   const messageLength = values.message.trim().length;
 
   return (
@@ -249,13 +237,7 @@ function Form() {
         <span>Send me studio news a few times a year. Unsubscribe any time.</span>
       </label>
 
-      {/* People never see this field. Bots that fill every input do. */}
-      <div className={styles.trap} aria-hidden="true">
-        <label>
-          Website
-          <input type="text" name="website" tabIndex={-1} autoComplete="off" />
-        </label>
-      </div>
+      <BotTrap />
 
       <div className={styles.actions}>
         <button className={styles.submit} type="submit" disabled={sending}>
@@ -270,17 +252,7 @@ function Form() {
       </div>
 
       <p className={styles.legal}>
-        {/* "Google" sits inside the links so they are not named like the site's own
-            privacy policy link in the cookie banner. */}
-        This site is protected by reCAPTCHA and the{" "}
-        <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">
-          Google Privacy Policy
-        </a>{" "}
-        and{" "}
-        <a href="https://policies.google.com/terms" target="_blank" rel="noreferrer">
-          Google Terms of Service
-        </a>{" "}
-        apply.
+        <RecaptchaNotice />
       </p>
     </form>
   );

@@ -8,12 +8,12 @@ import { site } from "./site";
 const kitApi = "https://api.kit.com/v4";
 
 // Where a sign-up came from. Kit keeps it as the subscriber's referrer.
-export const signupSources = {
+const signupSources = {
   home: `${site.url}/`,
   contact: `${site.url}/contact`,
 } as const;
 
-export type SignupSource = keyof typeof signupSources;
+type SignupSource = keyof typeof signupSources;
 
 async function kit(path: string, key: string, body: object) {
   const response = await fetch(`${kitApi}${path}`, {

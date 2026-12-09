@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { collectSiteRoutes } from "@/lib/collect-site-routes.mts";
 import { site } from "@/lib/site";
 import { staticRoutes } from "@/lib/static-routes";
-import { loadSitemapPosts } from "@/sanity/lib/posts";
+import { loadPostPaths } from "@/sanity/lib/posts";
 
 function pageRoutes(): string[] {
   // The source tree is present in dev and during the image build. The running
@@ -11,7 +11,7 @@ function pageRoutes(): string[] {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const posts = await loadSitemapPosts();
+  const posts = await loadPostPaths();
 
   const pages: MetadataRoute.Sitemap = pageRoutes().map((route) => ({
     url: new URL(route, site.url).href,

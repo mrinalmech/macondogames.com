@@ -1,27 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import {
-  type FormEvent,
-  startTransition,
-  useActionState,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
-import { getRecaptchaToken, recaptchaActions, warmRecaptcha } from "@/lib/guard/recaptcha";
+import { type FormEvent, useActionState, useRef, useState } from "react";
+import { BotTrap } from "@/components/shared/bot-trap/bot-trap";
+import { RecaptchaNotice } from "@/components/shared/recaptcha-notice/recaptcha-notice";
+import { useGuardedSubmit } from "@/lib/form/use-guarded-submit";
+import { useVisitKey } from "@/lib/form/use-visit-key";
+import { recaptchaActions, warmRecaptcha } from "@/lib/guard/recaptcha";
 import { emailError } from "./email-error";
 import { type JoinState, joinNewsletter } from "./join-newsletter";
 import styles from "./newsletter.module.scss";
 
 const idle: JoinState = { status: "idle" };
 
-// Next keeps a page it leaves mounted but hidden. Hiding runs this cleanup,
-// and the new key brings the sign-up back blank on the next visit.
+// The sign-up is blank again on every visit to the page (use-visit-key.ts).
 export function Newsletter() {
-  const [visit, setVisit] = useState(0);
-
-  useLayoutEffect(() => () => setVisit((current) => current + 1), []);
+  const visit = useVisitKey();
 
   return (
     <section className={styles.newsletter} aria-labelledby="newsletter-heading">
@@ -38,9 +32,12 @@ export function Newsletter() {
 function SignUp() {
   const [email, setEmail] = useState("");
   const [touched, setTouched] = useState(false);
-  const [verifying, setVerifying] = useState(false);
-  const [captchaFailed, setCaptchaFailed] = useState(false);
   const [state, formAction, sending] = useActionState(joinNewsletter, idle);
+  const { send, busy, captchaFailed } = useGuardedSubmit(
+    recaptchaActions.newsletter,
+    formAction,
+    sending,
+  );
 
   const input = useRef<HTMLInputElement>(null);
 
@@ -57,17 +54,7 @@ function SignUp() {
       return;
     }
 
-    const data = new FormData(event.currentTarget);
-    setCaptchaFailed(false);
-    setVerifying(true);
-    try {
-      data.set("g-recaptcha-response", await getRecaptchaToken(recaptchaActions.newsletter));
-      startTransition(() => formAction(data));
-    } catch {
-      setCaptchaFailed(true);
-    } finally {
-      setVerifying(false);
-    }
+    await send(event);
   }
 
   if (state.status === "joined") {
@@ -79,8 +66,6 @@ function SignUp() {
       </p>
     );
   }
-
-  const busy = verifying || sending;
 
   return (
     <>
@@ -122,13 +107,7 @@ function SignUp() {
           {error}
         </p>
 
-        {/* People never see this field. Bots that fill every input do. */}
-        <div className={styles.trap} aria-hidden="true">
-          <label>
-            Website
-            <input type="text" name="website" tabIndex={-1} autoComplete="off" />
-          </label>
-        </div>
+        <BotTrap />
 
         {state.status === "failed" || captchaFailed ? (
           <p className={styles.alert} role="alert">
@@ -137,16 +116,8 @@ function SignUp() {
         ) : null}
       </form>
       <p className={styles.legal}>
-        You can unsubscribe from any email. See the <Link href="/privacy">privacy policy</Link>. This
-        site is protected by reCAPTCHA and the{" "}
-        <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">
-          Google Privacy Policy
-        </a>{" "}
-        and{" "}
-        <a href="https://policies.google.com/terms" target="_blank" rel="noreferrer">
-          Google Terms of Service
-        </a>{" "}
-        apply.
+        You can unsubscribe from any email. See the <Link href="/privacy">privacy policy</Link>.{" "}
+        <RecaptchaNotice />
       </p>
     </>
   );

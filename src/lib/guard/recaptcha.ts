@@ -25,14 +25,14 @@ export type RecaptchaAction = (typeof recaptchaActions)[keyof typeof recaptchaAc
 
 // Below this score the form is refused.
 export const recaptchaMinScore = 0.5;
-export const recaptchaSiteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY ?? "";
+const recaptchaSiteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY ?? "";
 const recaptchaScript = `https://www.google.com/recaptcha/api.js?render=${recaptchaSiteKey}`;
 
 let loading: Promise<Grecaptcha> | undefined;
 
 // The script is about 700 KB of JavaScript with its frame, so it loads when
 // the visitor first focuses a form, not with the page. Sending waits for it.
-export function loadRecaptcha() {
+function loadRecaptcha() {
   loading ??= new Promise<Grecaptcha>((resolve, reject) => {
     const script = document.createElement("script");
     script.src = recaptchaScript;

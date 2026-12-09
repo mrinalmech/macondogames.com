@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 // The visitor's reduced-motion setting, for the browser. The scripts that run
 // before the first paint (lib/first-paint) are strings and keep their own copy
@@ -9,15 +9,15 @@ export function prefersReducedMotion() {
   return window.matchMedia(reducedMotionQuery).matches;
 }
 
-// The setting as React state, following it if the visitor changes it.
+function subscribe(onChange: () => void) {
+  const query = window.matchMedia(reducedMotionQuery);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
+// The setting as React state, following it if the visitor changes it. A
+// hydrating component starts from the server's answer (no preference), like
+// its server render. One mounted later reads the setting in its first render.
 export function useReducedMotion() {
-  const [reduced, setReduced] = useState(false);
-  useEffect(() => {
-    const query = window.matchMedia(reducedMotionQuery);
-    const update = () => setReduced(query.matches);
-    update();
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
-  }, []);
-  return reduced;
+  return useSyncExternalStore(subscribe, prefersReducedMotion, () => false);
 }

@@ -10,6 +10,7 @@ import {
   heroPhoneQuery,
 } from "@/lib/first-paint/hero-opening";
 import { pitchLines } from "@/lib/game-copy";
+import { prefersReducedMotion } from "@/lib/reduced-motion";
 import { site } from "@/lib/site";
 import l1 from "./l1.png";
 import l2 from "./l2.png";
@@ -25,7 +26,6 @@ import shot4 from "./screenshots/4.png";
 import wallshade from "./wallshade.png";
 import wallshadeAvif from "./wallshade.avif";
 import styles from "./hero.module.scss";
-import { prefersReducedMotion } from "@/lib/reduced-motion";
 
 const screenshots = [shot0, shot1, shot2, shot3, shot4];
 const [openingShot, ...reel] = screenshots;

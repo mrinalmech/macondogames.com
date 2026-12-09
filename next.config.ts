@@ -24,8 +24,6 @@ const isDev = process.env.NODE_ENV === "development";
 // Enforced since a week of Report-Only reports from the live site
 // (Dec 4–9, 2026) showed only reCAPTCHA's eval. Violations still post to
 // /api/csp-report, so a new one shows up in the logs.
-const cspHeader = "Content-Security-Policy";
-
 const csp = {
   "default-src": ["'self'"],
   // Next writes each page's data as inline scripts that differ per page, so
@@ -110,7 +108,7 @@ const nextConfig: NextConfig = {
           // A page another site opens cannot reach back into this one, or
           // the reverse. Left off the Studio, whose sign-in may use a popup.
           { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
-          { key: cspHeader, value: cspValue },
+          { key: "Content-Security-Policy", value: cspValue },
           { key: "Reporting-Endpoints", value: 'csp="/api/csp-report"' },
         ],
       },

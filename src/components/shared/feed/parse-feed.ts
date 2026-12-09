@@ -9,7 +9,7 @@ const rowCap = 6;
 export const feedRefreshSeconds = 60;
 const platformCap = 3;
 
-export type FeedPlatform = "steam" | "instagram";
+type FeedPlatform = "steam" | "instagram";
 
 export type FeedPost = {
   id: string;

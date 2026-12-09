@@ -14,6 +14,7 @@ import janice from "./janice.webp";
 import monitor from "./portrait-monitor.webp";
 import screen from "./portrait-screen.webp";
 import { ChannelChange } from "@/components/shared/channel-change/channel-change";
+import { lockPage } from "@/lib/overlay";
 import { useReducedMotion } from "@/lib/reduced-motion";
 import { dockEasing, dockMs } from "./motion";
 import {
@@ -42,8 +43,7 @@ const talkFps = 24;
 // on until her lips close, and rests on the closed mouth. The next time she
 // talks, it starts again from the first frame. Under reduced motion her
 // mouth stays closed.
-function useMouth(talking: boolean) {
-  const reduced = useReducedMotion();
+function useMouth(talking: boolean, reduced: boolean) {
   // The loop's step, or -1 at rest.
   const [step, setStep] = useState(-1);
   const playing = step >= 0;
@@ -79,8 +79,8 @@ export function Chat() {
   // Stays true after the first open, so the conversation survives a close.
   const [mounted, setMounted] = useState(false);
   const [talking, setTalking] = useState(false);
-  const mouth = useMouth(talking);
   const reduced = useReducedMotion();
+  const mouth = useMouth(talking, reduced);
 
   // A visit that lands on the home page holds the portrait for the hero's
   // opening, as it holds the grid (chat.module.scss). Once the visitor has
@@ -114,23 +114,17 @@ export function Chat() {
   useLayoutEffect(() => {
     if (!open) return;
     const chat = root.current;
-    const blocked = [...document.body.children].filter(
-      (node): node is HTMLElement =>
-        node instanceof HTMLElement && !node.contains(chat),
+    const { gap, unlock } = lockPage(
+      [...document.body.children].filter(
+        (node): node is HTMLElement =>
+          node instanceof HTMLElement && !node.contains(chat),
+      ),
     );
-    for (const node of blocked) node.inert = true;
-    const gap = window.innerWidth - document.documentElement.clientWidth;
-    document.body.style.overflow = "hidden";
-    // The scrollbar goes, and the page and the chat keep their places.
-    if (gap > 0) {
-      document.body.style.paddingRight = `${gap}px`;
-      chat?.style.setProperty("--scrollbar-gap", `${gap}px`);
-    }
+    // The scrollbar goes, and the chat keeps its place with the page.
+    if (gap > 0) chat?.style.setProperty("--scrollbar-gap", `${gap}px`);
 
     return () => {
-      for (const node of blocked) node.inert = false;
-      document.body.style.overflow = "";
-      document.body.style.paddingRight = "";
+      unlock();
       chat?.style.removeProperty("--scrollbar-gap");
     };
   }, [open]);

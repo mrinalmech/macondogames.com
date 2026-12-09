@@ -46,22 +46,48 @@ function clip(x0: number, y0: number, x1: number, y1: number, w: number, h: numb
   return null;
 }
 
-function readPixels(img: HTMLImageElement) {
+// The bezel's top edge, as the row each column's ink starts on (0 for a
+// clear column). Read once per picture: the pixels themselves, megabytes
+// for the 3406px bezel, are let go at once.
+type Crown = { tops: Uint16Array; width: number; height: number };
+
+// Kept for the visit by file, so a return to the home page reads no pixels.
+const crowns = new Map<string, Crown>();
+
+function readCrown(img: HTMLImageElement) {
+  const key = img.currentSrc || img.src;
+  const crown = crowns.get(key) ?? scanCrown(img);
+  if (crown) crowns.set(key, crown);
+  return crown;
+}
+
+function scanCrown(img: HTMLImageElement): Crown | null {
   const canvas = document.createElement("canvas");
-  canvas.width = img.naturalWidth;
-  canvas.height = img.naturalHeight;
+  const width = (canvas.width = img.naturalWidth);
+  const height = (canvas.height = img.naturalHeight);
   const context = canvas.getContext("2d", { willReadFrequently: true });
-  if (!context || canvas.width === 0) return null;
+  if (!context || width === 0) return null;
   context.drawImage(img, 0, 0);
-  return context.getImageData(0, 0, canvas.width, canvas.height);
+  const { data } = context.getImageData(0, 0, width, height);
+  canvas.width = 0;
+
+  const tops = new Uint16Array(width);
+  for (let x = 0; x < width; x++) {
+    for (let y = 0; y < height; y++) {
+      if (data[(y * width + x) * 4 + 3] > 24) {
+        tops[x] = y;
+        break;
+      }
+    }
+  }
+  return { tops, width, height };
 }
 
 // The bezel's top edge is not level: dishes stick up and the shoulders
 // fall away. The cover runs to the lowest of those starts in view, so the
 // open pixels above the frame stay filled. The artwork paints over it.
-function bezelCover(img: HTMLImageElement, pixels: ImageData) {
+function bezelCover(img: HTMLImageElement, { tops, width, height }: Crown) {
   const rect = img.getBoundingClientRect();
-  const { width, height, data } = pixels;
   const scaleX = rect.width / width;
   const scaleY = rect.height / height;
   const viewLeft = Math.max(0, Math.floor((0 - rect.left) / scaleX));
@@ -69,12 +95,7 @@ function bezelCover(img: HTMLImageElement, pixels: ImageData) {
   let lowest = 0;
 
   for (let x = viewLeft; x <= viewRight; x += 4) {
-    for (let y = 0; y < height; y++) {
-      if (data[(y * width + x) * 4 + 3] > 24) {
-        if (y > lowest) lowest = y;
-        break;
-      }
-    }
+    if (tops[x] > lowest) lowest = tops[x];
   }
 
   return rect.top + lowest * scaleY;
@@ -201,19 +222,18 @@ export function PerspectiveGrid() {
 
       showInstant();
       schedule();
+      // The grid spans the page, so a resize of the window resizes it.
       const observer = new ResizeObserver(schedule);
       observer.observe(svg);
-      window.addEventListener("resize", schedule);
 
       return () => {
         cancelAnimationFrame(frame);
         observer.disconnect();
-        window.removeEventListener("resize", schedule);
         conceal();
       };
     }
 
-    let pixels: ImageData | null = null;
+    let edge: Crown | null = null;
     let frame = 0;
 
     if (!hero || !img) return;
@@ -239,12 +259,12 @@ export function PerspectiveGrid() {
     };
 
     const draw = () => {
-      if (!pixels) return;
+      if (!edge) return;
       const pageRect = page.getBoundingClientRect();
       const heroRect = hero.getBoundingClientRect();
       const top = heroRect.top - pageRect.top;
       const height = heroRect.height;
-      const crown = bezelCover(img, pixels) - heroRect.top;
+      const crown = bezelCover(img, edge) - heroRect.top;
       place(sky, top, height);
       place(cover, top, height);
       cover.style.clipPath = `inset(0 0 ${Math.max(0, height - crown)}px 0)`;
@@ -263,23 +283,23 @@ export function PerspectiveGrid() {
 
     const read = () => {
       if (!img.naturalWidth) return;
-      pixels = readPixels(img);
+      edge = readCrown(img);
       schedule();
     };
 
     if (img.complete && img.naturalWidth) read();
     else img.addEventListener("load", read);
 
+    // The grid and the hero span the page, so a resize of the window
+    // resizes them.
     const observer = new ResizeObserver(schedule);
     observer.observe(svg);
     observer.observe(hero);
-    window.addEventListener("resize", schedule);
 
     return () => {
       cancelAnimationFrame(frame);
       img.removeEventListener("load", read);
       observer.disconnect();
-      window.removeEventListener("resize", schedule);
       introObserver.disconnect();
       delete sky.dataset.ready;
       conceal();

@@ -1,4 +1,4 @@
 // Public project coordinates. They ship in the browser bundle.
-// A read token, when the site starts fetching posts, stays in .env.local.
+// The read token is a secret (SANITY_API_READ_TOKEN, read in lib/live.ts).
 export const projectId = "b8mckh8j";
 export const dataset = "production";

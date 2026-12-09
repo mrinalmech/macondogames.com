@@ -1,5 +1,4 @@
-﻿import type { StaticImageData } from "next/image";
-import { holdFrames } from "@/components/home/hold-frames";
+import { timeline } from "@/components/shared/held-frames/timeline";
 import bigstar1 from "./bigstar1.png";
 import bigstar3 from "./bigstar3.png";
 import bigstar5 from "./bigstar5.png";
@@ -20,28 +19,28 @@ import smallstar16 from "./smallstar16.png";
 import smallstar18 from "./smallstar18.png";
 
 // Source frames 19-35 of the Global Steel shine. The first entry is frame 19.
-export const bigStarFrames: StaticImageData[] = [
-  ...holdFrames(bigstar1, 2),
-  ...holdFrames(bigstar3, 2),
-  ...holdFrames(bigstar5, 2),
-  ...holdFrames(bigstar7, 3),
-  ...holdFrames(bigstar10, 2),
-  ...holdFrames(bigstar12, 2),
-  ...holdFrames(bigstar14, 2),
-  ...holdFrames(bigstar16, 2),
-];
+export const bigStarFrames = timeline([
+  [bigstar1, 2],
+  [bigstar3, 2],
+  [bigstar5, 2],
+  [bigstar7, 3],
+  [bigstar10, 2],
+  [bigstar12, 2],
+  [bigstar14, 2],
+  [bigstar16, 2],
+]);
 export const bigStarFirstFrame = 19;
 
 // Source frames 29-46. The first entry is frame 29.
-export const smallStarFrames: StaticImageData[] = [
-  ...holdFrames(smallstar1, 2),
-  ...holdFrames(smallstar3, 2),
-  ...holdFrames(smallstar5, 2),
-  ...holdFrames(smallstar7, 3),
-  ...holdFrames(smallstar10, 2),
-  ...holdFrames(smallstar12, 2),
-  ...holdFrames(smallstar14, 2),
-  ...holdFrames(smallstar16, 2),
+export const smallStarFrames = timeline([
+  [smallstar1, 2],
+  [smallstar3, 2],
+  [smallstar5, 2],
+  [smallstar7, 3],
+  [smallstar10, 2],
+  [smallstar12, 2],
+  [smallstar14, 2],
+  [smallstar16, 2],
   smallstar18,
-];
+]);
 export const smallStarFirstFrame = 29;
