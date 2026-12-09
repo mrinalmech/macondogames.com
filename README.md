@@ -17,8 +17,8 @@ npm ci
 npm run dev          # http://localhost:3000, the Studio at /admin
 ```
 
-Local dev reads and writes the live blog's dataset unless
-`NEXT_PUBLIC_SANITY_DATASET` names a copy (see `src/sanity/env.ts`).
+Local dev reads and writes the live blog's dataset, so a post published
+from the local Studio goes live.
 
 ## Checks
 
