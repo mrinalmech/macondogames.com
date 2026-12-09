@@ -3,6 +3,10 @@
 // tested on its own against saved responses.
 
 const rowCap = 6;
+
+// How often the server asks Steam and Instagram again, and how often an open
+// page asks the server.
+export const feedRefreshSeconds = 60;
 const platformCap = 3;
 
 export type FeedPlatform = "steam" | "instagram";

@@ -2,6 +2,7 @@ import "server-only";
 import { cacheLife } from "next/cache";
 import {
   type FeedPost,
+  feedRefreshSeconds,
   type InstagramMedia,
   instagramPosts,
   mergeFeeds,
@@ -15,12 +16,12 @@ const perSource = 6;
 const requestTimeout = 5000;
 
 // Steam and Instagram do not call this site when something is posted, so the
-// server asks each source again after a minute.
+// server asks each source again after a minute (feedRefreshSeconds).
 //
 // A stale time under 30 seconds keeps the feed out of every prerender. The
 // build has no Instagram token, so a prerendered feed would be Steam only
 // until the page was next refreshed.
-export const feedLife = { stale: 20, revalidate: 60, expire: 60 * 60 };
+export const feedLife = { stale: 20, revalidate: feedRefreshSeconds, expire: 60 * 60 };
 
 // Each source is cached on its own and throws when it fails. Next does not
 // store a failed call, so a hiccup at one source keeps that source's last
