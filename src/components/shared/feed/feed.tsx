@@ -1,6 +1,8 @@
+"use client";
+
 import Image from "next/image";
 import { formatPublished } from "@/sanity/lib/format";
-import { loadFeed } from "./load-feed";
+import { useFeed } from "./feed-store";
 import { BrandIcon } from "@/components/shared/brand-icon/brand-icon";
 import styles from "./feed.module.scss";
 
@@ -9,9 +11,10 @@ const labels = {
   instagram: "Instagram",
 } as const;
 
-export async function Feed() {
-  const posts = await loadFeed();
-  if (posts.length === 0) return null;
+// Rendered in the browser only, from the feed kept for the whole visit.
+export function Feed() {
+  const posts = useFeed();
+  if (!posts || posts.length === 0) return null;
 
   return (
     <ul className={styles.list} aria-label="Latest from Steam and Instagram">
