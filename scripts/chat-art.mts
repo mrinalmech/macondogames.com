@@ -9,6 +9,11 @@
 // between them stretch. Its screen is cut out of the pieces, because the
 // stylesheet paints the screen under them at whatever size the panel has.
 //
+// The portrait monitor is cut in two the same way: its screen, the green and
+// its grid, and the frame with the screen cut out of it. The stylesheet stacks
+// Janice and the screen's effects between the two, so the frame's own edge
+// hides wherever they run under it.
+//
 // janice/ holds Janice's talking loop, frame by frame, as exported: every
 // frame the same size, with the drawing in the same place. Each different
 // frame goes once into a sprite sheet, whole, in a grid. talk-sheet.ts gets
@@ -60,6 +65,16 @@ const knuckles = [
 // Rows averaged on each side of a knuckle, so one stray stroke does not set
 // the tone.
 const anchorRows = 3;
+// The portrait's screen is every pixel of its green reachable from this
+// point (in the portrait's pixels) without crossing the frame. The frame's
+// grey has a little green in it, so green here means clearly greener than
+// red. The screen picture is this box of the portrait: the hole with two
+// pixels to spare all round, which the frame covers. chat.module.scss places
+// it from the same numbers.
+const screenSeed = { x: 263, y: 200 };
+const portraitScreen = { left: 62, top: 40, width: 403, height: 338 };
+const isScreenGreen = (r: number, g: number, b: number) =>
+  g - 1.5 * r >= -3 && g > b - 6;
 
 // The frame she rests on, with her mouth closed.
 const closedFrame = "Janice_TalkingPortrait_0007.png";
@@ -90,7 +105,13 @@ async function pieces() {
     .png()
     .toBuffer();
 
-  const cut = (name: string, left: number, top: number, right: number, bottom: number) =>
+  const cut = (
+    name: string,
+    left: number,
+    top: number,
+    right: number,
+    bottom: number,
+  ) =>
     sharp(holed)
       .extract({ left, top, width: right - left, height: bottom - top })
       .webp(webp)
@@ -140,28 +161,134 @@ async function portraitMonitor(source: Sharp) {
         for (let c = 0; c < 4; c++) {
           const tone = above[x][c] + (below[x][c] - above[x][c]) * t;
           const noise = c === 3 ? 0 : data[index(x, grain) + c] - plain[x][c];
-          data[index(x, knuckle.top + row) + c] = Math.round(Math.min(255, Math.max(0, tone + noise)));
+          data[index(x, knuckle.top + row) + c] = Math.round(
+            Math.min(255, Math.max(0, tone + noise)),
+          );
         }
       }
     }
   }
 
-  await sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } })
+  const whole = await sharp(data, {
+    raw: { width: info.width, height: info.height, channels: 4 },
+  })
     .extract(portrait)
-    .webp(webp)
-    .toFile(path.join(portraitOut, "portrait-monitor.webp"));
+    .raw()
+    .toBuffer();
+  const raw = {
+    raw: {
+      width: portrait.width,
+      height: portrait.height,
+      channels: 4 as const,
+    },
+  };
+
+  await Promise.all([
+    sharp(whole, raw)
+      .extract(portraitScreen)
+      .webp(webp)
+      .toFile(path.join(portraitOut, "portrait-screen.webp")),
+    sharp(cutScreen(whole), raw)
+      .webp(webp)
+      .toFile(path.join(portraitOut, "portrait-monitor.webp")),
+  ]);
+}
+
+// The frame alone: the portrait with its screen made clear. The screen's
+// green is flood-filled from screenSeed, and any speck inside it that is not
+// green, such as a stray dark pixel, goes with it.
+function cutScreen(whole: Buffer) {
+  const { width, height } = portrait;
+  const at = (x: number, y: number) => (y * width + x) * 4;
+  const screen = new Uint8Array(width * height);
+  const queue = [screenSeed.y * width + screenSeed.x];
+  screen[queue[0]] = 1;
+  while (queue.length) {
+    const cell = queue.pop()!;
+    const x = cell % width;
+    const y = (cell - x) / width;
+    for (const [nx, ny] of [
+      [x + 1, y],
+      [x - 1, y],
+      [x, y + 1],
+      [x, y - 1],
+    ]) {
+      if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+      const next = ny * width + nx;
+      const i = at(nx, ny);
+      if (screen[next] || !isScreenGreen(whole[i], whole[i + 1], whole[i + 2]))
+        continue;
+      screen[next] = 1;
+      queue.push(next);
+    }
+  }
+
+  // Everything the outside reaches without crossing the screen is frame. The
+  // rest of the box is screen.
+  const box = portraitScreen;
+  const outside = new Uint8Array(width * height);
+  const edge: number[] = [];
+  for (let x = box.left; x < box.left + box.width; x++) {
+    edge.push(box.top * width + x, (box.top + box.height - 1) * width + x);
+  }
+  for (let y = box.top; y < box.top + box.height; y++) {
+    edge.push(y * width + box.left, y * width + box.left + box.width - 1);
+  }
+  for (const cell of edge) {
+    if (screen[cell])
+      throw new Error("The portrait's screen reaches the edge of its box");
+    outside[cell] = 1;
+  }
+  while (edge.length) {
+    const cell = edge.pop()!;
+    const x = cell % width;
+    const y = (cell - x) / width;
+    for (const [nx, ny] of [
+      [x + 1, y],
+      [x - 1, y],
+      [x, y + 1],
+      [x, y - 1],
+    ]) {
+      if (
+        nx < box.left ||
+        ny < box.top ||
+        nx >= box.left + box.width ||
+        ny >= box.top + box.height
+      )
+        continue;
+      const next = ny * width + nx;
+      if (outside[next] || screen[next]) continue;
+      outside[next] = 1;
+      edge.push(next);
+    }
+  }
+
+  const frame = Buffer.from(whole);
+  for (let y = box.top; y < box.top + box.height; y++) {
+    for (let x = box.left; x < box.left + box.width; x++) {
+      if (!outside[y * width + x]) frame[at(x, y) + 3] = 0;
+    }
+  }
+  return frame;
 }
 
 async function sprite() {
   const dir = path.join(art, "janice");
-  const names = (await readdir(dir)).filter((name) => name.endsWith(".png")).sort();
+  const names = (await readdir(dir))
+    .filter((name) => name.endsWith(".png"))
+    .sort();
   const frames = await Promise.all(
     names.map(async (name) => {
       const { data, info } = await sharp(path.join(dir, name))
         .ensureAlpha()
         .raw()
         .toBuffer({ resolveWithObject: true });
-      return { name, data, info, hash: createHash("sha1").update(data).digest("hex") };
+      return {
+        name,
+        data,
+        info,
+        hash: createHash("sha1").update(data).digest("hex"),
+      };
     }),
   );
   const { width, height } = frames[0].info;

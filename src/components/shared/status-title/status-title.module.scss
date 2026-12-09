@@ -1,0 +1,46 @@
+@use "motion" as *;
+
+.title {
+  margin-bottom: $chrome-title-gap;
+  text-align: center;
+
+  h1 {
+    font-size: min($chrome-title-size, calc((100vw - $chrome-title-gutter) / $chrome-title-fit));
+  }
+
+  // The spark centers sit on the ink: the big star on the last glyph's
+  // top-right corner, the small star on the first glyph's bottom-left corner.
+  // A pointed corner takes the star on its point, a cut corner on the middle
+  // of the cut. Measured on the Commando ink, inside the line box, and
+  // corrected for the sparks' smaller scale.
+  //
+  // 404: both corners are points. The 4's lowest-left ink is the end of its
+  // crossbar, so the small star sits higher than on other titles.
+  &[data-word="404"] [data-letters] {
+    --star-left: -0.0035em;
+    --star-bottom: 0.4108em;
+    --star-right: -0.0411em;
+    --star-top: 0.0473em;
+  }
+
+  // ERROR: both corners are cut. The small star sits on the middle of the
+  // E's lower-left bevel, the big star on the middle of the R's upper-right
+  // bevel.
+  &[data-word="ERROR"] [data-letters] {
+    --star-left: 0.0168em;
+    --star-bottom: 0.2648em;
+    --star-right: -0.0042em;
+    --star-top: 0.0939em;
+  }
+
+  .line {
+    width: max-content;
+    max-width: none;
+    white-space: nowrap;
+  }
+}
+
+.bigStar,
+.smallStar {
+  scale: $chrome-star-scale;
+}

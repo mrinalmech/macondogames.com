@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { VT323 } from "next/font/google";
+import { Michroma, VT323 } from "next/font/google";
 import localFont from "next/font/local";
 import { Suspense } from "react";
+import { ChannelChange } from "@/components/shared/channel-change/channel-change";
 import { Chat } from "@/components/shared/chat/chat";
 import { ConsentBanner } from "@/components/shared/consent-banner/consent-banner";
 import { CopyrightYear, YearFallback } from "@/components/shared/footer/copyright-year";
@@ -39,6 +40,15 @@ const commando = localFont({
   display: "block",
 });
 
+// Janice's TALK / CLOSE button, in the wide engraved capitals of the READ
+// MORE plates. The button is on every page.
+const plateFont = Michroma({
+  weight: "400",
+  subsets: ["latin"],
+  variable: "--font-plate",
+  display: "block",
+});
+
 // Mobile browsers tint their toolbar to match the black header.
 export const viewport: Viewport = {
   themeColor: "#000000",
@@ -72,7 +82,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${vcr.variable} ${commando.variable}`}
+      className={`${vcr.variable} ${commando.variable} ${plateFont.variable}`}
       suppressHydrationWarning
     >
       <head>
@@ -110,6 +120,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <div id="content" className="relative z-[3] -mt-(--header-block) flex flex-1 flex-col">
             {children}
           </div>
+          <ChannelChange />
           <Footer
             year={
               <Suspense fallback={<YearFallback />}>

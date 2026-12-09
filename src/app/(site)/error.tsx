@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
+import { StatusTitle } from "@/components/shared/status-title/status-title";
 import { site } from "@/lib/site";
 import styles from "./status-page.module.scss";
 
@@ -20,17 +21,16 @@ export default function ErrorPage({ error, retry }: { error: unknown; retry: () 
       <title>{`Something went wrong | ${site.name}`}</title>
       <article className={styles.page} data-floor>
         <div className={styles.inner}>
-          <h1 className={styles.heading}>Something went wrong</h1>
+          <StatusTitle text="ERROR" meaning="Something went wrong" />
+          <p className={styles.tagline}>We are experiencing technical difficulties</p>
           <p className={styles.copy}>This page hit an error. Trying again often fixes it.</p>
-          <p className={styles.copy}>
+          <p className={styles.actions}>
             <button type="button" onClick={retry} className={styles.button}>
               Try again
-            </button>{" "}
-            or{" "}
-            <Link href="/" className={styles.link}>
-              go back to the home page
+            </button>
+            <Link href="/" className={styles.button}>
+              Back to the home page
             </Link>
-            .
           </p>
           {digest && <p className={styles.copy}>Error reference: {digest}</p>}
         </div>

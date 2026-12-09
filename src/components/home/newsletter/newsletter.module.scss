@@ -2,6 +2,7 @@
 @use "field" as *;
 @use "motion" as *;
 @use "tokens" as *;
+@use "tube" as *;
 
 $panel-width: 44rem;
 
@@ -15,7 +16,10 @@ $panel-width: 44rem;
   margin-inline: auto;
   padding: 1.5rem 1.5rem 1.25rem;
   border: 2px solid $signal;
-  background: var(--panel);
+  // The same lit glass as the factsheet and the feed, so the sign-up reads as
+  // one more screen in the room instead of a flat web box.
+  @include tube-glass;
+  box-shadow: 0 0 12px glow($signal, 0.25);
   font-family: $vcr-font;
   letter-spacing: $vcr-tracking;
   -webkit-font-smoothing: none;

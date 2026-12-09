@@ -1,0 +1,273 @@
+// A monitor powering on, as an old CRT does. The horizontal sweep starts
+// first, so a ragged bright line snaps on across the middle and flickers.
+// Then the vertical sweep catches up: the line splits in two, and the lines
+// run apart, uncovering the screen. Static bursts across it, and the picture
+// comes through its tail. The hero's screen and Janice's monitor use it.
+//
+// The lines uncover snow, not the picture, as a set's first raster is snow.
+// A module that uses it includes power-on-properties and power-on-keyframes,
+// and stacks three layers over the screen: a backing in the off color, the
+// static (power-static-layer) over it, and the off screen with its lines
+// (power-cover) on top. It runs `power-on` ($power-on, linear, both) on the
+// cover, `power-static` ($power-static, steps(1, end), forwards) on the
+// static from $power-split, and `power-through` ($power-through, ease-in,
+// both) on the backing from $power-through-at, so the picture fades in
+// behind the static as it dies away.
+@use "sass:list";
+@use "sass:map";
+@use "motion";
+
+// When the line splits, halfway through power-on, and when and for how long
+// the picture fades in behind the static, finishing as it dies away.
+$power-split: motion.$power-on * 0.5;
+$power-through-at: $power-split + 150ms;
+$power-through: motion.$power-static - 150ms;
+
+// Each monitor's line: its color (red, green, blue), and the glow round the
+// first line, a hex color without its #.
+$power-green: (
+  line: (
+    230,
+    255,
+    244,
+  ),
+  glow: "bfffe2",
+);
+$power-cool: (
+  line: (
+    226,
+    240,
+    255,
+  ),
+  glow: "bcdcff",
+);
+
+// The first line: hot and fat in the middle, thin and dim toward the ends,
+// with ragged, wobbling edges, patchy brightness, and a glow, as an unsteady
+// beam draws it. A soft near-white core in a glow of the monitor's tint.
+@function power-beam($glow) {
+  @return url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 12' preserveAspectRatio='none'%3E%3Cfilter id='r' x='-5%' y='-150%' width='110%' height='400%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.09 0.8' numOctaves='2' seed='3' result='w'/%3E%3CfeDisplacementMap in='SourceGraphic' in2='w' scale='3.5' xChannelSelector='R' yChannelSelector='G' result='d'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.035 0.4' numOctaves='3' seed='11' result='s'/%3E%3CfeColorMatrix in='s' type='matrix' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 2.2 0 0 0 -0.55' result='m'/%3E%3CfeComposite in='d' in2='m' operator='in' result='p'/%3E%3CfeGaussianBlur in='p' stdDeviation='0.7'/%3E%3C/filter%3E%3Cfilter id='g' x='-5%' y='-150%' width='110%' height='400%'%3E%3CfeGaussianBlur stdDeviation='2.6'/%3E%3C/filter%3E%3Cpath id='b' d='M0 6 C30 5.8 60 5.3 95 4.9 L120 4.5 L150 4.2 L178 3.4 L200 3 L226 3.6 L250 4.1 L282 4.5 L310 4.8 C345 5.3 375 5.8 400 6 C375 6.2 345 6.6 310 7.1 L282 7.6 L250 7.8 L222 8.5 L200 9 L172 8.4 L150 7.7 L118 7.5 L95 7.1 C60 6.7 30 6.2 0 6Z' fill='%23#{$glow}'/%3E%3Cuse href='%23b' filter='url(%23g)' opacity='0.75'/%3E%3Cuse href='%23b' filter='url(%23r)'/%3E%3Cpath d='M30 6 C110 5.5 160 4.9 200 4.7 C240 4.9 290 5.5 370 6 C290 6.5 240 7.1 200 7.3 C160 7.1 110 6.5 30 6Z' fill='%23f2fbf8' opacity='0.85' filter='url(%23r)'/%3E%3C/svg%3E");
+}
+$power-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.85 0 0 0 0 0.95 0 0 0 0 0.9 0 0 0 1.6 -0.4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
+// How tall the first line is drawn (0 hides it), how far the two lines it
+// splits into have run from the middle, and how bright they are. Registered,
+// so the keyframes can move them.
+@mixin power-on-properties {
+  @property --power-beam {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+  }
+
+  @property --power-open {
+    syntax: "<percentage>";
+    inherits: false;
+    initial-value: 0%;
+  }
+
+  @property --power-glow {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 0;
+  }
+}
+
+@mixin power-on-keyframes {
+  // The line snaps on and flickers while the set warms, then splits, and the
+  // two edges run out to the top and bottom, dimming as they go.
+  @keyframes power-on {
+    0% {
+      --power-beam: 0px;
+      --power-open: 0%;
+      --power-glow: 0;
+    }
+
+    4% {
+      --power-beam: 12px;
+    }
+
+    12% {
+      --power-beam: 6px;
+    }
+
+    20% {
+      --power-beam: 11px;
+    }
+
+    28% {
+      --power-beam: 4px;
+    }
+
+    36% {
+      --power-beam: 10px;
+    }
+
+    49% {
+      --power-beam: 7px;
+      --power-open: 0%;
+      --power-glow: 0;
+    }
+
+    50% {
+      --power-beam: 0px;
+      --power-open: 0%;
+      --power-glow: 1;
+    }
+
+    // The vertical sweep catches up in jerks, slipping back a little after
+    // each, and the edges flare and sag with it.
+    58% {
+      --power-open: 10%;
+      --power-glow: 0.9;
+    }
+
+    61% {
+      --power-open: 8%;
+      --power-glow: 0.55;
+    }
+
+    68% {
+      --power-open: 22%;
+      --power-glow: 1;
+    }
+
+    71% {
+      --power-open: 20%;
+      --power-glow: 0.6;
+    }
+
+    80% {
+      --power-open: 36%;
+      --power-glow: 0.9;
+    }
+
+    83% {
+      --power-open: 34%;
+      --power-glow: 0.5;
+    }
+
+    92% {
+      --power-open: 48%;
+      --power-glow: 0.7;
+    }
+
+    100% {
+      --power-beam: 0px;
+      --power-open: 52%;
+      --power-glow: 0.25;
+    }
+  }
+
+  @keyframes power-through {
+    to {
+      background-color: transparent;
+    }
+  }
+
+  @keyframes power-static {
+    0% {
+      opacity: 0.95;
+      background-position:
+        0 0,
+        0 0;
+    }
+
+    15% {
+      opacity: 0.8;
+      background-position:
+        0 1px,
+        23px 41px;
+    }
+
+    30% {
+      opacity: 0.95;
+      background-position:
+        0 0,
+        51px 13px;
+    }
+
+    45% {
+      opacity: 0.75;
+      background-position:
+        0 2px,
+        9px 30px;
+    }
+
+    60% {
+      opacity: 0.55;
+      background-position:
+        0 0,
+        37px 5px;
+    }
+
+    75% {
+      opacity: 0.3;
+      background-position:
+        0 1px,
+        17px 52px;
+    }
+
+    90%,
+    100% {
+      opacity: 0;
+    }
+  }
+}
+
+// The switched-off screen in $off, with the gap the lines open in it, and
+// the lines drawn over its edges in the monitor's $tint. Before the power-on
+// runs, it is solid $off.
+@mixin power-cover($off, $tint: $power-green) {
+  $top: calc(50% - var(--power-open));
+  $bottom: calc(50% + var(--power-open));
+  $rgb: map.get($tint, line);
+  $r: list.nth($rgb, 1);
+  $g: list.nth($rgb, 2);
+  $b: list.nth($rgb, 3);
+  $bloom: rgb($r $g $b / calc(var(--power-glow) * 0.3));
+  $beam: power-beam(map.get($tint, glow));
+  // Each edge is the first line's ragged beam, thinner as it dims.
+  $edge: 100% calc(var(--power-glow) * 9px) no-repeat;
+
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    $beam center / 100% var(--power-beam) no-repeat,
+    $beam center $top / #{$edge},
+    $beam center $bottom / #{$edge},
+    // The phosphor glowing on behind each edge as it passes.
+    linear-gradient(
+        to bottom,
+        transparent $top,
+        $bloom $top,
+        transparent calc(#{$top} + 14%),
+        transparent calc(#{$bottom} - 14%),
+        $bloom $bottom,
+        transparent $bottom
+      ),
+    linear-gradient(
+      to bottom,
+      $off $top,
+      transparent $top $bottom,
+      $off $bottom
+    );
+  pointer-events: none;
+}
+
+// The static, clear until power-static runs.
+@mixin power-static-layer {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      rgb(0 0 0 / 0.35) 0 1px,
+      transparent 1px 3px
+    ),
+    $power-noise;
+  pointer-events: none;
+}

@@ -18,7 +18,7 @@ test.beforeEach(async ({ page }) => {
 test("the name plate opens the panel over an inert page, and Escape puts focus back", async ({
   page,
 }) => {
-  const launcher = page.getByRole("button", { name: "Ask Janice" });
+  const launcher = page.getByRole("button", { name: "Talk to Janice" });
   await launcher.click();
 
   // The dialog holds only fixed pieces, so its own box is empty: the panel
@@ -37,10 +37,10 @@ test("the name plate opens the panel over an inert page, and Escape puts focus b
   await expect(page.locator("[data-page]")).toHaveJSProperty("inert", false);
 });
 
-test("the same plate reads Close chat while open, and closes the panel", async ({
+test("the same pink button reads Close while open, and closes the panel", async ({
   page,
 }) => {
-  await page.getByRole("button", { name: "Ask Janice" }).click();
+  await page.getByRole("button", { name: "Talk to Janice" }).click();
   const panel = page.getByRole("dialog", { name: "Janice Summers" });
   await expect(page.locator("#chat-panel")).toBeVisible();
 
@@ -48,14 +48,14 @@ test("the same plate reads Close chat while open, and closes the panel", async (
 
   await expect(panel).toBeHidden();
   await expect(page.locator("#chat-panel")).toBeHidden();
-  await expect(page.getByRole("button", { name: "Ask Janice" })).toBeFocused();
+  await expect(page.getByRole("button", { name: "Talk to Janice" })).toBeFocused();
 });
 
 test("a question gets Janice's reply, with the pages she names as links", async ({
   page,
   chatRequests,
 }) => {
-  await page.getByRole("button", { name: "Ask Janice" }).click();
+  await page.getByRole("button", { name: "Talk to Janice" }).click();
   const field = page.getByRole("textbox", { name: "Message Janice" });
 
   await field.fill("Where are the logos?");
@@ -86,7 +86,7 @@ test("a suggested question is asked as if typed, and the suggestions go", async 
   page,
   chatRequests,
 }) => {
-  await page.getByRole("button", { name: "Ask Janice" }).click();
+  await page.getByRole("button", { name: "Talk to Janice" }).click();
   const suggestions = page.getByRole("list", { name: "Suggested questions" });
   await expect(page.locator("#chat-panel [data-frame]")).not.toHaveAttribute("data-pending");
   // The suggestions are buttons inside the conversation.
@@ -111,7 +111,7 @@ test("a refused question and a busy line each get a note, not a blank", async ({
       }),
     { times: 1 },
   );
-  await page.getByRole("button", { name: "Ask Janice" }).click();
+  await page.getByRole("button", { name: "Talk to Janice" }).click();
   const field = page.getByRole("textbox", { name: "Message Janice" });
   const log = page.getByRole("list", { name: "Conversation" });
 
@@ -129,7 +129,7 @@ test("a refused question and a busy line each get a note, not a blank", async ({
 });
 
 test("the open panel, mid-conversation, has no axe violations", async ({ page }) => {
-  await page.getByRole("button", { name: "Ask Janice" }).click();
+  await page.getByRole("button", { name: "Talk to Janice" }).click();
   const field = page.getByRole("textbox", { name: "Message Janice" });
   await field.fill("Where are the logos?");
   await field.press("Enter");

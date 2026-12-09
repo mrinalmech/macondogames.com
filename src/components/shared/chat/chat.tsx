@@ -3,18 +3,33 @@
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import janice from "./janice.webp";
 import monitor from "./portrait-monitor.webp";
+import screen from "./portrait-screen.webp";
+import { ChannelChange } from "@/components/shared/channel-change/channel-change";
 import { useReducedMotion } from "@/lib/reduced-motion";
 import { dockEasing, dockMs } from "./motion";
-import { closedTile, closedTiles, sheetColumns, sheetRows, talkLoop } from "./talk-sheet";
+import {
+  closedTile,
+  closedTiles,
+  sheetColumns,
+  sheetRows,
+  talkLoop,
+} from "./talk-sheet";
 import styles from "./chat.module.scss";
 
 // Janice's portrait monitor, on every page. Closed, it waits in the corner,
-// and its name plate opens the chat. Open, it docks at the top of the comms
-// panel, over the text monitor her replies scroll in, and the plate closes
-// it. The panel's code and pictures load the first time it opens.
+// and the pink TALK button on its name plate opens the chat. Open, it docks
+// at the top of the comms panel, over the text monitor her replies scroll in,
+// and the same button, now CLOSE, closes it. The panel's code and pictures
+// load the first time it opens.
 
 const loadPanel = () => import("./panel/panel").then((module) => module.Panel);
 const Panel = dynamic(loadPanel, { ssr: false });
@@ -41,7 +56,8 @@ function useMouth(talking: boolean) {
     if (reduced || (!talking && !playing)) return;
     const timer = window.setInterval(() => {
       setStep((current) => {
-        if (!talkingNow.current && closedTiles.includes(talkLoop[current])) return -1;
+        if (!talkingNow.current && closedTiles.includes(talkLoop[current]))
+          return -1;
         const next = current + 1;
         if (next < talkLoop.length) return next;
         return talkingNow.current ? 0 : -1;
@@ -80,8 +96,8 @@ export function Chat() {
   // Where the portrait was drawn when the chat last opened or closed. It
   // moves on from there, even from partway through a move.
   const from = useRef<DOMRect | null>(null);
-  // Set when the chat closes from the keyboard or the plate, so focus lands
-  // back on the plate.
+  // Set when the chat closes from the keyboard or the button, so focus lands
+  // back on the button.
   const restore = useRef(false);
 
   const move = useCallback((next: boolean) => {
@@ -99,7 +115,8 @@ export function Chat() {
     if (!open) return;
     const chat = root.current;
     const blocked = [...document.body.children].filter(
-      (node): node is HTMLElement => node instanceof HTMLElement && !node.contains(chat),
+      (node): node is HTMLElement =>
+        node instanceof HTMLElement && !node.contains(chat),
     );
     for (const node of blocked) node.inert = true;
     const gap = window.innerWidth - document.documentElement.clientWidth;
@@ -162,25 +179,26 @@ export function Chat() {
       // axe's aria-dialog-name check, in chat.spec.ts.
       aria-label={open ? "Janice Summers" : undefined}
     >
-      {open ? (
-        <h2 className="sr-only">
-          Janice Summers
-        </h2>
-      ) : null}
-      <div ref={portrait} className={styles.portrait} data-frame="" suppressHydrationWarning>
+      {open ? <h2 className="sr-only">Janice Summers</h2> : null}
+      <div
+        ref={portrait}
+        className={styles.portrait}
+        data-frame=""
+        suppressHydrationWarning
+      >
         {/* Line art: at the default quality the outlines smear into blocks.
             The portrait is in view on every page, so its pictures load at
             once, behind the page's own: a lazy load could make the frame
             wait long enough to fade in. */}
         <Image
-          src={monitor}
+          src={screen}
           alt=""
           sizes={portraitSizes}
           quality={90}
           loading="eager"
           fetchPriority="low"
           data-part=""
-          className={styles.monitor}
+          className={styles.screen}
         />
         <div className={styles.view}>
           <div className={styles.face}>
@@ -203,11 +221,27 @@ export function Chat() {
             />
           </div>
         </div>
+        {/* The screen's sign-on effects, over Janice and under the frame. */}
+        <div className={styles.glass} />
+        {/* The frame, over the screen, with the screen cut out of it. */}
+        <Image
+          src={monitor}
+          alt=""
+          sizes={portraitSizes}
+          quality={90}
+          loading="eager"
+          fetchPriority="low"
+          data-part=""
+          className={styles.monitor}
+        />
         <button
           ref={plate}
           type="button"
           className={styles.plate}
           aria-expanded={open}
+          // The name starts with the button's word, so a voice command that
+          // reads the button still finds it, and goes on to say whom and what.
+          aria-label={open ? "Close chat" : "Talk to Janice"}
           onClick={() => {
             if (open) {
               close();
@@ -221,11 +255,18 @@ export function Chat() {
           onPointerEnter={() => void loadPanel()}
           onFocus={() => void loadPanel()}
         >
-          {open ? "Close chat" : "Ask Janice"}
+          <span className={styles.word}>{open ? "Close" : "Talk"}</span>
         </button>
       </div>
+      {/* The page's channel change, over her monitor too. */}
+      <ChannelChange className={styles.roll} />
       {mounted ? (
-        <Panel open={open} onClose={close} returnFocus={returnFocus} onTalking={setTalking} />
+        <Panel
+          open={open}
+          onClose={close}
+          returnFocus={returnFocus}
+          onTalking={setTalking}
+        />
       ) : null}
     </div>
   );

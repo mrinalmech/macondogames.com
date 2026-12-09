@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { StatusTitle } from "@/components/shared/status-title/status-title";
 import styles from "./status-page.module.scss";
 
 export const metadata: Metadata = {
@@ -13,10 +14,11 @@ export default function NotFound() {
     <main className="flex flex-1 flex-col">
       <article className={styles.page} data-floor>
         <div className={styles.inner}>
-          <h1 className={styles.heading}>404: Page not found</h1>
+          <StatusTitle text="404" meaning="Page not found" />
+          <p className={styles.tagline}>No signal on this channel</p>
           <p className={styles.copy}>That page is not here. It may have moved, or the link may be wrong.</p>
-          <p className={styles.copy}>
-            <Link href="/" className={styles.link}>
+          <p className={styles.actions}>
+            <Link href="/" className={styles.button}>
               Back to the home page
             </Link>
           </p>

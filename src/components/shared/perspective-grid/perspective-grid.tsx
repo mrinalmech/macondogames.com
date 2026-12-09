@@ -3,7 +3,6 @@
 import { usePathname } from "next/navigation";
 import { useLayoutEffect, useRef } from "react";
 import styles from "./perspective-grid.module.scss";
-import { prefersReducedMotion } from "@/lib/reduced-motion";
 
 const gap = 56;
 const ns = "http://www.w3.org/2000/svg";
@@ -216,7 +215,6 @@ export function PerspectiveGrid() {
 
     let pixels: ImageData | null = null;
     let frame = 0;
-    const reduceMotion = prefersReducedMotion();
 
     if (!hero || !img) return;
 
@@ -225,7 +223,8 @@ export function PerspectiveGrid() {
     const reveal = () => {
       if (!fadingHere || faded.current) return;
       const intro = hero.getAttribute("data-intro");
-      if (intro === "play" || (reduceMotion && intro === "copy")) fadeIn();
+      // With the wordmark and the copy (and Janice's monitor).
+      if (intro === "copy" || intro === "play") fadeIn();
     };
 
     const introObserver = new MutationObserver(reveal);

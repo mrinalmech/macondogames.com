@@ -4,7 +4,11 @@ import Image, { getImageProps } from "next/image";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { flushSync, preload } from "react-dom";
 import { HeldFrames } from "@/components/shared/held-frames/held-frames";
-import { heroHoldCeilingMs, heroPhoneHoldCeilingMs, heroPhoneQuery } from "@/lib/first-paint/hero-opening";
+import {
+  heroHoldCeilingMs,
+  heroPhoneHoldCeilingMs,
+  heroPhoneQuery,
+} from "@/lib/first-paint/hero-opening";
 import { pitchLines } from "@/lib/game-copy";
 import { site } from "@/lib/site";
 import l1 from "./l1.png";
@@ -65,8 +69,13 @@ function whenFaded(element: HTMLElement) {
     };
 
     element.addEventListener("transitionend", onEnd);
-    const duration = Number.parseFloat(getComputedStyle(element).transitionDuration);
-    const timer = window.setTimeout(finish, (Number.isFinite(duration) ? duration : 0.8) * 1000 + 80);
+    const duration = Number.parseFloat(
+      getComputedStyle(element).transitionDuration,
+    );
+    const timer = window.setTimeout(
+      finish,
+      (Number.isFinite(duration) ? duration : 0.8) * 1000 + 80,
+    );
   });
 }
 
@@ -85,19 +94,41 @@ const narrowBezel = "(max-width: 1079px)";
 const wideBezel = "(min-width: 1080px)";
 
 function Bezel() {
-  const { props: wide } = getImageProps({ src: monitor, alt: "", sizes: bezelSizes, loading: "eager" });
+  const { props: wide } = getImageProps({
+    src: monitor,
+    alt: "",
+    sizes: bezelSizes,
+    loading: "eager",
+  });
   const {
     props: { srcSet: narrow, src: narrowSrc },
   } = getImageProps({ src: monitorNarrow, alt: "", sizes: bezelSizes });
   // Each width preloads only its own copy. next/image's preload prop has no
   // media query, so it would fetch both.
-  preload(wide.src, { as: "image", imageSrcSet: wide.srcSet, imageSizes: bezelSizes, media: wideBezel });
-  preload(narrowSrc, { as: "image", imageSrcSet: narrow, imageSizes: bezelSizes, media: narrowBezel });
+  preload(wide.src, {
+    as: "image",
+    imageSrcSet: wide.srcSet,
+    imageSizes: bezelSizes,
+    media: wideBezel,
+  });
+  preload(narrowSrc, {
+    as: "image",
+    imageSrcSet: narrow,
+    imageSizes: bezelSizes,
+    media: narrowBezel,
+  });
 
   return (
     <picture className={styles.picture}>
       <source media={narrowBezel} srcSet={narrow} sizes={bezelSizes} />
-      <img {...wide} alt="" data-bezel="" data-first-frame="" data-part="" className={styles.bezel} />
+      <img
+        {...wide}
+        alt=""
+        data-bezel=""
+        data-first-frame=""
+        data-part=""
+        className={styles.bezel}
+      />
     </picture>
   );
 }
@@ -116,7 +147,11 @@ const logoSizes =
 // gradient). It is painted at its own 748px, so one file serves every screen.
 // A browser without AVIF gets the optimized picture.
 function Shade() {
-  const { props } = getImageProps({ src: wallshade, alt: "", loading: "eager" });
+  const { props } = getImageProps({
+    src: wallshade,
+    alt: "",
+    loading: "eager",
+  });
   return (
     <picture className={styles.picture}>
       <source type="image/avif" srcSet={wallshadeAvif.src} />
@@ -148,28 +183,40 @@ export function Hero() {
     // heroOpeningScript (src/lib/first-paint/hero-opening.ts) may have started the
     // opening before hydration. Carry on from the phase it reached.
     const reached = scene.parentElement?.getAttribute("data-intro");
-    if (phase.current === "hold" && (reached === "scene" || reached === "copy")) {
+    if (
+      phase.current === "hold" &&
+      (reached === "scene" || reached === "copy")
+    ) {
       advance(reached);
     }
 
     let cancelled = false;
     const ceiling = holdCeiling(
-      window.matchMedia(heroPhoneQuery).matches ? heroPhoneHoldCeilingMs : heroHoldCeilingMs,
+      window.matchMedia(heroPhoneQuery).matches
+        ? heroPhoneHoldCeilingMs
+        : heroHoldCeilingMs,
     );
     // The visible frame is the shade, the lights, the bezel, and the opening
     // shot. The wordmark catches up during the scene fade. The reel and the
     // shine frames mount at "play", which is when they become visible.
-    const firstFrame = [...scene.querySelectorAll<HTMLImageElement>("img[data-first-frame]")];
+    const firstFrame = [
+      ...scene.querySelectorAll<HTMLImageElement>("img[data-first-frame]"),
+    ];
     const wordmark = copy.querySelector<HTMLImageElement>("img[data-wordmark]");
 
     (async () => {
       if (phase.current === "hold") {
-        await Promise.race([Promise.all(firstFrame.map(whenImageReady)), ceiling.promise]);
+        await Promise.race([
+          Promise.all(firstFrame.map(whenImageReady)),
+          ceiling.promise,
+        ]);
         ceiling.clear();
         if (cancelled) return;
       }
 
-      const wordmarkReady = wordmark ? whenImageReady(wordmark) : Promise.resolve();
+      const wordmarkReady = wordmark
+        ? whenImageReady(wordmark)
+        : Promise.resolve();
 
       if (prefersReducedMotion()) {
         if (phase.current !== "copy") flushSync(() => advance("copy"));
@@ -183,7 +230,9 @@ export function Hero() {
       } else if (phase.current === "scene") {
         // The opening script started the fade before hydration. Wait out
         // whatever is left of it.
-        const fading = scene.getAnimations().map((fade) => fade.finished.catch(() => undefined));
+        const fading = scene
+          .getAnimations()
+          .map((fade) => fade.finished.catch(() => undefined));
         await Promise.all([...fading, wordmarkReady]);
         if (cancelled) return;
       }
@@ -213,7 +262,13 @@ export function Hero() {
     >
       <div ref={sceneRef} className={styles.scene}>
         <Shade />
-        <Image src={l2} alt="" loading="eager" data-first-frame="" className={styles.l2} />
+        <Image
+          src={l2}
+          alt=""
+          loading="eager"
+          data-first-frame=""
+          className={styles.l2}
+        />
         <Image
           src={l2}
           alt=""
@@ -221,7 +276,13 @@ export function Hero() {
           data-first-frame=""
           className={`${styles.l2} ${styles.flip}`}
         />
-        <Image src={l1} alt="" loading="eager" data-first-frame="" className={styles.l1} />
+        <Image
+          src={l1}
+          alt=""
+          loading="eager"
+          data-first-frame=""
+          className={styles.l1}
+        />
         <Image
           src={l1}
           alt=""
@@ -255,6 +316,8 @@ export function Hero() {
                   />
                 ))
               : null}
+            {/* The screen powering on with the opening (hero.module.scss). */}
+            <div className={styles.power} data-power="" />
           </div>
           <Bezel />
         </div>
