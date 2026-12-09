@@ -21,7 +21,10 @@ const client = createClient({
 const live = defineLive({
   client,
   serverToken: token,
-  browserToken: token,
+  // The site never enters draft mode, so the browser never needs to read
+  // drafts. With the token here, a draft-mode route added later would hand
+  // it to every visitor.
+  browserToken: false,
   strict: true,
 });
 

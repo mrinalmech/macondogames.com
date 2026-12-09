@@ -2,15 +2,17 @@ import Anthropic from "@anthropic-ai/sdk";
 import { type ChatEnd, type ChatEvent, encodeEvent } from "@/lib/chat/events";
 import { loadCorpus } from "@/lib/chat/load-corpus";
 import { replyParams } from "@/lib/chat/params";
-import { createRateLimit } from "@/lib/chat/rate-limit";
 import { readChatRequest } from "@/lib/chat/request";
+import { clientIp } from "@/lib/client-ip";
+import { createRateLimit } from "@/lib/rate-limit";
+import { readBody } from "@/lib/read-body";
 import { recaptchaActions } from "@/lib/recaptcha";
 import { passesRecaptcha } from "@/lib/verify-recaptcha";
 
 // Janice answers here. The panel posts the conversation, and her reply
 // streams back as it is written (lib/chat/events.ts).
 
-// Messages per visitor address, per task. See lib/chat/rate-limit.ts.
+// Messages per visitor address, per task. See lib/rate-limit.ts.
 const allow = createRateLimit({ limit: 20, windowMs: 10 * 60 * 1000 });
 // A real conversation is a few kilobytes.
 const bodyMax = 64 * 1024;
@@ -31,10 +33,6 @@ let client: Anthropic | undefined;
 
 function hasCredentials() {
   return Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);
-}
-
-function clientIp(request: Request) {
-  return (request.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
 }
 
 function streamOf(write: (send: (text: string) => void) => Promise<ChatEnd>, onCancel?: () => void) {
@@ -72,13 +70,12 @@ function endOf(stopReason: string | null): ChatEnd {
 }
 
 export async function POST(request: Request) {
-  if (Number(request.headers.get("content-length") ?? 0) > bodyMax) {
-    return Response.json({ error: "Too long." }, { status: 413 });
-  }
+  const text = await readBody(request, bodyMax);
+  if (text === null) return Response.json({ error: "Too long." }, { status: 413 });
 
   let body: unknown;
   try {
-    body = await request.json();
+    body = JSON.parse(text);
   } catch {
     return Response.json({ error: "Not JSON." }, { status: 400 });
   }
@@ -87,7 +84,7 @@ export async function POST(request: Request) {
   if (!read.ok) return Response.json({ error: read.error }, { status: 400 });
   const { messages, token } = read.request;
 
-  if (!allow(clientIp(request))) {
+  if (!allow(clientIp(request.headers) || "unknown")) {
     return Response.json({ error: "Too many messages." }, { status: 429 });
   }
 

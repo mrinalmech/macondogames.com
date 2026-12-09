@@ -10,8 +10,10 @@ export type ChatRequest = {
 
 // What the visitor can type in one message. The panel's field stops here.
 export const messageMax = 500;
-// Janice's own replies come back in the history. They stay well under this.
-const replyMax = 6000;
+// Janice's own replies come back in the history. Hers are capped at
+// replyTokens (about 4,000 characters), and this leaves a margin. The visitor's
+// browser sends them, so a longer one is made up and would only pad the bill.
+export const replyMax = 5000;
 // The longest conversation the panel sends. Past this, its oldest turns stay
 // on screen but are not sent.
 export const historyMax = 12;

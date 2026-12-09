@@ -1,12 +1,8 @@
 import { headers } from "next/headers";
+import { clientIp } from "./client-ip";
 import { type RecaptchaAction, recaptchaMinScore } from "./recaptcha";
 
 const verifyUrl = "https://www.google.com/recaptcha/api/siteverify";
-
-async function clientIp() {
-  const forwarded = (await headers()).get("x-forwarded-for") ?? "";
-  return forwarded.split(",")[0].trim();
-}
 
 // True when Google scores the token as a person, for the form named by action.
 export async function passesRecaptcha(token: string, action: RecaptchaAction) {
@@ -21,7 +17,7 @@ export async function passesRecaptcha(token: string, action: RecaptchaAction) {
   if (!token) return false;
 
   const body = new URLSearchParams({ secret, response: token });
-  const ip = await clientIp();
+  const ip = clientIp(await headers());
   if (ip) body.set("remoteip", ip);
 
   try {

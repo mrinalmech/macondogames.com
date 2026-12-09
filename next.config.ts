@@ -92,6 +92,8 @@ const nextConfig: NextConfig = {
   // from such elements, so dev showed a black strip the live site lacks.
   // Compile and runtime errors still show.
   devIndicators: false,
+  // No need to tell every visitor which framework serves the site.
+  poweredByHeader: false,
   async headers() {
     return [
       {
