@@ -6,6 +6,7 @@ import { BlogTitle } from "@/components/blog/blog-title/blog-title";
 import { Feed } from "@/components/shared/feed/feed";
 import { Holder } from "@/components/shared/holder/holder";
 import { JsonLd } from "@/components/shared/json-ld/json-ld";
+import { site } from "@/lib/site";
 import { blogPosting, graph, organization } from "@/lib/structured-data";
 import { loadPost, loadPostSlugs } from "@/sanity/lib/posts";
 import styles from "@/app/(site)/blog/blog-shell.module.scss";
@@ -30,9 +31,36 @@ export async function generateMetadata({
 
   if (!post) return { title: "Blog" };
 
+  const description = post.excerpt ?? undefined;
+  const cover = post.cover?.asset?.url;
+
   return {
     title: post.title,
-    description: post.excerpt ?? undefined,
+    description,
+    // This replaces the layout's openGraph whole, so it repeats the site's
+    // fields. Without a cover the layout's share picture stays.
+    openGraph: {
+      type: "article",
+      siteName: site.name,
+      locale: "en_US",
+      title: post.title,
+      description,
+      url: `/blog/${post.slug}`,
+      publishedTime: post.publishedAt,
+      modifiedTime: post.updatedAt ?? undefined,
+      ...(cover && {
+        // Sanity's CDN crops to the size every network shows, as a JPEG, so a
+        // GIF cover shares its first frame.
+        images: [
+          {
+            url: `${cover}?w=1200&h=630&fit=crop&fm=jpg`,
+            width: 1200,
+            height: 630,
+            alt: post.cover?.alt ?? "",
+          },
+        ],
+      }),
+    },
   };
 }
 

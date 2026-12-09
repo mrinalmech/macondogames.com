@@ -1,0 +1,41 @@
+name: Back up Sanity
+
+# Local dev and every script write to the same dataset as the live site, and
+# Sanity keeps no history past its plan's limit. This saves the published
+# documents every day, so a bad edit or script can be undone with
+# `npx sanity dataset import <file> production --replace`.
+#
+# The repository is public, and so are its artifacts to anyone signed in to
+# GitHub. So the export leaves out drafts, which may be unannounced, and the
+# asset files, which Sanity keeps after a document is deleted. Asset
+# references stay as they are (--raw), so a restored post finds its pictures.
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Export the published documents
+        env:
+          SANITY_AUTH_TOKEN: ${{ secrets.SANITY_API_READ_TOKEN }}
+        run: npx sanity dataset export production "sanity-$(date -u +%F).tar.gz" --raw --no-drafts
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: sanity-backup
+          path: sanity-*.tar.gz
+          retention-days: 90
+          if-no-files-found: error

@@ -27,7 +27,18 @@
   @include reading-copy(1.45);
 }
 
-.link {
+// The error page's retry is a button that looks like the 404's link.
+.button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.link,
+.button {
   color: $signal;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;

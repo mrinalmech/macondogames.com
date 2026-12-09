@@ -53,8 +53,7 @@ test.describe("content security policy", () => {
   }
 
   test.beforeEach(async ({ page }) => {
-    // The policy is Report-Only, so nothing is blocked. The browser still
-    // fires this event for everything the policy would block.
+    // The browser fires this event for everything the policy blocks.
     await page.addInitScript(() => {
       const seen: string[] = [];
       (window as unknown as { __csp: string[] }).__csp = seen;
@@ -78,11 +77,14 @@ test.describe("content security policy", () => {
 
   test("the policy header is sent on pages but not on the Studio", async ({ request }) => {
     const site = await request.get("/");
-    expect(site.headers()["content-security-policy-report-only"]).toContain("default-src 'self'");
+    expect(site.headers()["content-security-policy"]).toContain("default-src 'self'");
+    expect(site.headers()["content-security-policy-report-only"]).toBeUndefined();
     expect(site.headers()["x-frame-options"]).toBe("DENY");
+    expect(site.headers()["cross-origin-opener-policy"]).toBe("same-origin");
 
     const studio = await request.get("/admin");
-    expect(studio.headers()["content-security-policy-report-only"]).toBeUndefined();
+    // The Studio's sign-in may open a provider's window and wait for its reply.
+    expect(studio.headers()["cross-origin-opener-policy"]).toBeUndefined();
     expect(studio.headers()["content-security-policy"]).toBe(
       "object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
     );
@@ -157,6 +159,33 @@ test.describe("pages and links", () => {
       const title = page.getByRole("main").getByRole("heading", { level: 2 }).first();
       expect(post?.headline, path).toBe((await title.textContent())?.trim());
       expect(post?.url, path).toBe(`https://macondogames.com${path}`);
+    }
+  });
+
+  // Discord, X, Steam, and the rest show this picture when a link is shared.
+  test("every page in the sitemap shares a picture that loads", async ({ page, request }) => {
+    const pictures = new Set<string>();
+
+    for (const path of await sitemapPaths(page)) {
+      await page.goto(path);
+      const image = page.locator('meta[property="og:image"]');
+      await expect(image, path).toHaveCount(1);
+      await expect(page.locator('meta[name="twitter:card"]'), path).toHaveAttribute(
+        "content",
+        "summary_large_image",
+      );
+      const url = await image.getAttribute("content");
+      expect(url, path).toMatch(/^https:\/\//);
+      pictures.add(url!);
+    }
+
+    // The site's own picture names the live host, so fetch it from this server.
+    for (const url of pictures) {
+      const { origin, pathname, search } = new URL(url);
+      const target = origin === "https://macondogames.com" ? pathname + search : url;
+      const response = await request.get(target);
+      expect(response.status(), url).toBe(200);
+      expect(response.headers()["content-type"], url).toMatch(/^image\/jpeg/);
     }
   });
 

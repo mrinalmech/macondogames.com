@@ -19,9 +19,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      # Fails on a critical advisory in what ships. The lower ones today come
+      # from Sanity's CLI tooling and wait for Dependabot.
+      - run: npm audit --audit-level=critical --omit=dev
       - run: npm run lint -- --max-warnings 0
       - run: npm run typecheck
       - run: npm test
@@ -34,7 +37,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium firefox
@@ -49,3 +52,18 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 14
+      # The performance budget in lighthouserc.cjs, on the build above.
+      - name: Lighthouse budget
+        env:
+          SANITY_API_READ_TOKEN: ${{ secrets.SANITY_API_READ_TOKEN }}
+        run: |
+          npx next start -p 3200 &
+          npx wait-on@8 -t 60000 http://localhost:3200/
+          npx @lhci/cli@0.16.1 autorun
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: lighthouse-report
+          path: lighthouse-report/
+          retention-days: 14
+          if-no-files-found: ignore

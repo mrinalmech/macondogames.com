@@ -40,10 +40,11 @@ jobs:
             --build-arg NEXT_PUBLIC_RECAPTCHA_SITE_KEY="$RECAPTCHA_SITE_KEY" \
             --build-arg NEXT_PUBLIC_GA_ID="$GA_ID" \
             -t "$IMAGE:${{ github.sha }}" \
-            -t "$IMAGE:latest" \
             .
+          # Tagged only by commit, which is what the service runs. The ECR
+          # repository can then make tags immutable, and an earlier image
+          # stays redeployable by its SHA.
           docker push "$IMAGE:${{ github.sha }}"
-          docker push "$IMAGE:latest"
 
       - name: Roll out the service
         env:
@@ -66,7 +67,9 @@ jobs:
               --arg revalidate "$REVALIDATE_SECRET" \
               --arg instagram "$INSTAGRAM_ACCESS_TOKEN" \
               --arg recaptcha "$RECAPTCHA_SECRET_KEY" \
-              --arg contact "$CONTACT_TO"               --arg kitKey "$KIT_API_KEY"               --arg kitForm "$KIT_FORM_ID" \
+              --arg contact "$CONTACT_TO" \
+              --arg kitKey "$KIT_API_KEY" \
+              --arg kitForm "$KIT_FORM_ID" \
               --arg anthropic "$ANTHROPIC_API_KEY" \
               '{image:$image,containerPort:3000,environment:[{name:"SANITY_API_READ_TOKEN",value:$token},{name:"REVALIDATE_SECRET",value:$revalidate},{name:"INSTAGRAM_ACCESS_TOKEN",value:$instagram},{name:"RECAPTCHA_SECRET_KEY",value:$recaptcha},{name:"CONTACT_TO",value:$contact},{name:"KIT_API_KEY",value:$kitKey},{name:"KIT_FORM_ID",value:$kitForm},{name:"ANTHROPIC_API_KEY",value:$anthropic}]}')"
 

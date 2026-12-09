@@ -14,12 +14,14 @@ The Macondo Games site: Next.js 16 (App Router, `cacheComponents`), Sass modules
 
 - `src/app/(site)` is the public site: home, press, blog, contact, privacy. `src/app/(studio)` serves Sanity Studio at `/admin`.
 - Blog posts come from Sanity through `src/sanity/lib/posts.ts`. Reads are cached with the `"sanity"` tag. Publishing from the Studio clears it through `bustSanityCache`, a server action anyone could call, so it clears only when the published dataset has changed since its last clear. `<SanityLive>` in the blog layout refreshes the rest. Only the blog routes read Sanity, so only they mount it.
-- Security headers and the Content Security Policy are set in `headers()` in `next.config.ts`. A third-party script, frame, or connection needs its host added there. Violations are posted to `/api/csp-report` and logged.
+- Security headers and the Content Security Policy are set in `headers()` in `next.config.ts`. A third-party script, frame, or connection needs its host added there. Violations are posted to `/api/csp-report` and logged. `public/.well-known/security.txt` tells people where to report a security problem; renew its `Expires` before 2027-12-01.
 - The home page, the press page, and each blog post carry Schema.org JSON-LD for search engines and AI answer tools: the studio, Global Steel, and the post. `src/lib/structured-data.ts` builds it from the facts the pages show (`site.ts`, the press assets, the post), so change a fact there and both follow.
 - The Steam and Instagram feed (in the blog tube and on the home page) is `src/components/shared/feed/load-feed.ts`. It has its own one-minute cache.
 - Janice Summers, the game's handler, answers visitors in a chat panel on every page (`src/components/shared/chat`). `/api/chat` streams her reply from Claude Haiku 5.5. She knows only the knowledge pack: the site's facts and copy, and the text of every post (`src/lib/chat/corpus.ts`). The pack is cached with the `"sanity"` tag, so a Studio publish rebuilds it, and the API caches it for an hour, so it must not change between requests. Her voice and rules are in `src/lib/chat/janice.ts`. Past 100K tokens of prompt Haiku costs five times as much; the route warns at 85K. The panel's art is cut from `art/chat` by `node scripts/chat-art.mts`.
 - `npm run dev` and `npm run build` regenerate `src/lib/static-routes.ts` before starting Next. Run them through npm, not `next` directly.
-- Deploys go from `main` through `.github/workflows/deploy.yml` to a Docker image on AWS ECS.
+- Deploys go from `main` through `.github/workflows/deploy.yml` to a Docker image on AWS ECS, tagged only by commit. The Node base image is pinned by digest, and Dependabot updates it, the npm packages, and the actions monthly. `/api/health` answers without touching Sanity or any outside service, for the load balancer's health check.
+- `.github/workflows/backup.yml` exports the published Sanity documents every day and keeps 90 days as workflow artifacts. The repository is public, so the export leaves out drafts and asset files. Restore with `npx sanity dataset import <file> production --replace`.
+- Every page shares `src/app/(site)/opengraph-image.jpg` on Discord, X, Steam, and the rest, and a post shares its cover. `node scripts/share-image.mts` builds the picture from the press art.
 - CloudFront (Free plan, distribution `E135PAOCHQMLKH`) sits in front of the ECS load balancer for `macondogames.com`, `www`, and `blog`. Pages and the API are never cached there (`CachingDisabled`). `/_next/static/*` is cached for good (`CachingOptimized`), and `/_next/image*` follows the server's cache lifetime per address and `Accept` (`Amplify-ImageOptimization`). Every behavior forwards the viewer's `Host` (`AllViewer`), which the load balancer and the redirects in `proxy.ts` need. A new host or path for the site needs that policy too. The WAF runs in monitor mode.
 
 Environment variables, kept in `.env.local` locally:
@@ -33,7 +35,7 @@ Environment variables, kept in `.env.local` locally:
 - `KIT_API_KEY` and `KIT_FORM_ID` sign people up for studio news in Kit, from the home page banner and the contact form's checkbox (`src/lib/newsletter.ts`). The Kit form is double opt-in, so Kit sends the confirmation email, keeps the list, and handles unsubscribes. Issues are written and sent in Kit. Deploys take the key from the `KIT_API_KEY` repository secret and the form ID from the `KIT_FORM_ID` repository variable. Locally, without them, a sign-up is accepted but only logged. In production, a missing one makes every sign-up fail.
 - `ANTHROPIC_API_KEY` lets Janice answer. Deploys take it from the `ANTHROPIC_API_KEY` repository secret. Locally, without it (or an `ANTHROPIC_AUTH_TOKEN`), she replies that comms are offline and gives the knowledge pack's size, without calling the model. In production, a missing key makes every message fail with a note to use the contact form. The chat shares the reCAPTCHA keys with the forms, and limits each address to 20 messages in 10 minutes per server task. The address comes from `src/lib/guard/client-ip.ts`, which skips whatever the visitor wrote into `X-Forwarded-For`.
 
-Local dev reads and writes the same `production` dataset as the live site.
+Local dev reads and writes the same `production` dataset as the live site, unless `NEXT_PUBLIC_SANITY_DATASET` in `.env.local` names a copy (`npx sanity dataset copy production development`). A publish to a copy does not clear the live site's cache.
 
 ## Component layout
 
@@ -217,7 +219,7 @@ Text has to survive wider letter, word, and line spacing set by the reader. Do n
 
 An overlay such as the mobile menu makes the page behind it `inert`. Escape closes it and returns focus to the control that opened it. The skip link sits above the header (`z-[80]` over the header's `z-[70]`) so it shows when it has focus.
 
-A URL that matches no route goes through `src/app/(site)/[...missing]/page.tsx` to `not-found.tsx`, so the 404 keeps the site layout, `lang`, and a `main`. The site and the Studio have separate root layouts, so without the catch-all Next serves a bare 404.
+A URL that matches no route goes through `src/app/(site)/[...missing]/page.tsx` to `not-found.tsx`, so the 404 keeps the site layout, `lang`, and a `main`. The site and the Studio have separate root layouts, so without the catch-all Next serves a bare 404. A page that throws gets `src/app/(site)/error.tsx`, in the same layout, and an error in a root layout gets `src/app/global-error.tsx`. The 404 and the error page share `status-page.module.scss`.
 
 Alt text describes what the picture shows, in one short sentence. It never repeats the caption, which a screen reader already reads. This holds for alt text written in the Sanity Studio as well. A decorative picture takes `alt=""`.
 
@@ -242,7 +244,7 @@ In Claude Code, a hook in `.claude/settings.json` runs eslint on each file Claud
 
 ## Testing
 
-`npm test` runs the unit tests (Vitest). `npm run test:e2e` runs the end-to-end tests (Playwright). `npm run typecheck` generates the route types and runs `tsc`. The Test workflow runs all of them, with lint, on every pull request.
+`npm test` runs the unit tests (Vitest). `npm run test:e2e` runs the end-to-end tests (Playwright). `npm run typecheck` generates the route types and runs `tsc`. The Test workflow runs all of them, with lint and `npm audit` (critical advisories fail it), on every pull request. After the end-to-end tests it checks the Lighthouse budget in `lighthouserc.cjs` against the same build: the JavaScript a page loads must stay under 300 KB compressed. Raise the budget only on purpose.
 
 Test features, not lines. A test exists because a visitor, an editor, or a crawler would notice the thing it guards breaking. Do not write a test to raise coverage, and do not snapshot markup or test static copy.
 
