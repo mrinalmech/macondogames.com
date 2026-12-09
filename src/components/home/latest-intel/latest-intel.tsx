@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { ChromeLetters } from "@/components/shared/chrome-letters/chrome-letters";
 import chrome from "@/components/shared/chrome-letters/chrome-letters.module.scss";
 import { Feed } from "@/components/shared/feed/feed";
@@ -55,8 +56,10 @@ export async function LatestIntel() {
             </ul>
           ) : null}
           <Holder aside>
-            {/* Loaded once per visit in the browser, then kept up to date. */}
-            <Feed />
+            {/* The feed refreshes on its own, outside the page cache. */}
+            <Suspense fallback={null}>
+              <Feed />
+            </Suspense>
           </Holder>
         </div>
       </div>

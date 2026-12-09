@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { Article } from "@/components/blog/article/article";
 import { BlogTitle } from "@/components/blog/blog-title/blog-title";
@@ -83,8 +84,10 @@ export default async function BlogPostPage({
           <div className={styles.layout}>
             <Article post={post} />
             <Holder preload className={styles.tube}>
-              {/* Loaded once per visit in the browser, then kept up to date. */}
-              <Feed />
+              {/* The feed refreshes on its own, outside the page cache. */}
+              <Suspense fallback={null}>
+                <Feed />
+              </Suspense>
             </Holder>
           </div>
         </div>
