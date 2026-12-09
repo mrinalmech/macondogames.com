@@ -87,8 +87,10 @@ const securityHeaders = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
   // frame-ancestors covers this in current browsers. Older ones read only this.
   { key: "X-Frame-Options", value: "DENY" },
-  // A year, apex only. Subdomains are left out until each one is known to serve HTTPS.
-  ...(isDev ? [] : [{ key: "Strict-Transport-Security", value: "max-age=31536000" }]),
+  // A year, subdomains included. Every web name (www, blog) is on CloudFront
+  // over HTTPS, and the other records are mail and certificate checks. A new
+  // subdomain must serve HTTPS, or browsers that know this header refuse it.
+  ...(isDev ? [] : [{ key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" }]),
 ];
 
 const nextConfig: NextConfig = {
