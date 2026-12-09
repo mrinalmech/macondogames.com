@@ -21,6 +21,16 @@ updates:
     groups:
       npm:
         update-types: ["minor", "patch"]
+    ignore:
+      # The types for the Node the site runs on. A new major describes APIs
+      # Node 22 lacks, so it moves with .nvmrc and the Dockerfile, by hand.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # eslint-config-next accepts TypeScript below 6.1 (16.5.1 says
+      # ">=4.8.4 <6.1.0"), so npm ci fails on anything newer. Widen this
+      # when a Next release raises that range.
+      - dependency-name: typescript
+        versions: [">=6.1.0"]
     # Security fixes, once Dependabot security updates are on in the
     # repository settings, open their own PRs straight away.
 

@@ -57,8 +57,12 @@ jobs:
           KIT_FORM_ID: ${{ vars.KIT_FORM_ID }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           IMAGE: ${{ steps.ecr.outputs.registry }}/macondogames:${{ github.sha }}
+        # The command answers with the service's whole configuration, secret
+        # values included. GitHub masks them only where they match a secret
+        # exactly, so print just the service's address.
         run: |
           aws ecs update-express-gateway-service \
+            --query "service.serviceArn" --output text \
             --region ap-south-1 \
             --service-arn arn:aws:ecs:ap-south-1:761097097259:service/default/macondogames \
             --primary-container "$(jq -n \
