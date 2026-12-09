@@ -7,10 +7,13 @@ import housingTop from "./housing-top.png";
 import monitor from "./monitor.png";
 import styles from "./monitor.module.scss";
 
-// The blog column. A narrower monitor passes the width it paints.
+// The blog column. It is the whole row up to 52rem, then the tube joins it
+// at 64rem, and it grows back to 52rem by 75rem. A narrower monitor passes
+// the width it paints.
 const columnSizes = {
-  bezel: "(min-width: 48rem) 52rem, (min-width: 40rem) calc(100vw - 19rem), calc(100vw - 2.5rem)",
-  screen: "(min-width: 54rem) 45rem, 88vw",
+  bezel:
+    "(min-width: 75rem) 52rem, (min-width: 64rem) calc(100vw - 23.25rem), (min-width: 54.5rem) 52rem, calc(100vw - 2.5rem)",
+  screen: "(min-width: 54.5rem) 45rem, 88vw",
 };
 
 export function Monitor({

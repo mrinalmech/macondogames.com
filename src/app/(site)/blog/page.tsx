@@ -11,6 +11,7 @@ export const metadata: Metadata = {
   title: "Blog",
   description:
     "Writing from Macondo Games on making Global Steel, a 2D run-and-gun platformer inspired by 1980s cartoons and arcade shooters.",
+  alternates: { canonical: "/blog" },
 };
 
 export default async function BlogPage() {
@@ -23,7 +24,7 @@ export default async function BlogPage() {
           <BlogTitle />
           <div className={styles.layout}>
             <PostList posts={posts} />
-            <Holder preload>
+            <Holder preload className={styles.tube}>
               {/* The feed refreshes on its own, outside the page cache. */}
               <Suspense fallback={null}>
                 <Feed />

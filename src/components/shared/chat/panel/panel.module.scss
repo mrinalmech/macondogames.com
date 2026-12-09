@@ -91,7 +91,7 @@ $grid-line: 3;
   margin-right: $chat-portrait-right - $chat-inset;
   aspect-ratio: $chat-portrait-ratio;
 
-  @media (max-width: $compact) {
+  @media (width < #{$chat-portrait-full-from}) {
     width: $chat-portrait-width-compact;
   }
 }

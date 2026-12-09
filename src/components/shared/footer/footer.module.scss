@@ -35,8 +35,12 @@
   list-style: none;
 }
 
+// The padding grows the tap target to at least 24px. The negative margin
+// keeps the icons where they were.
 .iconLink {
   display: flex;
+  margin: -4px;
+  padding: 4px;
   text-decoration: none;
   @include vcr-mark-holder;
 
@@ -104,6 +108,6 @@
   }
 
   .copy {
-    font-size: 14px;
+    font-size: 16px;
   }
 }

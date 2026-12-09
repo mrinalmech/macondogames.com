@@ -119,6 +119,9 @@ $chat-width: 24rem;
 $chat-inset: 0.75rem;
 $chat-portrait-width: 13rem;
 $chat-portrait-width-compact: 8rem;
+// Below this the portrait stays compact. A tablet's page runs under the
+// launcher, and the full monitor covered its text and buttons.
+$chat-portrait-full-from: 64rem;
 $chat-portrait-right: 1rem;
 $chat-portrait-bottom: 1rem;
 // The portrait monitor's drawing is 525×497.

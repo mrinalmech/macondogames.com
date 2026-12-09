@@ -9,9 +9,10 @@ import type { SanityImage, SanityVideo } from "@/sanity/types";
 import { BlogVideo } from "./blog-video/blog-video";
 import styles from "./body.module.scss";
 
-// The reading column, and half of it for a pair.
-const columnSizes = "(min-width: 54rem) 45rem, 88vw";
-const halfSizes = "(min-width: 54rem) 22.5rem, 44vw";
+// The reading column inside the monitor, and half of it for a pair. The
+// column tops out at 41rem, inside the 52rem monitor.
+const columnSizes = "(min-width: 54.5rem) 41rem, 76vw";
+const halfSizes = "(min-width: 54.5rem) 20rem, 37vw";
 
 type ImageBlock = SanityImage & {
   caption?: string | null;
@@ -61,7 +62,7 @@ function Figure({ value }: { value: ImageBlock }) {
 
   return (
     <figure className={styles.figure}>
-      <BlogImage image={value} />
+      <BlogImage image={value} sizes={columnSizes} />
       {value.caption ? <figcaption className={styles.caption}>{value.caption}</figcaption> : null}
     </figure>
   );
@@ -80,7 +81,7 @@ function ImagePair({ value }: { value: ImagePairBlock }) {
     <figure className={styles.figure}>
       <div className={styles.row}>
         {images.map((image) => (
-          <BlogImage key={image.asset?.url} image={image} />
+          <BlogImage key={image.asset?.url} image={image} sizes={halfSizes} />
         ))}
       </div>
       {value.caption ? <figcaption className={styles.pairCaption}>{value.caption}</figcaption> : null}

@@ -39,3 +39,22 @@ test("each screenshot links to its full-size file", async ({ page, request }) =>
     expect(response.headers()["content-type"]).toBe("image/png");
   }
 });
+
+for (const width of [700, 1024, 1440]) {
+  test(`every fact fits the factsheet tube at ${width}px`, async ({ page }) => {
+    // The tube's glass has a fixed height and hides what spills past it. Two
+    // added facts once pushed the email address out of sight.
+    await page.setViewportSize({ width, height: 900 });
+    const sheet = page.getByRole("complementary").filter({ hasText: "Factsheet" });
+    await expect(sheet.getByText("Email")).toBeAttached();
+    const { glass, last } = await sheet.evaluate((aside) => {
+      const facts = aside.querySelectorAll("dl > div");
+      const screen = aside.querySelector("dl")!.parentElement!.getBoundingClientRect();
+      return {
+        glass: screen.bottom,
+        last: facts[facts.length - 1].getBoundingClientRect().bottom,
+      };
+    });
+    expect(last).toBeLessThanOrEqual(glass);
+  });
+}

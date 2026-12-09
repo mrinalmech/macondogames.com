@@ -10,13 +10,14 @@ export function BlogImage({
   image,
   preload = false,
   frame = false,
-  sizes = "(min-width: 54rem) 45rem, 88vw",
+  sizes,
 }: {
   image: SanityImage;
   preload?: boolean;
   frame?: boolean;
-  // Only a framed picture fills its box, so only it reads this.
-  sizes?: string;
+  // The width the layout paints. Without it the browser fetches the file at
+  // its full width, however small the picture shows.
+  sizes: string;
 }) {
   const asset = image.asset;
 
@@ -39,9 +40,8 @@ export function BlogImage({
     <Image
       src={asset.url}
       alt={image.alt ?? ""}
-      {...(frame
-        ? { fill: true as const, sizes }
-        : { width: asset.width, height: asset.height })}
+      {...(frame ? { fill: true as const } : { width: asset.width, height: asset.height })}
+      sizes={sizes}
       className={className}
       quality={90}
       {...loading}

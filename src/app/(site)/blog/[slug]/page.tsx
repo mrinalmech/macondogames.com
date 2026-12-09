@@ -37,6 +37,7 @@ export async function generateMetadata({
   return {
     title: post.title,
     description,
+    alternates: { canonical: `/blog/${post.slug}` },
     // This replaces the layout's openGraph whole, so it repeats the site's
     // fields. Without a cover the layout's share picture stays.
     openGraph: {
@@ -82,7 +83,7 @@ export default async function BlogPostPage({
           <BlogTitle />
           <div className={styles.layout}>
             <Article post={post} />
-            <Holder preload>
+            <Holder preload className={styles.tube}>
               {/* The feed refreshes on its own, outside the page cache. */}
               <Suspense fallback={null}>
                 <Feed />
