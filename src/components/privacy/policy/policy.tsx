@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { site } from "@/lib/site";
 import styles from "./policy.module.scss";
 
-const updated = { iso: "2026-12-07", label: "7 December 2026" };
+const updated = { iso: "2026-12-07", label: "December 7, 2026" };
 
 function Email() {
   return (
@@ -29,7 +29,7 @@ export function Policy() {
 
       <section className={styles.section}>
         <p>
-          Macondo Games Pvt. Ltd. is an independent game studio in India, and
+          Macondo Games Pvt. Ltd. is an independent game studio in India that
           runs macondogames.com. This page explains what the site collects, why, and what you
           can ask us to do with it.
         </p>
@@ -75,7 +75,7 @@ export function Policy() {
           The contact form, the studio news sign-up, and the chat use Google reCAPTCHA to stop
           automated spam. To do that, Google
           collects information about your device and how you use the page, including your IP
-          address. We only receive a score of how likely you are to be a person.
+          address. We only receive a score of how likely you are to be a person.{" "}
           <External href="https://policies.google.com/privacy">Google&apos;s Privacy Policy</External>{" "}
           and{" "}
           <External href="https://policies.google.com/terms">Google&apos;s Terms of Service</External>{" "}

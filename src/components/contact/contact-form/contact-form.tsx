@@ -156,7 +156,7 @@ function Form() {
     >
 
       <p className={styles.intro}>
-        Press, publishing, bugs or just saying hi. Send it here and it lands with the
+        Press, publishing, bugs, or just saying hi. Send it here and it lands with the
         studio.
       </p>
 
@@ -246,7 +246,7 @@ function Form() {
       {/* Unticked unless the visitor ticks it: news needs their consent. */}
       <label className={styles.optIn}>
         <input type="checkbox" name="newsletter" value="yes" />
-        <span>Receive the latest news. You can unsubscribe at any time.</span>
+        <span>Send me studio news a few times a year. Unsubscribe any time.</span>
       </label>
 
       {/* People never see this field. Bots that fill every input do. */}
@@ -263,11 +263,7 @@ function Form() {
         </button>
         {state.status === "failed" || captchaFailed ? (
           <p className={styles.alert} role="alert">
-            We couldn&apos;t{" "}
-            {state.status === "failed" && state.reason === "unsent" && !captchaFailed
-              ? "send"
-              : "verify"}{" "}
-            this message. Email us at{" "}
+            We couldn&apos;t send this message. Email us at{" "}
             <a href={`mailto:${site.email}`}>{site.email}</a> instead.
           </p>
         ) : null}

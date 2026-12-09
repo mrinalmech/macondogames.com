@@ -3,7 +3,7 @@ import { channels } from "@/components/contact/channels/channels";
 import { topics } from "@/components/contact/contact-form/fields";
 import { facts } from "@/components/press/factsheet/factsheet";
 import { downloads } from "@/components/press/kit/assets";
-import { description, features, studio } from "@/components/press/kit/copy";
+import { description, featureList, studio } from "@/lib/game-copy";
 import { site, socialLinks } from "@/lib/site";
 import { postText } from "./post-text";
 
@@ -40,19 +40,19 @@ function pages() {
     section(site.featuredGame.title, [
       description,
       "Features:",
-      ...features.map((feature) => `- ${feature}`),
+      ...featureList.map((feature) => `- ${feature}`),
       `Steam page, where it can be wishlisted: ${site.featuredGame.steamUrl}`,
     ]),
     section("Factsheet (/press)", facts.map((fact) => `- ${fact.label}: ${fact.value}`)),
     section("Pages on this site", [
-      "- / (home): the game's trailer monitor, its features, the Steam widget, the latest blog posts, and the studio news sign-up.",
+      "- / (home): the game's trailer monitor, its features, the Steam widget, the latest blog posts, and the studio news sign-up, headed Mission briefings.",
       `- /press: the press kit. The factsheet, description, features, and studio background, with screenshots (${downloads.screenshots.href}) and logos (${downloads.logos.href}) to download as zip files.`,
       "- /blog: devlogs and posts from the studio, newest first.",
       `- /contact: a contact form. Topics: ${topics.map((topic) => topic.label).join(", ")}. Also ${channels.map((channel) => `${channel.label}: ${channel.value}`).join(", ")}.`,
       "- /privacy: the privacy policy.",
     ]),
     section("Studio news", [
-      "Visitors can sign up on the home page, or tick the box on the contact form, for devlogs, playtests, and launch news for Global Steel, a few times a year. Signing up sends a confirmation email first.",
+      "Studio news (the home page calls it Mission briefings). Visitors can sign up on the home page, or tick the box on the contact form, for devlogs, playtests, and launch news for Global Steel, a few times a year. Signing up sends a confirmation email first.",
     ]),
   ];
 }

@@ -4,6 +4,8 @@ import styles from "./factsheet.module.scss";
 
 export const facts = [
   { label: "Developer", value: "Macondo Games" },
+  { label: "Based in", value: "India" },
+  { label: "Genre", value: "2D run-and-gun platformer" },
   { label: "Release date", value: "TBA" },
   { label: "Platforms", value: "PC", href: site.featuredGame.steamUrl },
   { label: "Website", value: "macondogames.com", href: "https://macondogames.com" },

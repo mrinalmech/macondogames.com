@@ -115,7 +115,7 @@ function SignUp() {
             aria-describedby={error ? "newsletter-email-error" : undefined}
           />
           <button className={styles.submit} type="submit" disabled={sending}>
-            {busy ? "Sending…" : "Subscribe"}
+            {busy ? "Subscribing…" : "Subscribe"}
           </button>
         </div>
         <p id="newsletter-email-error" className={styles.error}>
@@ -132,7 +132,7 @@ function SignUp() {
 
         {state.status === "failed" || captchaFailed ? (
           <p className={styles.alert} role="alert">
-            We couldn&apos;t sign you up just now. Please try again later.
+            We couldn&apos;t sign you up just now. Try again later.
           </p>
         ) : null}
       </form>

@@ -1,10 +1,11 @@
 "use client";
 
 import Image, { getImageProps } from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { flushSync, preload } from "react-dom";
 import { HeldFrames } from "@/components/shared/held-frames/held-frames";
 import { heroHoldCeilingMs, heroPhoneHoldCeilingMs, heroPhoneQuery } from "@/lib/first-paint/hero-opening";
+import { pitchLines } from "@/lib/game-copy";
 import { site } from "@/lib/site";
 import l1 from "./l1.png";
 import l2 from "./l2.png";
@@ -290,9 +291,17 @@ export function Hero() {
             <span>LEVEL UP.</span>
           </p>
           <p className={styles.blurb}>
-            Global Steel is a 2D run-and-gun platformer inspired by <br />
-            1980s Saturday-morning cartoons like Centurions and M.A.S.K., <br />
-            and by arcade shooters like Contra.
+            {pitchLines.map((line, index) => (
+              <Fragment key={line}>
+                {index > 0 ? (
+                  <>
+                    {" "}
+                    <br />
+                  </>
+                ) : null}
+                {line}
+              </Fragment>
+            ))}
           </p>
         </div>
       </div>
