@@ -271,3 +271,67 @@ test.describe("the hero wordmark on a phone", () => {
     expect(Number(src.match(/w=(\d+)/)![1])).toBeLessThanOrEqual(640);
   });
 });
+
+// Janice's monitor signs on the first time it shows on the page a visit lands
+// on: static, then her picture, then the TALK button (chat.module.scss).
+const signingOn = (page: Page) =>
+  page.evaluate(() =>
+    document.getAnimations().some((animation) =>
+      String((animation as CSSAnimation).animationName).includes("sign-on"),
+    ),
+  );
+
+test.describe("Janice's sign-on", () => {
+  test("plays on the page a visit lands on, and not after a move", async ({ page }) => {
+    await page.goto("/press");
+    await expect.poll(() => signingOn(page)).toBe(true);
+
+    await page.getByRole("banner").getByRole("link", { name: "Blog" }).click();
+
+    await expect(page).toHaveURL(/\/blog$/);
+    await expect.poll(() => signingOn(page)).toBe(false);
+    await expect(page.getByRole("button", { name: "Talk to Janice" })).toBeVisible();
+  });
+
+  test.describe("under reduced motion", () => {
+    test.use({ reducedMotion: "reduce" });
+
+    test("never plays, and she is there at once", async ({ page }) => {
+      await page.goto("/press");
+      await expect.poll(() => janiceOpacity(page)).toBe("1");
+      expect(await signingOn(page)).toBe(false);
+    });
+  });
+});
+
+// The hero's screen starts switched off and powers on as the wordmark and the
+// copy fade in (hero.module.scss). It must never stay off.
+const heroPower = (page: Page) =>
+  page.locator("[data-power]").evaluate((power) => ({
+    shown: getComputedStyle(power).display !== "none",
+    open: getComputedStyle(power, "::after").getPropertyValue("--power-open"),
+  }));
+
+test.describe("the hero's screen", () => {
+  test("powers on with the opening, and is simply on after a move", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("[data-hero]")).toHaveAttribute("data-intro", "play");
+    await expect.poll(async () => (await heroPower(page)).open).toBe("52%");
+
+    await page.getByRole("banner").getByRole("link", { name: "Press" }).click();
+    await expect(page).toHaveURL(/\/press$/);
+    await page.getByRole("banner").getByRole("link").first().click();
+
+    await expect(page.locator("[data-hero]")).toBeVisible();
+    expect((await heroPower(page)).shown).toBe(false);
+  });
+
+  test.describe("under reduced motion", () => {
+    test.use({ reducedMotion: "reduce" });
+
+    test("is on from the start", async ({ page }) => {
+      await page.goto("/");
+      expect((await heroPower(page)).shown).toBe(false);
+    });
+  });
+});

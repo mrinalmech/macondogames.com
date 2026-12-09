@@ -176,6 +176,8 @@ A fade plays only on a genuine first arrival. Anything already on screen appears
 
 The home hero's opening is the one exception. While the hero is in view on arrival, everything after it waits and fades in with the hero's copy (`hero.module.scss`), and the grid and Janice's portrait monitor fade in with the opening. Once the visitor has moved to another page, both are there at once (`chat.module.scss`). `src/lib/first-paint/arrival.ts` marks a visit that lands below the hero with `data-midway` on `<html>` before the first paint, and that visit paints everything at once. The opening itself must not wait for hydration, or the JavaScript bundle sits in front of the home page's largest paint. `src/lib/first-paint/hero-opening.ts` starts the scene fade from the server's markup once the first frame has loaded, and `hero.tsx` carries on from the phase it finds.
 
+The hero's screen and Janice's monitor power on like an old CRT on the page a visit lands on (`src/app/styles/_power-on.scss`): a line, then snow, then the picture through the static. The hero's starts with the wordmark and the copy. After a move to another page, or below the hero, both are simply on. Every page change also rolls a channel change over the page and her monitor (`shared/channel-change`).
+
 Every fade, slide, and glow has a `prefers-reduced-motion: reduce` path. With reduced motion, the element shows in its finished state, not its first frame. The grid, for example, holds at the peak of its glow.
 
 ## Shared motion values
@@ -206,6 +208,14 @@ $row-width: 72rem;
 When a second file starts reading a value, rename it in that change if the old name only fits the first file. `$holder-width` is the side tube on the press page and the blog. `$monitor-bezel-w` is the monitor frame the blog cover, the press screenshots, and the Steam card all slice.
 
 A value that one file uses keeps that file's name. `$shots-pair` is where the press screenshots sit side by side.
+
+## Chrome titles
+
+Every page title is `ChromeLetters`, including the 404 and the error page (`shared/status-title`). Its two sparkle stars always sit on the letters' ink: the big star on the top-right corner of the last glyph, and the small star on the bottom-left corner of the first glyph. Never leave one floating beside a word or on its box.
+
+Look at the corner's shape first. If the corner is a point, the star's center sits on that point. If the corner is cut by a line (a bevel or chamfer, like the E and the R in ERROR), the star's center sits on the midpoint of that line. The 404's corners are points; ERROR's are lines.
+
+The corners differ by glyph, so each word sets its own `--star-left`, `--star-bottom`, `--star-right`, and `--star-top` on `[data-letters]`, in `em`. Measure them on the Commando ink inside the line box, correct for the stars' `$chrome-star-scale`, and check the result in the browser. A new title word, or a changed one, needs new offsets in the same change. The defaults in `chrome-letters.module.scss` fit THE BAD only.
 
 ## Accessibility
 

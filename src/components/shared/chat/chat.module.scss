@@ -2,6 +2,7 @@
 @use "sass:math";
 @use "motion" as *;
 @use "tokens" as *;
+@use "power-on" as *;
 
 // Janice's portrait monitor: the chat's launcher in the corner, and the top
 // of the comms panel when it is open. chat.tsx moves it between the two.
@@ -9,7 +10,21 @@
 // The drawing, 525×497, and its screen.
 $portrait-w: 525;
 $portrait-h: 497;
-$portrait-screen: (top: 44, right: 65, bottom: 124, left: 66);
+$portrait-screen: (
+  top: 44,
+  right: 65,
+  bottom: 124,
+  left: 66,
+);
+// The screen picture, cut from the drawing by scripts/chat-art.mts: the
+// screen's green and grid, with two pixels to spare under the frame all
+// round. The frame picture has the screen cut out of it, and goes on top.
+$portrait-screen-cut: (
+  top: 40,
+  left: 62,
+  width: 403,
+  height: 338,
+);
 // Janice's frames are 318px square, the whole frame as drawn. On the screen
 // they are this much larger than drawn, with the frame's column 69 at 126.05
 // on the drawing above. Her drawing stops at row 233, straight across her
@@ -20,9 +35,26 @@ $frame-scale: math.div(273.9, 177);
 $frame-size: $frame * $frame-scale;
 $frame-left: 126.05 - 69 * $frame-scale;
 $drawn-bottom: 233;
-$frame-top: $portrait-h - map.get($portrait-screen, bottom) + 1 - $drawn-bottom * $frame-scale;
-// The name plate under the screen.
-$plate: (top: 388, left: 96, width: 335, height: 50);
+$frame-top: $portrait-h - map.get($portrait-screen, bottom) + 1 -
+  $drawn-bottom * $frame-scale;
+// The name plate under the screen, on the drawing. The chat's button sits on
+// it, in the frame's pink with the frame's outline.
+$plate: (
+  top: 388,
+  left: 96,
+  width: 335,
+);
+// Where the pink strip under the plate begins, toward its ends.
+$plate-bottom: 441;
+$frame-pink: #d55c99;
+$frame-pink-pressed: #b8487f;
+$frame-ink: #111516;
+// One drawing unit, in the portrait's own width.
+$unit: math.div(100cqi, $portrait-w);
+// Michroma's capitals sit 0.071em below the middle of a 1em line box.
+$cap-drop: 0.071em;
+// The open spacing of READ MORE's engraved letters.
+$plate-tracking: 0.1em;
 // The portrait's shadow goes as it docks, and comes back as it leaves.
 $shadow-fade: 300ms;
 
@@ -35,14 +67,18 @@ $shadow-fade: 300ms;
 }
 
 // On a visit that lands on the home page with the hero in view, the
-// portrait waits out the hero's opening and fades in with the grid, at
-// "play" ("copy" under reduced motion, with no fade). A visit that lands
-// below the hero (data-midway), or that has moved on from the page it
-// landed on, shows it at once, as it shows the grid.
+// portrait waits out the hero's opening and fades in with the grid, the
+// wordmark, and the copy, at "copy" (with no fade under reduced motion). A
+// visit that lands below the hero (data-midway), or that has moved on from
+// the page it landed on, shows it at once, as it shows the grid.
 @media (scripting: enabled) {
   // Only this arrival fades. Anywhere else the portrait is simply there,
   // and frame-reveal.ts shows it the moment its pictures have loaded.
-  :global(:root:not([data-midway]):has([data-hero][data-intro="play"]))
+  :global(
+      :root:not([data-midway]):has(
+          [data-hero]:is([data-intro="copy"], [data-intro="play"])
+        )
+    )
     .chat:not([data-moved])
     .portrait {
     transition:
@@ -50,20 +86,15 @@ $shadow-fade: 300ms;
       opacity $intro ease;
   }
 
-  :global(:root:not([data-midway]):has([data-hero]:is([data-intro="hold"], [data-intro="scene"])))
+  :global(
+      :root:not([data-midway]):has(
+          [data-hero]:is([data-intro="hold"], [data-intro="scene"])
+        )
+    )
     .chat:not([data-moved])
     .portrait {
     visibility: hidden;
     opacity: 0;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    :global(:root:not([data-midway]):has([data-hero][data-intro="copy"]))
-      .chat:not([data-moved])
-      .portrait {
-      visibility: hidden;
-      opacity: 0;
-    }
   }
 }
 
@@ -88,7 +119,8 @@ $shadow-fade: 300ms;
   // In the corner it floats over the page: a tight shadow sets its edges off
   // what is behind, and a soft one below lifts it. drop-shadow follows the
   // drawing's bevelled outline, where a box shadow would show a rectangle.
-  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.5)) drop-shadow(0 10px 16px rgb(0 0 0 / 0.55));
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.5))
+    drop-shadow(0 10px 16px rgb(0 0 0 / 0.55));
   transition: filter $shadow-fade;
 
   @media (prefers-reduced-motion: reduce) {
@@ -103,7 +135,8 @@ $shadow-fade: 300ms;
   // the scrollbar the page is wider, so it keeps clear of where that was. It
   // is part of the chat then, over the held page, so its shadow goes.
   .chat[data-open] & {
-    filter: drop-shadow(0 2px 2px transparent) drop-shadow(0 10px 16px transparent);
+    filter: drop-shadow(0 2px 2px transparent)
+      drop-shadow(0 10px 16px transparent);
     top: $chat-inset;
     right: calc(#{$chat-portrait-right} + var(--scrollbar-gap, 0px));
     bottom: auto;
@@ -122,6 +155,21 @@ $shadow-fade: 300ms;
   height: 100%;
 }
 
+// The screen under the frame, and the layer for its sign-on effects over
+// Janice. The frame covers both past the screen's edge.
+.screen,
+.glass {
+  position: absolute;
+  top: pct(map.get($portrait-screen-cut, top), $portrait-h);
+  left: pct(map.get($portrait-screen-cut, left), $portrait-w);
+  width: pct(map.get($portrait-screen-cut, width), $portrait-w);
+  height: pct(map.get($portrait-screen-cut, height), $portrait-h);
+}
+
+.glass {
+  pointer-events: none;
+}
+
 // The portrait screen, inside its frame. Janice is cut off at its edges, so
 // she reads as sitting behind the glass.
 .view {
@@ -136,8 +184,14 @@ $shadow-fade: 300ms;
 // One frame's window on the sprite sheet, with her drawing standing on the
 // screen's bottom edge.
 .face {
-  $view-w: $portrait-w - map.get($portrait-screen, left) - map.get($portrait-screen, right);
-  $view-h: $portrait-h - map.get($portrait-screen, top) - map.get($portrait-screen, bottom);
+  $view-w: $portrait-w - map.get($portrait-screen, left) - map.get(
+      $portrait-screen,
+      right
+    );
+  $view-h: $portrait-h - map.get($portrait-screen, top) - map.get(
+      $portrait-screen,
+      bottom
+    );
 
   position: absolute;
   top: pct($frame-top - map.get($portrait-screen, top), $view-h);
@@ -156,29 +210,50 @@ $shadow-fade: 300ms;
   max-width: none;
 }
 
-// The name plate is the chat's one button: it opens the chat, then closes
-// it. Black lettering, as stamped on the plate, that lights up in the
-// frame's pink.
+// The chat's one button, on the name plate: the frame's pink, bevelled and
+// outlined like the frame, with TALK while closed and CLOSE while open. It
+// spans the plate's recess and comes down onto the pink strip under it, so
+// no grey shows between. It is at least 20px tall, so on the small portrait
+// it grows up past the plate.
 .plate {
+  // The pink strip's outline meets the recess at y=441 toward its ends. It
+  // arches a little higher in the middle, where the button covers it.
+  $bottom: $plate-bottom * $unit;
+  $center-x: (map.get($plate, left) + map.get($plate, width) * 0.5) * $unit;
+  // Full width, so its outline lands on the recess's drawn outline.
+  $half-w: map.get($plate, width) * 0.5 * $unit;
+  $height: max(#{($plate-bottom - map.get($plate, top)) * $unit}, 1.25rem);
+
   position: absolute;
-  top: pct(map.get($plate, top), $portrait-h);
-  left: pct(map.get($plate, left), $portrait-w);
-  width: pct(map.get($plate, width), $portrait-w);
-  height: pct(map.get($plate, height), $portrait-h);
+  top: calc(#{$bottom} - #{$height});
+  left: calc(#{$center-x} - #{$half-w});
+  width: calc(#{$half-w} * 2);
+  height: $height;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: #000;
-  font-family: $vcr-font;
-  // Sized so the label fits the plate, open or closed.
-  font-size: 9cqi;
-  letter-spacing: $vcr-tracking;
+  // The tracking follows the last letter too, so the left padding evens it
+  // out and the word centers across the button.
+  padding: 0 0 0 $plate-tracking;
+  border: 2px solid $frame-ink;
+  border-radius: 0.2rem;
+  background: $frame-pink;
+  // Raised: lit along the top and left, shaded along the bottom and right.
+  box-shadow:
+    inset 2px 2px 0 rgb(255 255 255 / 0.35),
+    inset -2px -3px 0 rgb(0 0 0 / 0.3);
+  color: $frame-ink;
+  // Michroma is wide, so the word follows the portrait's width: 10px on a
+  // phone leaves room around CLOSE, and 12px on the larger portrait.
+  font-family: var(--font-plate), sans-serif;
+  font-size: clamp(0.625rem, 6cqi, 0.75rem);
+  letter-spacing: $plate-tracking;
   line-height: 1;
-  text-align: center;
   text-transform: uppercase;
+  // Etched like READ MORE: Michroma has one weight, so a thin stroke in the
+  // ink thickens it, and light catches the lower lip of each cut.
+  -webkit-text-stroke: 0.4px $frame-ink;
+  text-shadow: 0 1px 0 rgb(255 255 255 / 0.45);
   cursor: pointer;
 
   // Closed, the whole monitor answers a click, so the button is easy to hit
@@ -186,33 +261,201 @@ $shadow-fade: 300ms;
   &::after {
     content: "";
     position: absolute;
-    top: calc(-100% * #{map.get($plate, top)} / #{map.get($plate, height)});
-    right: calc(
-      -100% * #{$portrait-w - map.get($plate, left) - map.get($plate, width)} / #{map.get($plate, width)}
-    );
-    bottom: calc(
-      -100% * #{$portrait-h - map.get($plate, top) - map.get($plate, height)} / #{map.get($plate, height)}
-    );
-    left: calc(-100% * #{map.get($plate, left)} / #{map.get($plate, width)});
+    top: calc(#{$height} - #{$bottom});
+    right: calc(#{$center-x} + #{$half-w} - 100cqi);
+    bottom: calc(#{$bottom} - #{$portrait-h * $unit});
+    left: calc(#{$half-w} - #{$center-x});
   }
 
-  // Open, only the plate closes it. It is under 24px tall, so a tap counts
-  // a little beyond it.
+  // Open, only the button closes it, and a tap counts a little beyond it so
+  // the target is at least 24px tall.
   .chat[data-open] &::after {
-    inset: -0.4rem -0.25rem;
+    inset: -0.25rem;
   }
 
   &:hover {
-    color: $chroma;
-    text-shadow: 1px 1px 0 #000;
+    background: $chroma;
+  }
+
+  // Pressed, as READ MORE's face sinks on its foot: the bevel turns over,
+  // the pink darkens, and the word drops a pixel. The box stays put.
+  &:active {
+    background: $frame-pink-pressed;
+    box-shadow: inset 2px 3px 0 rgb(0 0 0 / 0.35);
+
+    .word {
+      translate: 0 1px;
+    }
   }
 
   &:focus-visible {
-    outline: none;
+    outline: $focus-ring solid $signal;
+    outline-offset: 2px;
+  }
+}
+
+// The word's line is trimmed to its capitals, so the button centers the
+// capitals themselves.
+.word {
+  text-box: trim-both cap alphabetic;
+}
+
+// Without the trim, the bottom padding lifts the 1em line by the capitals'
+// drop. Chrome rounds the font's ascent to whole pixels, so this lands
+// within about a pixel.
+@supports not (text-box: trim-both cap alphabetic) {
+  .plate {
+    padding-bottom: 2 * $cap-drop;
+  }
+}
+
+// The channel change over her monitor: the same full-screen roll as the
+// page's, so its band lines up, clipped to the drawn monitor in the corner.
+// The drawing is a box with its corners cut at 45°, 29 of its pixels at the
+// top and 19 at the bottom; outside them it is clear. Docked in the open
+// chat, the monitor is elsewhere, and the roll is not.
+$bevel-top: 29;
+$bevel-bottom: 19;
+
+@mixin monitor-clip($width) {
+  $height: math.div($width, $chat-portrait-ratio);
+  $u: math.div($width, $portrait-w);
+  $right: calc(100% - #{$chat-portrait-right});
+  $left: calc(100% - #{$chat-portrait-right} - #{$width});
+  $bottom: calc(100% - #{$chat-portrait-bottom} - env(safe-area-inset-bottom));
+  $top: calc(
+    100% - #{$chat-portrait-bottom} - env(safe-area-inset-bottom) - #{$height}
+  );
+  $t: $bevel-top * $u;
+  $b: $bevel-bottom * $u;
+
+  clip-path: polygon(
+    calc(#{$left} + #{$t}) $top,
+    calc(#{$right} - #{$t}) $top,
+    $right calc(#{$top} + #{$t}),
+    $right calc(#{$bottom} - #{$b}),
+    calc(#{$right} - #{$b}) $bottom,
+    calc(#{$left} + #{$b}) $bottom,
+    $left calc(#{$bottom} - #{$b}),
+    $left calc(#{$top} + #{$t})
+  );
+}
+
+.chat .roll {
+  z-index: 46;
+
+  @include monitor-clip($chat-portrait-width);
+
+  @media (width < #{$chat-portrait-full-from}) {
+    @include monitor-clip($chat-portrait-width-compact);
   }
 
-  &:focus-visible::after {
-    outline: $focus-ring solid $signal;
-    outline-offset: 1px;
+  .chat[data-open] &,
+  .chat[inert] & {
+    display: none;
+  }
+}
+
+// Signing on. The first time her monitor shows on the page a visit lands on,
+// it fades in switched off: a plain green screen, no Janice, and a bare name
+// plate. Then it powers on (_power-on.scss): the lines open onto snow, the
+// grid fades in behind it, then Janice, and then the TALK button. It starts the moment the monitor
+// shows, whether that is when frame-reveal.ts has both its pictures or, on
+// the home page, when the hero's opening lets it in, so the held states are
+// left out here. On the home page the opening's own fade brings the frame in,
+// which takes longer, and the rest follows it. After a move to another page
+// it is simply there, and under reduced motion it never plays.
+$sign-on-frame: 300ms;
+$sign-on-static-at: $sign-on-frame + $power-split;
+$sign-on-through-at: $sign-on-frame + $power-through-at;
+$sign-on-face-at: $sign-on-frame + $power-on + 400ms;
+$sign-on-plate-at: $sign-on-face-at + 250ms;
+$sign-on-fade: 350ms;
+// The screen's own green in the drawing, under its grid.
+$screen-off: #0c241c;
+
+@include power-on-properties;
+@include power-on-keyframes;
+
+@keyframes sign-on-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  :global(
+      :is(
+        :root[data-midway],
+        :root:not(
+          :has([data-hero]:is([data-intro="hold"], [data-intro="scene"]))
+        )
+      )
+    )
+    .chat:not([data-moved])
+    .portrait:not([data-pending]) {
+    animation: sign-on-fade $sign-on-frame ease-out both;
+
+    // The green glass the grid fades in through, the static, and the off
+    // screen with its lines. Janice is not in yet.
+    .glass {
+      background-color: $screen-off;
+      animation: power-through $power-through ease-in $sign-on-through-at both;
+    }
+
+    .glass::before {
+      @include power-static-layer;
+
+      animation: power-static $power-static steps(1, end) $sign-on-static-at
+        forwards;
+    }
+
+    .glass::after {
+      @include power-cover($screen-off);
+
+      animation: power-on $power-on linear $sign-on-frame both;
+    }
+
+    .face {
+      animation: sign-on-fade $sign-on-fade ease-out $sign-on-face-at both;
+    }
+
+    .plate {
+      animation: sign-on-fade $sign-on-fade ease-out $sign-on-plate-at both;
+    }
+  }
+
+  // The home opening fades the frame in over $intro, so the rest waits that
+  // much longer, and the frame's own fade stands aside.
+  :global(
+      :root:not([data-midway]):has(
+          [data-hero]:is([data-intro="copy"], [data-intro="play"])
+        )
+    )
+    .chat:not([data-moved])
+    .portrait:not([data-pending]) {
+    $later: $intro - $sign-on-frame;
+
+    animation: none;
+
+    .glass {
+      animation-delay: $sign-on-through-at + $later;
+    }
+
+    .glass::before {
+      animation-delay: $sign-on-static-at + $later;
+    }
+
+    .glass::after {
+      animation-delay: $intro;
+    }
+
+    .face {
+      animation-delay: $sign-on-face-at + $later;
+    }
+
+    .plate {
+      animation-delay: $sign-on-plate-at + $later;
+    }
   }
 }

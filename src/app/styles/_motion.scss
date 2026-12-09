@@ -7,6 +7,10 @@ $intro: 0.8s;
 $fps: 24;
 // One tracking step, then a hold. The logo and the menu glyph use it.
 $vcr-lock: 240ms;
+// A monitor powering on (_power-on.scss): the line and its opening, then the
+// static the picture comes through. The hero's screen and Janice's use them.
+$power-on: 380ms;
+$power-static: 550ms;
 // Keyboard ring shared by the nav and the blog read-more plate.
 $focus-ring: 2px;
 $focus-offset: 3px;
@@ -128,5 +132,8 @@ $chat-portrait-bottom: 1rem;
 $chat-portrait-ratio: math.div(525, 497);
 // How far up a phone's screen the launcher reaches, above the safe area.
 // The footer leaves this much room, so its links end above her.
-$chat-launcher-clearance-compact: math.div($chat-portrait-width-compact, $chat-portrait-ratio) +
+$chat-launcher-clearance-compact: math.div(
+    $chat-portrait-width-compact,
+    $chat-portrait-ratio
+  ) +
   $chat-portrait-bottom;

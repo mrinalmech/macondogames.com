@@ -1,6 +1,7 @@
 @use "copy" as *;
 @use "motion" as *;
 @use "tokens" as *;
+@use "vcr-button" as *;
 
 .page {
   padding: calc(var(--header-block) + $page-inset-top) $page-inset-x $page-inset-bottom;
@@ -13,11 +14,11 @@
   text-align: center;
 }
 
-.heading {
+// The station's on-air card line under the chrome title.
+.tagline {
   margin: 0;
   color: $signal;
-  font-size: 2.5rem;
-  font-weight: 400;
+  font-size: 2rem;
   line-height: 1;
   text-transform: uppercase;
 }
@@ -27,28 +28,17 @@
   @include reading-copy(1.45);
 }
 
-// The error page's retry is a button that looks like the 404's link.
-.button {
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  text-decoration: underline;
-  cursor: pointer;
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin: 1.75rem 0 0;
 }
 
-.link,
+// The error page's retry is a button that looks like the home link.
 .button {
-  color: $signal;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.18em;
-
-  &:hover {
-    color: $nav-hover;
-  }
-
-  &:focus-visible {
-    outline: $focus-ring solid $signal;
-    outline-offset: $focus-offset;
-  }
+  @include vcr-button;
+  background: none;
+  cursor: pointer;
 }

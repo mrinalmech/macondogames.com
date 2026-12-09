@@ -76,9 +76,11 @@ $logo-row: $company-ink-w + $logo-gap + $game-ink-w;
   list-style: none;
 }
 
+$shots-gap: 0.75rem;
+
 .shots {
   display: grid;
-  gap: 0.75rem;
+  gap: $shots-gap;
 }
 
 // Pair the monitors once each glass can show the scene. The factsheet
@@ -190,5 +192,12 @@ $shots-pair: 68rem;
 @media (min-width: $shots-pair) {
   .shots {
     grid-template-columns: 1fr 1fr;
+  }
+
+  // An odd shot out centers under the pair instead of hanging off the left.
+  .shots > li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc((100% - #{$shots-gap}) / 2);
   }
 }

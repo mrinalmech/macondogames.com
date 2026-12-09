@@ -21,7 +21,7 @@ test.describe("mobile menu", () => {
     await expect(page.locator("footer")).toHaveJSProperty("inert", true);
     // Janice's monitor sits over the page, so it leaves with it rather than
     // stay on the menu.
-    const janice = page.getByRole("button", { name: "Ask Janice", includeHidden: true });
+    const janice = page.getByRole("button", { name: "Talk to Janice", includeHidden: true });
     await expect(janice).toBeHidden();
 
     await page.keyboard.press("Escape");
@@ -76,9 +76,48 @@ test("an unknown address gets a 404 inside the site's layout", async ({ page }) 
   expect(response?.status()).toBe(404);
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.getByRole("main")).toHaveCount(1);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("404: Page not found");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("404: Page not found");
   await expect(page.getByRole("navigation", { name: "Primary" })).toBeVisible();
 
   await page.getByRole("link", { name: "Back to the home page" }).click();
   await expect(page).toHaveURL(/\/$/);
+});
+
+// Moving to another page changes the channel (channel-change.tsx), over the
+// page and over Janice's monitor, every time. It is a layer that takes no
+// clicks, so the tests only check that it plays.
+test.describe("channel change", () => {
+  test("rolls on every move to another page, and not on the first page", async ({ page }) => {
+    await page.goto("/press");
+    const roll = page.locator("[data-channel-change]");
+    const nav = page.getByRole("banner");
+    await expect(roll).toHaveCount(0);
+
+    await nav.getByRole("link", { name: "Blog" }).click();
+    await expect(page).toHaveURL(/\/blog$/);
+    // One over the page, one over Janice's monitor.
+    await expect(roll).toHaveCount(2);
+
+    // A page the visit has seen rolls again, from a fresh start.
+    const first = await roll.first().evaluate((node) => node.getAnimations()[0]?.startTime);
+    await nav.getByRole("link", { name: "Press" }).click();
+    await expect(page).toHaveURL(/\/press$/);
+    await expect(roll).toHaveCount(2);
+    await expect
+      .poll(() => roll.first().evaluate((node) => node.getAnimations()[0]?.startTime))
+      .not.toBe(first);
+  });
+
+  test.describe("under reduced motion", () => {
+    test.use({ reducedMotion: "reduce" });
+
+    test("never rolls", async ({ page }) => {
+      await page.goto("/press");
+      await page.getByRole("banner").getByRole("link", { name: "Blog" }).click();
+
+      await expect(page).toHaveURL(/\/blog$/);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await expect(page.locator("[data-channel-change]")).toHaveCount(0);
+    });
+  });
 });

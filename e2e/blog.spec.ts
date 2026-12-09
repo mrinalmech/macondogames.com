@@ -77,7 +77,7 @@ test("an unknown post shows the 404 page and is kept out of search", async ({ pa
   // requests for the same slug get a real 404. Either way it must not be indexed.
   const response = await page.goto(`/blog/no-such-post-${Date.now()}`);
   expect([200, 404]).toContain(response?.status());
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("404: Page not found");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("404: Page not found");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
 });
 

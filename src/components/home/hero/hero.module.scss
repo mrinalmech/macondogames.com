@@ -2,6 +2,7 @@
 @use "motion" as *;
 @use "tokens" as *;
 @use "tube" as *;
+@use "power-on" as *;
 
 .shine {
   position: absolute;
@@ -91,6 +92,98 @@
       inset 3px 0 0 rgba(255, 40, 80, 0.18),
       inset -3px 0 0 rgba(40, 220, 255, 0.16);
     animation: crt-flicker 0.15s steps(2, end) infinite;
+  }
+}
+
+// The screen powers on as the wordmark and the copy fade in (_power-on.scss).
+// Until then it is switched off: dark glass, still curved by the tube's
+// vignette and edge shadow, with no sheen, scanlines, grille, or flicker.
+// Those start once the lines have opened, and the picture comes through the
+// static. It plays on the visit that lands on the home page with the hero in
+// view, and not after a move to another page, below the hero
+// (data-midway), without scripts, or under reduced motion.
+@include power-on-properties;
+@include power-on-keyframes;
+
+// The tube's glass with the picture's layers off: the vignette alone.
+@keyframes tube-off {
+  from,
+  to {
+    background: tube-vignette($tube-vignette);
+  }
+}
+
+@keyframes tube-dark {
+  from,
+  to {
+    opacity: 0;
+  }
+}
+
+.power {
+  display: none;
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  :global(:root:not([data-midway]):not(:has([data-chat][data-moved]))) .hero {
+    // In stacking order: the dark glass the picture fades in through, the
+    // static, and the switched-off screen with its lines.
+    .power {
+      display: block;
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background-color: $tube-screen;
+
+      &::before {
+        @include power-static-layer;
+      }
+
+      &::after {
+        // A cool line, for the blue glass.
+        @include power-cover($tube-screen, $power-cool);
+      }
+    }
+
+    &:is([data-intro="hold"], [data-intro="scene"]) .screen {
+      &::before {
+        opacity: 0;
+      }
+
+      &::after {
+        background: tube-vignette($tube-vignette);
+        animation: none;
+      }
+    }
+
+    // The same animations from "copy" through "play", so they run on.
+    &:is([data-intro="copy"], [data-intro="play"]) .screen {
+      .power {
+        animation: power-through $power-through ease-in $power-through-at both;
+      }
+
+      // The static starts as the line splits, so the gap opens on snow.
+      .power::before {
+        animation: power-static $power-static steps(1, end) $power-split
+          forwards;
+      }
+
+      .power::after {
+        animation: power-on $power-on linear both;
+      }
+
+      &::before {
+        animation:
+          tube-dark $power-on,
+          crt-sweep 8s linear $power-on infinite;
+      }
+
+      &::after {
+        animation:
+          tube-off $power-on,
+          crt-flicker 0.15s steps(2, end) $power-on infinite;
+      }
+    }
   }
 }
 
@@ -333,7 +426,9 @@ $total: $shots * $hold;
 }
 
 @media (scripting: enabled) {
-  :global(:root:not([data-midway])) .hero:is([data-intro="hold"], [data-intro="scene"]) ~ * {
+  :global(:root:not([data-midway]))
+    .hero:is([data-intro="hold"], [data-intro="scene"])
+    ~ * {
     opacity: 0;
   }
 }
@@ -438,7 +533,8 @@ $total: $shots * $hold;
 
   .caption {
     top: calc(
-      100% - var(--monitor-bottom) - var(--bezel-lip) * var(--scale) + var(--caption-gap)
+      100% - var(--monitor-bottom) - var(--bezel-lip) * var(--scale) +
+        var(--caption-gap)
     );
     bottom: auto;
     flex-direction: column;
