@@ -417,7 +417,7 @@ export function Panel({
                 <Link href="/privacy" className={styles.link} onClick={onClose}>
                   privacy policy
                 </Link>
-                . Protected by reCAPTCHA:{" "}
+                . This site is protected by reCAPTCHA and the{" "}
                 <a
                   href="https://policies.google.com/privacy"
                   className={styles.link}

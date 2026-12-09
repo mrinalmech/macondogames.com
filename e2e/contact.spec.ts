@@ -96,7 +96,7 @@ test("the bot trap is off screen and out of the tab order", async ({ page }) => 
 });
 
 test("the newsletter box starts unticked and is named for what it does", async ({ page }) => {
-  const optIn = page.getByRole("checkbox", { name: /Receive the latest news/ });
+  const optIn = page.getByRole("checkbox", { name: /Send me studio news/ });
 
   await expect(optIn).not.toBeChecked();
   await optIn.focus();

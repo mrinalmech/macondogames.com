@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 import { ChromeLetters } from "@/components/shared/chrome-letters/chrome-letters";
 import enemies from "./enemies.webp";
 import players from "./players.webp";
+import { features as gameFeatures } from "@/lib/game-copy";
 import { SteamWidget } from "./steam-widget/steam-widget";
 import upgrades from "./upgrades.webp";
 import styles from "./features.module.scss";
@@ -20,21 +21,21 @@ const features: {
 }[] = [
   {
     title: "THE GOOD",
-    copy: "Swap between Stormhammer, Nightblade, and Valkyrie, each with their own weapons and playstyle.",
+    copy: gameFeatures.squad,
     image: players,
-    alt: "Three figures leaping into action - one in blue, one in red and one in green.",
+    alt: "Three figures leaping into action, one in blue, one in red, and one in green.",
     from: "left",
   },
   {
     title: "THE BAD",
-    copy: "Battle across a globe-trotting campaign filled with a variety of bosses and enemies.",
+    copy: gameFeatures.campaign,
     image: enemies,
     alt: "Four figures in a menacing pose, holding their weapons aloft.",
     from: "right",
   },
   {
     title: "AND THE UPGRADES",
-    copy: "Earn points to unlock new weapons and gear upgrades that change up your gameplay.",
+    copy: gameFeatures.upgrades,
     image: upgrades,
     alt: "Three different guns, disassembled so you can see their interiors.",
     from: "left",

@@ -1,6 +1,6 @@
 import Image from "next/image";
+import { description, featureList, studio } from "@/lib/game-copy";
 import { companyLogo, downloads, gameLogo, shots } from "./assets";
-import { description, features, studio } from "./copy";
 import monitor from "./monitor.webp";
 import styles from "./kit.module.scss";
 
@@ -31,14 +31,14 @@ export function Kit() {
       <section className={styles.section} id="features">
         <h2 className={styles.heading}>Features</h2>
         <ul className={styles.list}>
-          {features.map((feature) => (
+          {featureList.map((feature) => (
             <li key={feature}>{feature}</li>
           ))}
         </ul>
       </section>
 
       <section className={styles.section} id="studio">
-        <h2 className={styles.heading}>About the Studio</h2>
+        <h2 className={styles.heading}>About the studio</h2>
         {studio.map((paragraph) => (
           <p key={paragraph}>{paragraph}</p>
         ))}
