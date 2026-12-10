@@ -312,18 +312,39 @@ const heroPower = (page: Page) =>
     open: getComputedStyle(power, "::after").getPropertyValue("--power-open"),
   }));
 
+// When the screen's power-on animation last started, on the page's clock.
+const powerOnStart = (page: Page) =>
+  page.locator("[data-power]").evaluate((power) => {
+    const run = power
+      .getAnimations({ subtree: true })
+      .find((animation) => (animation as CSSAnimation).animationName.endsWith("power-on"));
+    return run ? Number(run.startTime) : null;
+  });
+
 test.describe("the hero's screen", () => {
-  test("powers on with the opening, and is simply on after a move", async ({ page }) => {
+  test("powers on with the opening", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("[data-hero]")).toHaveAttribute("data-intro", "play");
     await expect.poll(async () => (await heroPower(page)).open).toBe("52%");
+  });
 
-    await page.getByRole("banner").getByRole("link", { name: "Press" }).click();
-    await expect(page).toHaveURL(/\/press$/);
-    await page.getByRole("banner").getByRole("link").first().click();
+  test("powers on again each time the home page is shown", async ({ page }) => {
+    const banner = page.getByRole("banner");
+    await page.goto("/press");
 
-    await expect(page.locator("[data-hero]")).toBeVisible();
-    expect((await heroPower(page)).shown).toBe(false);
+    for (const away of ["Blog", null]) {
+      const clicked = await page.evaluate(() => performance.now());
+      await banner.getByRole("link").first().click();
+      await expect(page.locator("[data-hero]")).toBeVisible();
+      expect((await heroPower(page)).shown).toBe(true);
+      await expect.poll(() => powerOnStart(page)).toBeGreaterThan(clicked);
+      await expect.poll(async () => (await heroPower(page)).open).toBe("52%");
+
+      if (away) {
+        await banner.getByRole("link", { name: away }).click();
+        await expect(page).toHaveURL(/\/blog$/);
+      }
+    }
   });
 
   test.describe("under reduced motion", () => {

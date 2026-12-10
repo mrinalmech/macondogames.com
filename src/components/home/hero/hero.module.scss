@@ -99,9 +99,11 @@
 // Until then it is switched off: dark glass, still curved by the tube's
 // vignette and edge shadow, with no sheen, scanlines, grille, or flicker.
 // Those start once the lines have opened, and the picture comes through the
-// static. It plays on the visit that lands on the home page with the hero in
-// view, and not after a move to another page, below the hero
-// (data-midway), without scripts, or under reduced motion.
+// static. It plays whenever the home page is shown with the hero in view,
+// whether the visit lands there or moves there from another page (home stays
+// mounted while hidden, and showing it again restarts the animations). It
+// does not play on a visit that lands below the hero (data-midway), without
+// scripts, or under reduced motion.
 @include power-on-properties;
 @include power-on-keyframes;
 
@@ -125,7 +127,7 @@
 }
 
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  :global(:root:not([data-midway]):not(:has([data-chat][data-moved]))) .hero {
+  :global(:root:not([data-midway])) .hero {
     // In stacking order: the dark glass the picture fades in through, the
     // static, and the switched-off screen with its lines.
     .power {
