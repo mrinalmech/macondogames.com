@@ -1,7 +1,7 @@
 @use "copy" as *;
 @use "tokens" as *;
 
-// Equal rows: should a post ever outgrow the room each card holds (.room), the
+// Equal rows: should a post outgrow the room each card holds (.room), the
 // other cards stretch to match it rather than stand shorter.
 .list {
   display: grid;

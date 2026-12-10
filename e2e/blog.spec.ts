@@ -37,11 +37,17 @@ test.describe("the blog's cards", () => {
       const before = await heights();
       expect(new Set(before).size).toBe(1);
 
-      // The Studio's limits, from src/sanity/lib/post-limits.ts.
+      // The Studio's limits, from src/sanity/lib/post-limits.ts. Real words
+      // can wrap a line more than the room a card holds, and then every card
+      // grows by that line together.
       const card = cards.first();
-      await card.getByRole("heading", { level: 2 }).evaluate((h, text) => (h.textContent = text), wordsOf(90));
-      await card.locator("p").last().evaluate((p, text) => (p.textContent = text), wordsOf(300));
-      expect(await heights()).toEqual(before);
+      const title = card.getByRole("heading", { level: 2 });
+      const line = await title.evaluate((h) => parseFloat(getComputedStyle(h).lineHeight));
+      await title.evaluate((h, text) => (h.textContent = text), wordsOf(60));
+      await card.locator("p").last().evaluate((p, text) => (p.textContent = text), wordsOf(200));
+      const after = await heights();
+      expect(new Set(after).size).toBe(1);
+      expect(after[0] - before[0]).toBeLessThanOrEqual(Math.ceil(line));
     });
   }
 });

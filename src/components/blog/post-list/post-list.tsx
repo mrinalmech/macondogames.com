@@ -5,22 +5,17 @@ import type { PostCard } from "@/sanity/types";
 import { ReadMore } from "@/components/shared/read-more/read-more";
 import styles from "./post-list.module.scss";
 
-// Text as long as the Studio allows. Each card lays out a title and an
-// excerpt this long, unseen, beneath the real ones (post-list.module.scss), so
-// every card is as tall as the longest post could make it, at any width and
-// text spacing, and a short post's spare room falls below its excerpt. How
-// text wraps depends on its word lengths, and no one length wraps worst at
-// every width, so there is a copy in words of 8, 12, and 16 letters and the
-// card keeps the tallest.
-const wordLengths = [8, 12, 16];
-function room(length: number, word: number) {
-  return `${"m".repeat(word)} `.repeat(Math.ceil(length / (word + 1))).slice(0, length).trimEnd();
+// Text as long as the Studio allows, in ten-letter words. Each card lays out
+// a title and an excerpt this long, unseen, beneath the real ones
+// (post-list.module.scss), so every card holds room for the longest post at
+// any width and text spacing, and a short post's spare room falls below its
+// excerpt. Ten letters wraps within a line of real text at every width; should
+// a post need that line, the list's equal rows stretch every card to match.
+function room(length: number) {
+  return "mmmmmmmmmm ".repeat(Math.ceil(length / 11)).slice(0, length).trimEnd();
 }
-const rooms = wordLengths.map((word) => ({
-  word,
-  title: room(titleMax, word),
-  excerpt: room(excerptMax, word),
-}));
+const titleRoom = room(titleMax);
+const excerptRoom = room(excerptMax);
 
 export function PostList({ posts }: { posts: PostCard[] }) {
   if (posts.length === 0) {
@@ -47,13 +42,11 @@ export function PostList({ posts }: { posts: PostCard[] }) {
                 </p>
                 {post.excerpt ? <p className={styles.excerpt}>{post.excerpt}</p> : null}
               </div>
-              {rooms.map((r) => (
-                <div key={r.word} className={styles.room} aria-hidden>
-                  <span className={styles.title} data-room={r.title} />
-                  <span className={styles.meta}>{" "}</span>
-                  <span className={styles.excerpt} data-room={r.excerpt} />
-                </div>
-              ))}
+              <div className={styles.room} aria-hidden>
+                <span className={styles.title} data-room={titleRoom} />
+                <span className={styles.meta}>&nbsp;</span>
+                <span className={styles.excerpt} data-room={excerptRoom} />
+              </div>
             </div>
           </Monitor>
         </li>
