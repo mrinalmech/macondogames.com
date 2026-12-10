@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { blogPostPaths, expect, test } from "./fixtures";
 
 // Posts come from the live dataset, so the tests find them through the
@@ -147,6 +147,29 @@ test.describe("a post's clips", () => {
     // The clip reads as a picture with its description.
     await expect(first.locator("xpath=..")).toHaveAttribute("role", "img");
     await expect(first.locator("xpath=..")).toHaveAttribute("aria-label", /\S/);
+  });
+
+  test("stand at 22rem, centred, when taller than wide", async ({ page }) => {
+    // A tall clip at the column's full width ran several screens down.
+    let tall: Locator | null = null;
+    for (const path of await blogPostPaths(page)) {
+      await page.goto(path);
+      await expect(page.getByRole("main").getByRole("heading", { level: 2 }).first()).toBeVisible();
+      for (const frame of await page.locator("article figure > span:has(> video)").all()) {
+        const box = await frame.boundingBox();
+        if (box && box.height > box.width) {
+          tall = frame;
+          break;
+        }
+      }
+      if (tall) break;
+    }
+    test.skip(!tall, "no post has a tall clip");
+
+    const frame = (await tall!.boundingBox())!;
+    const figure = (await tall!.locator("xpath=..").boundingBox())!;
+    expect(frame.width).toBeCloseTo(22 * 16, 0);
+    expect(frame.x - figure.x).toBeCloseTo(figure.x + figure.width - (frame.x + frame.width), 0);
   });
 
   test("hold still on the poster under reduced motion", async ({ page }) => {

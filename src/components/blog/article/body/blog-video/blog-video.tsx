@@ -9,7 +9,15 @@ import { reducedMotionQuery } from "@/lib/reduced-motion";
 // A clip that replaced a GIF. It downloads nothing until it nears the
 // viewport, plays muted and looping while it is there, and pauses once it
 // leaves. Under reduced motion it never plays: the poster stands in for it.
-export function BlogVideo({ video, sizes }: { video: SanityVideo; sizes: string }) {
+export function BlogVideo({
+  video,
+  sizes,
+  narrow = false,
+}: {
+  video: SanityVideo;
+  sizes: string;
+  narrow?: boolean;
+}) {
   const clipRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -48,7 +56,7 @@ export function BlogVideo({ video, sizes }: { video: SanityVideo; sizes: string 
     // The clip has no controls, so it reads as a picture: the description is
     // its alt text.
     <span
-      className={styles.clip}
+      className={narrow ? `${styles.clip} ${styles.narrow}` : styles.clip}
       style={{ aspectRatio: `${poster.width} / ${poster.height}` }}
       {...(video.description
         ? { role: "img", "aria-label": video.description }
