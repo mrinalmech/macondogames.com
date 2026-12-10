@@ -1,0 +1,22 @@
+{
+  "pages": [
+    "/",
+    "/?*",
+    "/blog*",
+    "/press*",
+    "/contact*",
+    "/privacy*",
+    "/llms*",
+    "/sitemap.xml"
+  ],
+  "deployToo": [
+    "/robots.txt",
+    "/opengraph-image*",
+    "/icon.png",
+    "/apple-icon.png",
+    "/favicon.ico",
+    "/.well-known/*",
+    "/email/*",
+    "/_next/image?url=https%3A%2F%2Fshared.fastly.steamstatic.com*"
+  ]
+}

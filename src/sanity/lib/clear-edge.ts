@@ -1,8 +1,14 @@
 import "server-only";
 import { CloudFrontClient, CreateInvalidationCommand } from "@aws-sdk/client-cloudfront";
+import edgePaths from "./edge-paths.json";
 
 // CloudFront keeps each page until its s-maxage, which runs to New Year, so
-// a publish has to tell it to drop them. One "/*" path clears every page.
+// a publish has to tell it to drop them. It clears the pages only, by the
+// addresses in edge-paths.json, and keeps the pictures and scripts under
+// /_next: their addresses change with their content, and a resized picture
+// dropped from the edge is resized again by the small origin, slowly enough
+// that a page waiting on several can time out. A deploy clears the same
+// pages, and the public files besides (deploy.yml).
 //
 // Lightsail containers cannot take an IAM role, so the live site gets a key
 // that may only create invalidations on this distribution. It has names of
@@ -44,7 +50,7 @@ export async function clearEdge() {
         InvalidationBatch: {
           // Unique per request, so CloudFront never treats two as a retry.
           CallerReference: `publish-${Date.now()}-${crypto.randomUUID()}`,
-          Paths: { Quantity: 1, Items: ["/*"] },
+          Paths: { Quantity: edgePaths.pages.length, Items: edgePaths.pages },
         },
       }),
     );

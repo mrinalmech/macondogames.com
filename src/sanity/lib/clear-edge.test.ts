@@ -39,12 +39,14 @@ beforeEach(() => {
 describe("clearEdge", () => {
   // The container's AWS_* key is the SES one, which may only send mail. This
   // first call also creates the client, which later calls reuse.
-  it("drops every cached page from the site's distribution, with the CloudFront key", async () => {
+  it("drops the cached pages from the site's distribution, with the CloudFront key", async () => {
     vi.stubEnv("AWS_ACCESS_KEY_ID", "ses-key");
     expect(await clearEdge()).toBe(true);
 
     expect(sent().DistributionId).toBe("E135PA0CHQMLKH");
-    expect(sent().InvalidationBatch.Paths).toEqual({ Quantity: 1, Items: ["/*"] });
+    const { Quantity, Items } = sent().InvalidationBatch.Paths;
+    expect(Items).toContain("/blog*");
+    expect(Quantity).toBe(Items.length);
     expect(clientConfig).toHaveBeenCalledWith(
       expect.objectContaining({
         credentials: { accessKeyId: "cdn-key", secretAccessKey: "cdn-secret" },
