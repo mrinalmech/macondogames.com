@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { site } from "@/lib/site";
 import styles from "./policy.module.scss";
 
-const updated = { iso: "2026-12-07", label: "December 7, 2026" };
+const updated = { iso: "2026-12-10", label: "December 10, 2026" };
 
 function Email() {
   return (
@@ -87,8 +87,11 @@ export function Policy() {
           If you accept cookies in the banner, the site loads Google Analytics. It records the
           pages you view, how far you scroll, the links you follow off the site, the site that
           sent you here, your country and region, and your browser and type of device. It also
-          records when a contact form message is sent, with the topic you picked but none of
-          what you wrote. We see only totals, and we don&apos;t use them to identify you.
+          records a few things you do here, but never what you write: when a contact form
+          message is sent, with the topic you picked; when you sign up for studio news, and
+          from which page; which press kit files you download; and when you open the chat
+          with Janice and send her a message, with the suggested question if you picked one.
+          We see only totals, and we don&apos;t use them to identify you.
         </p>
         <p>
           We&apos;ve turned off Google signals, ads personalization, and city-level location in

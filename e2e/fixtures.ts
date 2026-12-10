@@ -79,6 +79,17 @@ export const test = base.extend<Fixtures>({
 
 export { expect };
 
+// The events the site queued for Google Analytics, as [name, params]. The
+// tag is a stub under test, so the events stay in the page's dataLayer.
+export async function analyticsEvents(page: Page) {
+  return page.evaluate(() =>
+    ((window as { dataLayer?: ArrayLike<unknown>[] }).dataLayer ?? [])
+      .map((command) => Array.from(command))
+      .filter((command) => command[0] === "event")
+      .map(([, name, params]) => [name, params ?? {}]),
+  );
+}
+
 // The site's own pages, read from the sitemap the build serves, so a new
 // page or post is covered without editing the tests.
 export async function sitemapPaths(page: Page) {

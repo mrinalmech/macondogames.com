@@ -10,6 +10,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { trackEvent } from "@/lib/analytics";
 import { type ChatEnd, decodeEvents } from "@/lib/chat/events";
 import { greeting, starters } from "@/lib/chat/janice";
 import { type ChatTurn, messageMax } from "@/lib/chat/request";
@@ -203,7 +204,10 @@ export function Panel({
     );
   }
 
-  async function send(text: string) {
+  // Counts messages, and which starter question was asked. A typed message
+  // is counted as "typed", never with its words. It does nothing without consent.
+  async function send(text: string, source: "starter" | "typed") {
+    trackEvent("chat_message", source === "starter" ? { source, starter: text } : { source });
     const question: Message = { id: nextId.current++, role: "user", text };
     const reply: Message = { id: nextId.current++, role: "assistant", text: "", state: "streaming" };
     const turns = [...history(messages), { role: "user" as const, text }];
@@ -282,7 +286,7 @@ export function Panel({
   // moves to the message field.
   function ask(text: string) {
     input.current?.focus();
-    void send(text);
+    void send(text, "starter");
   }
 
   function submit(event?: FormEvent) {
@@ -290,7 +294,7 @@ export function Panel({
     const text = draft.trim();
     if (!text || replying) return;
     setDraft("");
-    void send(text);
+    void send(text, "typed");
   }
 
   // Enter sends. Shift+Enter starts a new line.

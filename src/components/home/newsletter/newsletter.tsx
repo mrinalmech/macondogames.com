@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { type FormEvent, useActionState, useRef, useState } from "react";
+import { type FormEvent, useActionState, useEffect, useRef, useState } from "react";
 import { BotTrap } from "@/components/shared/bot-trap/bot-trap";
 import { RecaptchaNotice } from "@/components/shared/recaptcha-notice/recaptcha-notice";
+import { trackEvent } from "@/lib/analytics";
 import { useGuardedSubmit } from "@/lib/form/use-guarded-submit";
 import { useVisitKey } from "@/lib/form/use-visit-key";
 import { recaptchaActions, warmRecaptcha } from "@/lib/guard/recaptcha";
@@ -40,6 +41,13 @@ function SignUp() {
   );
 
   const input = useRef<HTMLInputElement>(null);
+
+  // GA4's recommended name for a sign-up. Kit has only sent the confirmation
+  // email, so this counts requests, not confirmed subscribers. It does
+  // nothing without consent.
+  useEffect(() => {
+    if (state.status === "joined") trackEvent("sign_up", { method: "home" });
+  }, [state.status]);
 
   const error = touched
     ? (emailError(email) ?? (state.status === "invalid" ? state.error : undefined))

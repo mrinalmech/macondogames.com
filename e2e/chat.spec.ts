@@ -1,4 +1,4 @@
-import { chatReply, chatStream, expect, scan, test } from "./fixtures";
+import { analyticsEvents, chatReply, chatStream, expect, scan, test } from "./fixtures";
 
 // Janice's comms panel, opened and closed from the name plate on her
 // portrait monitor. The fixtures answer /api/chat, so no test reaches
@@ -174,4 +174,31 @@ test("on a tablet, the launcher stays small and clear of the footer's links", as
       launcher.y < box.y + box.height;
     expect(overlaps, await control.innerText()).toBe(false);
   }
+});
+
+test.describe("with cookies accepted", () => {
+  test.use({ consent: "granted" });
+
+  test("opening and messages are counted, never what the visitor wrote", async ({ page }) => {
+    await page.getByRole("button", { name: "Talk to Janice" }).click();
+    await page
+      .getByRole("list", { name: "Suggested questions" })
+      .getByRole("button", { name: "Where's the press kit?" })
+      .click();
+    const log = page.getByRole("list", { name: "Conversation" });
+    await expect(log).toContainText(chatReply);
+
+    const field = page.getByRole("textbox", { name: "Message Janice" });
+    await field.fill("My email is someone@example.com");
+    await field.press("Enter");
+    await expect(log.getByRole("listitem")).toHaveCount(5);
+
+    const events = await analyticsEvents(page);
+    expect(events).toEqual([
+      ["chat_open", {}],
+      ["chat_message", { source: "starter", starter: "Where's the press kit?" }],
+      ["chat_message", { source: "typed" }],
+    ]);
+    expect(JSON.stringify(events)).not.toContain("example.com");
+  });
 });

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { description, featureList, studio } from "@/lib/game-copy";
 import { companyLogo, downloads, gameLogo, shots } from "./assets";
+import { DownloadLink } from "./download-link";
 import monitor from "./monitor.webp";
 import styles from "./kit.module.scss";
 
@@ -47,9 +48,13 @@ export function Kit() {
       <section className={styles.section} id="screenshots">
         <div className={styles.sectionHead}>
           <h2 className={styles.heading}>Screenshots</h2>
-          <a className={styles.download} href={downloads.screenshots.href}>
+          <DownloadLink
+            className={styles.download}
+            href={downloads.screenshots.href}
+            file={downloads.screenshots.filename}
+          >
             {downloads.screenshots.label}
-          </a>
+          </DownloadLink>
         </div>
         <ul className={styles.shots}>
           {shots.map((shot) => (
@@ -91,15 +96,25 @@ export function Kit() {
       <section className={styles.section} id="logos">
         <div className={styles.sectionHead}>
           <h2 className={styles.heading}>Logos</h2>
-          <a className={styles.download} href={downloads.logos.href}>
+          <DownloadLink
+            className={styles.download}
+            href={downloads.logos.href}
+            file={downloads.logos.filename}
+          >
             {downloads.logos.label}
-          </a>
+          </DownloadLink>
         </div>
         <div className={styles.logos}>
           {/* sizes is the image box. The frame crops the file's clear space, so the bitmap is wider than the ink.
               Each link opens the logo file, so its name says that. The navbar's home link is already
               called Macondo Games, and two links with one name must go to one place. */}
-          <a className={`${styles.logo} ${styles.company}`} href={companyLogo.src} target="_blank" rel="noreferrer">
+          <DownloadLink
+            className={`${styles.logo} ${styles.company}`}
+            href={companyLogo.src}
+            file={companyLogo.src}
+            target="_blank"
+            rel="noreferrer"
+          >
             <span className="sr-only">{companyLogo.label}</span>
             <span className={styles.frame}>
               <Image
@@ -112,8 +127,14 @@ export function Kit() {
                 sizes="9.32rem"
               />
             </span>
-          </a>
-          <a className={`${styles.logo} ${styles.game}`} href={gameLogo.src} target="_blank" rel="noreferrer">
+          </DownloadLink>
+          <DownloadLink
+            className={`${styles.logo} ${styles.game}`}
+            href={gameLogo.src}
+            file={gameLogo.src}
+            target="_blank"
+            rel="noreferrer"
+          >
             <span className="sr-only">{gameLogo.label}</span>
             <span className={styles.frame}>
               <Image
@@ -126,7 +147,7 @@ export function Kit() {
                 sizes="27.84rem"
               />
             </span>
-          </a>
+          </DownloadLink>
         </div>
       </section>
     </div>
