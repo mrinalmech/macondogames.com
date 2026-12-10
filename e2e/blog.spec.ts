@@ -82,7 +82,7 @@ test("an unknown post shows the 404 page and is kept out of search", async ({ pa
 });
 
 test("the blog stays on screen when code it loads later fails to arrive", async ({ page }) => {
-  // <SanityLive> fetches its client code after the page has loaded. On a
+  // <SanityLive> fetches its client code once the reader first moves. On a
   // busy server that chunk timed out, and the error replaced the whole page
   // with Next's bare error document. Every chunk the page's own HTML does
   // not name is refused here.
@@ -96,6 +96,8 @@ test("the blog stays on screen when code it loads later fails to arrive", async 
   });
 
   await page.goto("/blog");
+  await page.waitForLoadState("networkidle");
+  await page.mouse.move(10, 10);
   await expect.poll(() => refused.length, { message: "no chunk was loaded after the page" }).toBeGreaterThan(0);
   // Give a failed load time to reach the page.
   await page.waitForLoadState("networkidle");
@@ -104,6 +106,22 @@ test("the blog stays on screen when code it loads later fails to arrive", async 
   await expect(page).toHaveTitle(/^Blog \| Macondo Games$/);
   await expect(page.getByRole("main")).toBeVisible();
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+});
+
+test("the blog listens for new posts only once a reader moves", async ({ page }) => {
+  // A load with no one there, such as PageSpeed or a crawler, opened Sanity's
+  // live connection, which timed out there and logged an error.
+  const live: string[] = [];
+  page.on("request", (request) => {
+    if (/api\.sanity\.io\/.*\/events\//.test(request.url())) live.push(request.url());
+  });
+
+  await page.goto("/blog");
+  await page.waitForLoadState("networkidle");
+  expect(live).toEqual([]);
+
+  await page.mouse.move(10, 10);
+  await expect.poll(() => live.length, { message: "the live connection never opened" }).toBeGreaterThan(0);
 });
 
 // The live dataset decides which posts have clips, so the tests find one.
