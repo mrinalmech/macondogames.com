@@ -100,9 +100,6 @@ export async function scan(page: Page) {
     // experimental, so the tags below leave it out. A rule enabled here runs
     // on top of them. options() replaces the options, so it comes first.
     .options({ rules: { "identical-links-same-purpose": { enabled: true } } })
-    // Steam's store widget is Steam's markup inside its own frame. It cannot
-    // be fixed here, and the frame itself carries a title.
-    .exclude('iframe[src^="https://store.steampowered.com/"]')
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
     .analyze();
   return results.violations.map((violation) => ({

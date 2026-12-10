@@ -60,9 +60,8 @@ const csp = {
     "https://*.googletagmanager.com",
     "https://www.google.com/recaptcha/",
   ],
-  // The Steam card and the reCAPTCHA frame.
+  // The reCAPTCHA frame.
   "frame-src": [
-    "https://store.steampowered.com",
     "https://www.google.com/recaptcha/",
     "https://recaptcha.google.com/recaptcha/",
   ],
@@ -146,6 +145,12 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "clan.fastly.steamstatic.com",
         pathname: "/images/**",
+      },
+      // The game's capsule on the home page's Steam card.
+      {
+        protocol: "https",
+        hostname: "shared.fastly.steamstatic.com",
+        pathname: "/store_item_assets/steam/apps/1073970/**",
       },
       {
         protocol: "https",
