@@ -11,13 +11,15 @@ import { BlogVideo } from "./blog-video/blog-video";
 import styles from "./body.module.scss";
 
 // The reading column inside the monitor, and half of it for a pair. The
-// column tops out at 41rem, inside the 52rem monitor.
-const columnSizes = "(min-width: 54.5rem) 41rem, 76vw";
-const halfSizes = "(min-width: 54.5rem) 20rem, 37vw";
+// column tops out at 41rem, inside the 52rem monitor. Below that it is the
+// housing (the page less 2.5rem) less its rails, measured at 87vw - 6rem; a
+// pair's half is 44vw - 3.75rem.
+const columnSizes = "(min-width: 54.5rem) 41rem, calc(87vw - 6rem)";
+const halfSizes = "(min-width: 54.5rem) 20rem, calc(44vw - 3.75rem)";
 // A clip taller than it is wide stands alone at 22rem (blog-video.module.scss),
 // so a phone recording or a chat window doesn't run the column's full width
-// and several screens down. 76vw is narrower than 22rem below 29rem.
-const tallSizes = "(min-width: 29rem) 22rem, 76vw";
+// and several screens down. The column is narrower than 22rem below 32.5rem.
+const tallSizes = "(min-width: 32.5rem) 22rem, calc(87vw - 6rem)";
 
 function isTall(video: SanityVideo) {
   const { width, height } = video.poster ?? {};

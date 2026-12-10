@@ -135,6 +135,10 @@ const nextConfig: NextConfig = {
     // Logos ask for 90. The default list is only 75, and the optimizer
     // rejects a quality that is not listed here.
     qualities: [75, 90],
+    // Next's defaults plus 1440 and 1600. The defaults jump from 1200 to
+    // 1920, so a phone at 1.75x or 2x asking for about 1300 to 1500 pixels,
+    // such as Janice's sprite sheet on every page, got the 1920 file.
+    deviceSizes: [640, 750, 828, 1080, 1200, 1440, 1600, 1920, 2048, 3840],
     remotePatterns: [
       {
         protocol: "https",

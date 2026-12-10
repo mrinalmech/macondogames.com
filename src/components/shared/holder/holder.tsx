@@ -4,6 +4,10 @@ import holder from "./holder.webp";
 import screen from "./screen.webp";
 import styles from "./holder.module.scss";
 
+// The tube is never wider than $holder-width (_motion.scss). The sheets are
+// 502 pixels wide, so a 1x screen gets a smaller file and a phone the whole one.
+const sheetSizes = "18rem";
+
 export function Holder({
   aside = false,
   preload = false,
@@ -27,7 +31,7 @@ export function Holder({
       <Image
         src={holder}
         alt=""
-        unoptimized
+        sizes={sheetSizes}
         preload={preload}
         data-part=""
         className={styles.bezel}
@@ -35,7 +39,7 @@ export function Holder({
       <Image
         src={screen}
         alt=""
-        unoptimized
+        sizes={sheetSizes}
         preload={preload}
         data-part=""
         className={styles.frame}
