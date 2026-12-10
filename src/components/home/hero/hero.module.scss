@@ -37,6 +37,8 @@
   scale: var(--scale);
 }
 
+// The box is always the full 3406×597 picture. Below 1080px the file is
+// only its middle 1140px (hero.tsx), which contain centers at full height.
 .bezel {
   position: relative;
   z-index: 10;
@@ -44,6 +46,8 @@
   width: 100%;
   height: auto;
   max-width: none;
+  aspect-ratio: 3406 / 597;
+  object-fit: contain;
 }
 
 // A picture element only picks the file. Its img keeps the layout.

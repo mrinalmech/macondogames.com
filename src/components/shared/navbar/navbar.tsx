@@ -37,6 +37,9 @@ const menuFoot = 0.2;
 export function Navbar() {
   const pathname = usePathname();
   const logoRef = useRef<HTMLAnchorElement>(null);
+  // The shine's mask is the logo's own file. It takes the copy the img
+  // already loaded, once it has, so the header downloads the logo once.
+  const [maskHref, setMaskHref] = useState<string>();
   const navRef = useRef<HTMLElement>(null);
   const fillRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -157,6 +160,18 @@ export function Navbar() {
     ]).unlock;
   }, [open]);
 
+  useEffect(() => {
+    const img = logoRef.current?.querySelector("img");
+    if (!img) return;
+    const take = () => setMaskHref(img.currentSrc || img.src);
+    if (img.complete && img.naturalWidth) {
+      take();
+      return;
+    }
+    img.addEventListener("load", take, { once: true });
+    return () => img.removeEventListener("load", take);
+  }, []);
+
   return (
     <header className="sticky top-0 z-[70]">
       <div
@@ -193,7 +208,7 @@ export function Navbar() {
                   height="159"
                 >
                   <image
-                    href={logo.src}
+                    href={maskHref}
                     width="137"
                     height="159"
                     filter="url(#vcr-logo-red)"

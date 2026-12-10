@@ -86,19 +86,22 @@ function scanCrown(img: HTMLImageElement): Crown | null {
 // The bezel's top edge is not level: dishes stick up and the shoulders
 // fall away. The cover runs to the lowest of those starts in view, so the
 // open pixels above the frame stay filled. The artwork paints over it.
+// The picture is drawn with object-fit: contain, so the phone's copy, only
+// the frame's middle, sits centered in the full frame's box.
 function bezelCover(img: HTMLImageElement, { tops, width, height }: Crown) {
   const rect = img.getBoundingClientRect();
-  const scaleX = rect.width / width;
-  const scaleY = rect.height / height;
-  const viewLeft = Math.max(0, Math.floor((0 - rect.left) / scaleX));
-  const viewRight = Math.min(width - 1, Math.ceil((window.innerWidth - rect.left) / scaleX));
+  const scale = Math.min(rect.width / width, rect.height / height);
+  const left = rect.left + (rect.width - width * scale) / 2;
+  const top = rect.top + (rect.height - height * scale) / 2;
+  const viewLeft = Math.max(0, Math.floor((0 - left) / scale));
+  const viewRight = Math.min(width - 1, Math.ceil((window.innerWidth - left) / scale));
   let lowest = 0;
 
   for (let x = viewLeft; x <= viewRight; x += 4) {
     if (tops[x] > lowest) lowest = tops[x];
   }
 
-  return rect.top + lowest * scaleY;
+  return top + lowest * scale;
 }
 
 function drawGrid(svg: SVGSVGElement, width: number, height: number) {
