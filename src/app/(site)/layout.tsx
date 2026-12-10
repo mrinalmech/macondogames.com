@@ -1,13 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { Michroma, VT323 } from "next/font/google";
 import localFont from "next/font/local";
-import { Suspense } from "react";
 import { ChannelChange } from "@/components/shared/channel-change/channel-change";
 import { Chat } from "@/components/shared/chat/chat";
 import { ChromeFilters } from "@/components/shared/chrome-letters/chrome-letters";
 import { ConsentBanner } from "@/components/shared/consent-banner/consent-banner";
 import { FirstPaintScript } from "@/components/shared/first-paint-script/first-paint-script";
-import { CopyrightYear, YearFallback } from "@/components/shared/footer/copyright-year";
+import { CopyrightYear } from "@/components/shared/footer/copyright-year";
 import { Footer } from "@/components/shared/footer/footer";
 import { GoogleAnalytics } from "@/components/shared/google-analytics/google-analytics";
 import { Navbar } from "@/components/shared/navbar/navbar";
@@ -122,24 +121,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           >
             Skip to content
           </a>
-          <Suspense
-            fallback={
-              <div className="h-(--header-block)" />
-            }
-          >
-            <Navbar />
-          </Suspense>
+          <Navbar />
           <div id="content" className="relative z-[3] -mt-(--header-block) flex flex-1 flex-col">
             {children}
           </div>
           <ChannelChange />
-          <Footer
-            year={
-              <Suspense fallback={<YearFallback />}>
-                <CopyrightYear />
-              </Suspense>
-            }
-          />
+          <Footer year={<CopyrightYear />} />
         </div>
         <ConsentBanner />
         <Chat />

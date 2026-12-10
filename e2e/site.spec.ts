@@ -276,6 +276,30 @@ test.describe("pages and links", () => {
     }
   });
 
+  // CloudFront caches a page only when the whole of it was prerendered. A
+  // hole left for the request (x-nextjs-postponed) makes Next send it
+  // private and no-store, and every visitor waits on the origin in Mumbai.
+  test("every page in the sitemap is prerendered whole, header and footer included", async ({
+    page,
+    request,
+  }) => {
+    const year = String(new Date().getUTCFullYear());
+
+    for (const path of await sitemapPaths(page)) {
+      const response = await request.get(path);
+      expect(response.status(), path).toBe(200);
+      expect(response.headers()["x-nextjs-postponed"], path).toBeUndefined();
+      expect(response.headers()["cache-control"], path).toMatch(/s-maxage=\d+/);
+
+      // The server's HTML, before any script runs, carries the real header
+      // and the footer's year, not the fallbacks a hole would leave.
+      const html = await response.text();
+      expect(html, path).toMatch(/<header[^>]*>[\s\S]*aria-label="Primary"/);
+      expect(html, path).toMatch(new RegExp(`Copyright © (?:<!-- -->)?${year}`));
+      expect(html, path).not.toContain('<template id="B:');
+    }
+  });
+
   test("robots.txt points crawlers at the sitemap and away from the Studio", async ({ request }) => {
     const robots = await (await request.get("/robots.txt")).text();
     expect(robots).toContain("Sitemap: https://macondogames.com/sitemap.xml");
