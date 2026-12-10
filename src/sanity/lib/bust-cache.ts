@@ -5,6 +5,7 @@ import { createClient, type SanityClient } from "next-sanity";
 import { site } from "@/lib/site";
 import { createRateLimit } from "@/lib/guard/rate-limit";
 import { sanityCacheTag } from "@/sanity/lib/cache-tag";
+import { clearEdge } from "@/sanity/lib/clear-edge";
 import { dataset, projectId } from "@/sanity/env";
 
 // The Studio's Publish button calls this, so anyone who reads the Studio's
@@ -58,9 +59,13 @@ export async function bustSanityCache() {
   if (!(await datasetChanged())) return;
   updateTag(sanityCacheTag);
 
-  // This server is the live site in production. The request below is how a
-  // local publish clears the copy cached on macondogames.com.
-  if (process.env.NODE_ENV !== "development") return;
+  // This server is the live site in production, so it also clears the pages
+  // CloudFront holds. The request below is how a local publish clears the
+  // copy cached on macondogames.com, which then clears CloudFront itself.
+  if (process.env.NODE_ENV !== "development") {
+    await clearEdge();
+    return;
+  }
   const secret = process.env.REVALIDATE_SECRET;
   if (!secret) return;
 
