@@ -34,9 +34,11 @@
     color: $nav-hover;
   }
 
+  // The posts fill the scrollport, which clips anything drawn outside them,
+  // so the ring is drawn inside the post's edge.
   &:focus-visible {
     outline: $focus-ring solid $signal;
-    outline-offset: $focus-offset;
+    outline-offset: -$focus-ring;
   }
 }
 

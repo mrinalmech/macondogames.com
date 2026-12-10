@@ -42,10 +42,15 @@ $button-cap: calc(#{$slot-span} / #{$plate-w} * #{$button-w} / #{$button-h} * 10
   pointer-events: auto;
   line-height: 0;
 
+  // The button sits on light metal, where the cyan ring alone is about 2:1.
+  // A dark band fills the gap and edges the ring, so the ring is over 3:1
+  // against the band and the band over 3:1 against the metal.
   &:focus-visible {
     outline: $focus-ring solid var(--signal);
     outline-offset: $focus-offset;
-    box-shadow: 0 0 $focus-glow glow($signal, $focus-alpha);
+    box-shadow:
+      0 0 0 #{$focus-offset + $focus-ring + 2px} var(--panel),
+      0 0 $focus-glow glow($signal, $focus-alpha);
   }
 }
 

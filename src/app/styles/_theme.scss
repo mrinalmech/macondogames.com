@@ -1,3 +1,4 @@
+@use "sass:math";
 @use "motion" as *;
 @use "tokens" as *;
 
@@ -23,8 +24,18 @@
   }
 }
 
+// Janice's launcher sits over the bottom-right corner. A control scrolled
+// into view as it takes focus stops above her, not under her.
 html {
   color-scheme: dark;
+  scroll-padding-bottom: calc(
+    #{math.div($chat-portrait-width, $chat-portrait-ratio) + $chat-portrait-bottom} +
+      env(safe-area-inset-bottom)
+  );
+
+  @media (width < $chat-portrait-full-from) {
+    scroll-padding-bottom: calc(#{$chat-launcher-clearance-compact} + env(safe-area-inset-bottom));
+  }
 }
 
 // Black like the navbar and footer. iOS Safari tints its toolbar from the
