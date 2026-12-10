@@ -52,9 +52,12 @@ function Form() {
 
   // GA4's recommended name for a lead form. The topic is one of four fixed
   // values, never anything the visitor typed. It does nothing without consent.
+  // Ticking the newsletter box also counts as a sign-up, once Kit has taken it.
   useEffect(() => {
-    if (state.status === "sent") trackEvent("generate_lead", { topic: values.topic });
-  }, [state.status, values.topic]);
+    if (state.status !== "sent") return;
+    trackEvent("generate_lead", { topic: values.topic });
+    if (state.newsletter === "pending") trackEvent("sign_up", { method: "contact" });
+  }, [state, values.topic]);
 
   const errors = validate(values);
   const serverErrors = state.status === "invalid" ? state.errors : {};

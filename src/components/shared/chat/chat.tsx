@@ -14,6 +14,7 @@ import janice from "./janice.webp";
 import monitor from "./portrait-monitor.webp";
 import screen from "./portrait-screen.webp";
 import { ChannelChange } from "@/components/shared/channel-change/channel-change";
+import { trackEvent } from "@/lib/analytics";
 import { lockPage } from "@/lib/overlay";
 import { useReducedMotion } from "@/lib/reduced-motion";
 import { dockEasing, dockMs } from "./motion";
@@ -103,6 +104,8 @@ export function Chat() {
   const move = useCallback((next: boolean) => {
     from.current = portrait.current?.getBoundingClientRect() ?? null;
     setOpen(next);
+    // Counts how often visitors open her. It does nothing without consent.
+    if (next) trackEvent("chat_open");
   }, []);
   const close = useCallback(() => move(false), [move]);
   const returnFocus = useCallback(() => {

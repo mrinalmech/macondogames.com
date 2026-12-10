@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { unzipSync } from "fflate";
-import { expect, test } from "./fixtures";
+import { analyticsEvents, expect, test } from "./fixtures";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/press");
@@ -28,6 +28,50 @@ for (const pack of [
     }
   });
 }
+
+// GA4 counts downloads only by a file extension in the address, which the
+// zips' addresses lack, so the kit counts its own.
+test.describe("with cookies accepted", () => {
+  test.use({ consent: "granted" });
+
+  test("the kit's downloads are counted, by file", async ({ page }) => {
+    await Promise.all([
+      page.waitForEvent("download"),
+      page.getByRole("link", { name: "Download screenshots" }).click(),
+    ]);
+    await Promise.all([
+      page.waitForEvent("popup"),
+      page.getByRole("link", { name: "Global Steel logo, PNG" }).click(),
+    ]);
+
+    expect(await analyticsEvents(page)).toEqual([
+      [
+        "file_download",
+        {
+          file_name: "global-steel-screenshots.zip",
+          file_extension: "zip",
+          link_url: new URL("/press/download/screenshots", page.url()).href,
+        },
+      ],
+      [
+        "file_download",
+        {
+          file_name: "game-logo.png",
+          file_extension: "png",
+          link_url: new URL("/press/game-logo.png", page.url()).href,
+        },
+      ],
+    ]);
+  });
+});
+
+test("without consent a download is not counted", async ({ page }) => {
+  await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("link", { name: "Download logos" }).click(),
+  ]);
+  expect(await analyticsEvents(page)).toEqual([]);
+});
 
 test("each screenshot links to its full-size file", async ({ page, request }) => {
   const links = page.locator('a[href^="/press/global-steel-"]');
