@@ -261,12 +261,12 @@ Test features, not lines. A test exists because a visitor, an editor, or a crawl
 
 A unit test sits beside the file it tests as `*.test.ts` and runs in Node. It covers logic with rules: the contact form's validation, reCAPTCHA check, and SES email; the newsletter sign-up and its Kit calls; the chat's knowledge pack, request rules, rate limit, and reply links; the feed's parsing and merge (`parse-feed.ts`); the domain redirects in `proxy.ts`; the API routes; the press zips; how posts get their images; and the cache clearing a Studio publish triggers (`bust-cache.ts`). Fake the edges (`fetch`, `next/headers`, SES, Sanity, the Anthropic SDK) with `vi.mock` and `vi.stubEnv`. Keep code that needs testing out of `"use cache"` functions, as `parse-feed.ts` is kept out of `load-feed.ts`.
 
-An end-to-end test lives in `e2e/` and covers what only a browser shows: forms, consent, the menu, reveals, frames, the chrome titles, and the checks in `site.spec.ts` that run on every page (axe, the CSP, metadata, and internal links). Playwright builds the site and serves it on port 3100, in Chromium and Firefox. `E2E_SKIP_BUILD=1 npm run test:e2e` reuses the last build. Locally a server already on 3100 is reused.
+An end-to-end test lives in `e2e/` and covers what only a browser shows: forms, consent, the menu, reveals, frames, the chrome titles, and the checks in `site.spec.ts` that run on every page (axe at desktop and phone widths and in full motion, the CSP, metadata, and internal links). Axe also scans the open chat, each form's errors and what follows a send, and the error page. Playwright builds the site and serves it on port 3100, in Chromium and Firefox. `E2E_SKIP_BUILD=1 npm run test:e2e` reuses the last build. Locally a server already on 3100 is reused.
 
 - Import `test` and `expect` from `e2e/fixtures.ts`. It answers Google Analytics requests itself, so no test reaches Google, and it starts each test with a saved cookie answer. Set `test.use({ consent: "unset" })` to see the banner.
 - The build sets a placeholder `NEXT_PUBLIC_GA_ID`, so the banner and the footer's Cookie settings exist under test.
 - The fixtures also answer `/api/chat` as Janice, so no test reaches the model.
-- Never submit a valid contact form or newsletter sign-up in an end-to-end test. Their server side is covered by the unit tests. `contact.spec.ts` and `newsletter.spec.ts` fail if the form posts at all.
+- Never let a contact form or newsletter sign-up reach the server in an end-to-end test. Their server side is covered by the unit tests. `contact.spec.ts` and `newsletter.spec.ts` fail if the form posts at all. To see what follows a send, answer the action in the browser with `actionReturns` or `actionThrows` from the fixtures.
 - Tests read the live dataset. Find posts through the sitemap (`blogPostPaths`), never by title or slug.
 - A new page is covered by `site.spec.ts` once it is in `src/lib/static-routes.ts`.
 

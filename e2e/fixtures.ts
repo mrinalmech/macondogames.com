@@ -90,6 +90,42 @@ export async function analyticsEvents(page: Page) {
   );
 }
 
+// A stand-in for reCAPTCHA, for a build made with a site key.
+export async function stubRecaptcha(page: Page) {
+  await page.route(/^https:\/\/www\.google\.com\/recaptcha\/api\.js/, (route) =>
+    route.fulfill({
+      contentType: "text/javascript",
+      body: "window.grecaptcha = { ready: (done) => done(), execute: () => Promise.resolve('e2e') };",
+    }),
+  );
+}
+
+// Answers a form's server action in the browser, as the server would, so a
+// test can see what follows a send while nothing reaches the server. An
+// action is a POST to the page, and its reply is React's Flight stream: row 0
+// points at row 1, which holds the result, or with an E, a thrown error.
+async function answerAction(page: Page, pathname: string, row: string) {
+  await page.route(
+    (url) => url.pathname === pathname,
+    (route) =>
+      route.request().method() === "POST"
+        ? route.fulfill({
+            contentType: "text/x-component",
+            body: `0:{"a":"$@1","f":"","b":""}\n1:${row}\n`,
+          })
+        : route.fallback(),
+  );
+}
+
+export function actionReturns(page: Page, pathname: string, result: object) {
+  return answerAction(page, pathname, JSON.stringify(result));
+}
+
+// A server error reaches the browser as its digest alone.
+export function actionThrows(page: Page, pathname: string, digest: string) {
+  return answerAction(page, pathname, `E${JSON.stringify({ digest })}`);
+}
+
 // The site's own pages, read from the sitemap the build serves, so a new
 // page or post is covered without editing the tests.
 export async function sitemapPaths(page: Page) {
@@ -104,7 +140,8 @@ export async function blogPostPaths(page: Page) {
 }
 
 // The page's axe errors, under the rules the site keeps to. site.spec.ts
-// scans every page with it, and chat.spec.ts the open chat panel.
+// scans every page with it, chat.spec.ts the open chat panel, and the form
+// specs each form's errors and what follows a send.
 export async function scan(page: Page) {
   const results = await new AxeBuilder({ page })
     // Links with one name must go to one place. axe tags this rule AAA and
