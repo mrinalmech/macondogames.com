@@ -300,6 +300,31 @@ test.describe("pages and links", () => {
     }
   });
 
+  // AI tools read the site in brief from /llms.txt, and in full from
+  // /llms-full.txt. Both are cached at the edge like the pages, and both
+  // list every post the sitemap does.
+  test("llms.txt and llms-full.txt list every post and are cached whole", async ({
+    page,
+    request,
+  }) => {
+    const posts = await blogPostPaths(page);
+
+    for (const path of ["/llms.txt", "/llms-full.txt"]) {
+      const response = await request.get(path);
+      expect(response.status(), path).toBe(200);
+      expect(response.headers()["content-type"], path).toMatch(/^text\/plain/);
+      expect(response.headers()["x-nextjs-postponed"], path).toBeUndefined();
+      expect(response.headers()["cache-control"], path).toMatch(/s-maxage=\d+/);
+
+      const text = await response.text();
+      expect(text.startsWith("# Macondo Games\n"), path).toBe(true);
+      for (const post of posts) expect(text, path).toContain(`https://macondogames.com${post}`);
+    }
+
+    const brief = await (await request.get("/llms.txt")).text();
+    expect(brief).toContain("(https://macondogames.com/llms-full.txt)");
+  });
+
   test("robots.txt points crawlers at the sitemap and away from the Studio", async ({ request }) => {
     const robots = await (await request.get("/robots.txt")).text();
     expect(robots).toContain("Sitemap: https://macondogames.com/sitemap.xml");
