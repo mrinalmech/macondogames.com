@@ -15,6 +15,37 @@ test("the blog lists every published post, each linking to its page", async ({ p
   }
 });
 
+// Real words cut to a length, as an editor might write at the Studio's limit.
+function wordsOf(length: number) {
+  const words =
+    "Transformations, walk cycles and explosions: what Saturday morning cartoons taught our animators about timing, silhouettes and impact frames in Global Steel. ";
+  return words.repeat(Math.ceil(length / words.length)).slice(0, length);
+}
+
+test.describe("the blog's cards", () => {
+  for (const [device, viewport] of [
+    ["desktop", { width: 1280, height: 900 }],
+    ["phone", { width: 390, height: 844 }],
+  ] as const) {
+    test(`hold the same height, even for a post at the Studio's limits, on a ${device}`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await page.goto("/blog");
+      const cards = page.getByRole("listitem").filter({ has: page.getByRole("heading", { level: 2 }) });
+      const heights = () =>
+        cards.evaluateAll((items) => items.map((item) => Math.round(item.getBoundingClientRect().height)));
+
+      const before = await heights();
+      expect(new Set(before).size).toBe(1);
+
+      // The Studio's limits, from src/sanity/lib/post-limits.ts.
+      const card = cards.first();
+      await card.getByRole("heading", { level: 2 }).evaluate((h, text) => (h.textContent = text), wordsOf(90));
+      await card.locator("p").last().evaluate((p, text) => (p.textContent = text), wordsOf(300));
+      expect(await heights()).toEqual(before);
+    });
+  }
+});
+
 test("a post opens from the list with its title, cover, and body", async ({ page }) => {
   // The image optimizer works through one request at a time. On a fresh
   // build its cache is empty, and the other workers' pages queue dozens of

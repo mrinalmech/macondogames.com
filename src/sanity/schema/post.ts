@@ -1,5 +1,6 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
 import { PairInput } from "@/sanity/inputs/pair-input";
+import { excerptMax, titleMax } from "@/sanity/lib/post-limits";
 
 function bodyImage(name: string, title: string) {
   return defineField({
@@ -61,7 +62,8 @@ export const post = defineType({
     defineField({
       name: "title",
       type: "string",
-      validation: (rule) => rule.required(),
+      description: `Up to ${titleMax} characters, so it fits its card on the blog page.`,
+      validation: (rule) => rule.required().max(titleMax),
     }),
     defineField({
       name: "slug",
@@ -87,6 +89,13 @@ export const post = defineType({
       name: "excerpt",
       type: "text",
       rows: 3,
+      description: `Up to ${excerptMax} characters on one paragraph, so it fits its card on the blog page.`,
+      validation: (rule) =>
+        rule
+          .max(excerptMax)
+          .custom((value) =>
+            value?.includes("\n") ? "Keep the excerpt to one paragraph, with no line breaks." : true,
+          ),
     }),
     defineField({
       name: "cover",

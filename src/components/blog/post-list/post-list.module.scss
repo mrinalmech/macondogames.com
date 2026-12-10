@@ -1,13 +1,19 @@
 @use "copy" as *;
 @use "tokens" as *;
 
+// Equal rows: should a post ever outgrow the room each card holds (.room), the
+// other cards stretch to match it rather than stand shorter.
 .list {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-auto-rows: 1fr;
   gap: 3rem;
   margin: 0;
   padding: 0;
   list-style: none;
+
+  > li {
+    display: flex;
+  }
 }
 
 .title {
@@ -24,8 +30,34 @@
 
 .excerpt {
   margin: 0;
-  white-space: pre-wrap;
   @include reading-copy(1.35);
+}
+
+// The real text and the longest the Studio allows (.room, from
+// post-list.tsx) share one grid cell, so the cell keeps the taller of the
+// two. Both stack their lines with the monitor body's gap. The placeholder
+// text comes from data-room through CSS, so it is not in the page's text:
+// nothing paints, reads, or finds it.
+.text {
+  display: grid;
+  gap: inherit;
+}
+
+.copy,
+.room {
+  display: flex;
+  flex-direction: column;
+  grid-area: 1 / 1;
+  gap: inherit;
+}
+
+.room {
+  visibility: hidden;
+  user-select: none;
+
+  > [data-room]::before {
+    content: attr(data-room);
+  }
 }
 
 .empty {
