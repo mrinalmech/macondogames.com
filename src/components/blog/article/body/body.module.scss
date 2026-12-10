@@ -9,15 +9,25 @@
   margin: 0 0 1rem;
 }
 
+// VT323 has no bold, so a heading stands apart from the copy by case, colour
+// and size instead. The capitals come from here; editors type headings as
+// sentences.
+.h2,
+.h3 {
+  color: $signal;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
 .h2 {
-  margin: 2rem 0 0.75rem;
-  font-size: 2rem;
+  margin: 2.75rem 0 0.75rem;
+  font-size: 2.25rem;
   line-height: 1.1;
 }
 
 .h3 {
-  margin: 1.75rem 0 0.5rem;
-  font-size: 1.5rem;
+  margin: 2.5rem 0 0.625rem;
+  font-size: 1.75rem;
   line-height: 1.15;
 }
 
