@@ -14,6 +14,15 @@ import styles from "./body.module.scss";
 // column tops out at 41rem, inside the 52rem monitor.
 const columnSizes = "(min-width: 54.5rem) 41rem, 76vw";
 const halfSizes = "(min-width: 54.5rem) 20rem, 37vw";
+// A clip taller than it is wide stands alone at 22rem (blog-video.module.scss),
+// so a phone recording or a chat window doesn't run the column's full width
+// and several screens down. 76vw is narrower than 22rem below 29rem.
+const tallSizes = "(min-width: 29rem) 22rem, 76vw";
+
+function isTall(video: SanityVideo) {
+  const { width, height } = video.poster ?? {};
+  return Boolean(width && height && height > width);
+}
 
 type ImageBlock = SanityImage & {
   caption?: string | null;
@@ -112,9 +121,11 @@ function ImagePair({ value }: { value: ImagePairBlock }) {
 function VideoFigure({ value }: { value: VideoBlock }) {
   if (!hasClip(value)) return null;
 
+  const tall = isTall(value);
+
   return (
     <Figure caption={value.caption}>
-      <BlogVideo video={value} sizes={columnSizes} />
+      <BlogVideo video={value} sizes={tall ? tallSizes : columnSizes} narrow={tall} />
     </Figure>
   );
 }

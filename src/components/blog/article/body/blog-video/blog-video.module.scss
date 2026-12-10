@@ -10,6 +10,13 @@
   border: 2px solid $signal;
 }
 
+// A tall clip standing alone, centred over its caption. body.tsx sizes its
+// poster to match.
+.narrow {
+  max-width: 22rem;
+  margin-inline: auto;
+}
+
 .poster {
   object-fit: cover;
 }
