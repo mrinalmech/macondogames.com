@@ -81,15 +81,20 @@ function whenFaded(element: HTMLElement) {
 
 // The bezel is 3406px wide and centered, and a window narrower than this shows
 // at most its middle 1079px (below 810px the hero scales, still showing 810px
-// of it). monitor-narrow.webp is the same picture with the wings outside the
-// middle 1140px made clear, so a phone downloads about a quarter of the file
-// for the same view. Same size, so the layout and every reader of
-// [data-bezel] see one picture.
+// of it). monitor-narrow.webp is only that middle: the 1140px of the frame
+// between its wings, at the same height. The img keeps the full picture's
+// box, and object-fit (hero.module.scss) centers the narrow copy in it, so
+// the layout and every reader of [data-bezel] see one picture. A phone used
+// to download the full width with clear wings, 264 KB at 3840px, and the
+// opening screenshot waited for it; the middle alone is a 1080px file.
 // The canvas is 3406px wide at --scale, which is 1 from 810px up and shrinks
 // with the width below that. At the default quality the 3840px copy is about
 // 110 KB, against 780 KB at 90, so the bezel arrives with the rest of the
 // first frame.
 const bezelSizes = "(max-width: 810px) 420vw, 3406px";
+// The narrow copy paints at 1140px of the canvas: 1140/810 of the window
+// below 810px.
+const narrowBezelSizes = "(max-width: 810px) 141vw, 1140px";
 const narrowBezel = "(max-width: 1079px)";
 const wideBezel = "(min-width: 1080px)";
 
@@ -102,7 +107,7 @@ function Bezel() {
   });
   const {
     props: { srcSet: narrow, src: narrowSrc },
-  } = getImageProps({ src: monitorNarrow, alt: "", sizes: bezelSizes });
+  } = getImageProps({ src: monitorNarrow, alt: "", sizes: narrowBezelSizes });
   // Each width preloads only its own copy. next/image's preload prop has no
   // media query, so it would fetch both.
   preload(wide.src, {
@@ -114,13 +119,17 @@ function Bezel() {
   preload(narrowSrc, {
     as: "image",
     imageSrcSet: narrow,
-    imageSizes: bezelSizes,
+    imageSizes: narrowBezelSizes,
     media: narrowBezel,
   });
 
   return (
     <picture className={styles.picture}>
-      <source media={narrowBezel} srcSet={narrow} sizes={bezelSizes} />
+      <source
+        media={narrowBezel}
+        srcSet={narrow}
+        sizes={narrowBezelSizes}
+      />
       <img
         {...wide}
         alt=""

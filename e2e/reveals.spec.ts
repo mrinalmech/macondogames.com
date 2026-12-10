@@ -263,13 +263,18 @@ test.describe("the hero bezel", () => {
       expect(decodeURIComponent(await bezel.evaluate((img: HTMLImageElement) => img.currentSrc))).toContain(file);
       expect(bezels.filter((url) => url.includes(other))).toEqual([]);
 
-      // The clear wings of the narrow copy never reach the window.
+      // The narrow copy is only the frame's middle, centered in the full
+      // frame's box, and it still reaches both edges of the window.
       const covered = await bezel.evaluate((img) => {
         const box = img.getBoundingClientRect();
         const scale = box.width / 3406;
         return box.left + 1133 * scale <= 0 && box.left + 2273 * scale >= document.documentElement.clientWidth;
       });
-      if (file === "monitor-narrow") expect(covered).toBe(true);
+      if (file === "monitor-narrow") {
+        expect(covered).toBe(true);
+        // A phone gets a file sized to that middle, not the 3840px copy.
+        expect(await bezel.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeLessThanOrEqual(1200);
+      }
 
       // The opening also waits for the wall shade, hand-encoded as AVIF at a
       // fifth of what the optimizer made of it.
