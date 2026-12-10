@@ -61,21 +61,27 @@ test("the bot trap is off screen and out of the tab order", async ({ page }) => 
   expect(await trap.evaluate((input) => input.getBoundingClientRect().right)).toBeLessThanOrEqual(0);
 });
 
-test("the sign-up, showing its error, has no axe violations", async ({ page }) => {
-  const email = page.getByRole("textbox", { name: "Email" });
-  await email.fill("ada@");
-  await email.press("Tab");
-  await expect(email).toHaveAttribute("aria-invalid", "true");
+// Scanned with reduced motion, as site.spec.ts scans: text mid-fade reads
+// as low contrast.
+test.describe("scanned", () => {
+  test.use({ reducedMotion: "reduce" });
 
-  expect(await scan(page)).toEqual([]);
-});
+  test("the sign-up, showing its error, has no axe violations", async ({ page }) => {
+    const email = page.getByRole("textbox", { name: "Email" });
+    await email.fill("ada@");
+    await email.press("Tab");
+    await expect(email).toHaveAttribute("aria-invalid", "true");
 
-test("the next-step note takes focus and has no axe violations", async ({ page }) => {
-  await stubRecaptcha(page);
-  await actionReturns(page, "/", { status: "joined" });
-  await page.getByRole("textbox", { name: "Email" }).fill("ada@example.com");
-  await page.getByRole("button", { name: "Subscribe" }).click();
+    expect(await scan(page)).toEqual([]);
+  });
 
-  await expect(page.getByText(/Almost there/)).toBeFocused();
-  expect(await scan(page)).toEqual([]);
+  test("the next-step note takes focus and has no axe violations", async ({ page }) => {
+    await stubRecaptcha(page);
+    await actionReturns(page, "/", { status: "joined" });
+    await page.getByRole("textbox", { name: "Email" }).fill("ada@example.com");
+    await page.getByRole("button", { name: "Subscribe" }).click();
+
+    await expect(page.getByText(/Almost there/)).toBeFocused();
+    expect(await scan(page)).toEqual([]);
+  });
 });

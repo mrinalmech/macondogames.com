@@ -378,7 +378,11 @@ $total: $shots * $hold;
   &[data-intro="play"] {
     .scene {
       opacity: 1;
-      transition: opacity $intro ease;
+
+      // Not under reduced motion, where it shows at once.
+      @media (prefers-reduced-motion: no-preference) {
+        transition: opacity $intro ease;
+      }
     }
   }
 
@@ -386,7 +390,11 @@ $total: $shots * $hold;
   &[data-intro="play"] {
     .copy {
       opacity: 1;
-      transition: opacity $intro ease;
+
+      // Not under reduced motion, where it shows at once.
+      @media (prefers-reduced-motion: no-preference) {
+        transition: opacity $intro ease;
+      }
     }
   }
 
@@ -441,8 +449,6 @@ $total: $shots * $hold;
     display: none;
   }
 
-  .hero .scene,
-  .hero .copy,
   .hero ~ * {
     transition: none;
   }

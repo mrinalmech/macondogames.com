@@ -106,23 +106,29 @@ test("the newsletter box starts unticked and is named for what it does", async (
   await expect(optIn).toBeChecked();
 });
 
-test("the form, showing its errors, has no axe violations", async ({ page }) => {
-  await page.getByRole("button", { name: "Transmit" }).click();
-  await expect(page.getByText("Write a message.")).toBeVisible();
+// Scanned with reduced motion, as site.spec.ts scans: text mid-fade reads
+// as low contrast.
+test.describe("scanned", () => {
+  test.use({ reducedMotion: "reduce" });
 
-  expect(await scan(page)).toEqual([]);
-});
+  test("the form, showing its errors, has no axe violations", async ({ page }) => {
+    await page.getByRole("button", { name: "Transmit" }).click();
+    await expect(page.getByText("Write a message.")).toBeVisible();
 
-test("the thank-you note takes focus and has no axe violations", async ({ page }) => {
-  await stubRecaptcha(page);
-  await actionReturns(page, "/contact", { status: "sent", newsletter: "pending" });
-  await page.getByLabel("Name").fill("Ada Lovelace");
-  await page.getByLabel("Email").fill("ada@example.com");
-  await page.getByRole("radio", { name: "Press" }).check();
-  await page.getByLabel("Message").fill("A message long enough to send.");
-  await page.getByRole("button", { name: "Transmit" }).click();
+    expect(await scan(page)).toEqual([]);
+  });
 
-  const note = page.getByRole("heading", { name: "Transmission received" }).locator("..");
-  await expect(note).toBeFocused();
-  expect(await scan(page)).toEqual([]);
+  test("the thank-you note takes focus and has no axe violations", async ({ page }) => {
+    await stubRecaptcha(page);
+    await actionReturns(page, "/contact", { status: "sent", newsletter: "pending" });
+    await page.getByLabel("Name").fill("Ada Lovelace");
+    await page.getByLabel("Email").fill("ada@example.com");
+    await page.getByRole("radio", { name: "Press" }).check();
+    await page.getByLabel("Message").fill("A message long enough to send.");
+    await page.getByRole("button", { name: "Transmit" }).click();
+
+    const note = page.getByRole("heading", { name: "Transmission received" }).locator("..");
+    await expect(note).toBeFocused();
+    expect(await scan(page)).toEqual([]);
+  });
 });
