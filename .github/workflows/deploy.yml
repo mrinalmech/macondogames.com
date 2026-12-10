@@ -194,14 +194,20 @@ jobs:
       # CloudFront keeps each page until its s-maxage, and the pages it holds
       # point at /_next/static files the new container does not have. Drop
       # them once the new deployment is live, and wait, so the check below
-      # and the next visitor get the new build. This job's role needs
+      # and the next visitor get the new build. The paths are the pages a
+      # publish clears and the public files (src/sanity/lib/edge-paths.json),
+      # not /_next: those addresses change with their content, and every
+      # resized picture dropped from the edge would be resized again by the
+      # small origin. Steam's capsule is the exception, the one picture whose
+      # address stays when its content changes. This job's role needs
       # cloudfront:CreateInvalidation and cloudfront:GetInvalidation on the
       # distribution.
       - name: Clear CloudFront
         run: |
+          mapfile -t paths < <(jq -r '.pages[], .deployToo[]' src/sanity/lib/edge-paths.json)
           id=$(aws cloudfront create-invalidation \
             --distribution-id "$DISTRIBUTION" \
-            --paths "/*" \
+            --paths "${paths[@]}" \
             --query "Invalidation.Id" \
             --output text)
           echo "Invalidation $id started."
