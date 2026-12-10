@@ -1,10 +1,12 @@
-import { expect, test } from "./fixtures";
+import { actionReturns, expect, scan, stubRecaptcha, test } from "./fixtures";
 
-// Client-side only. The form is never submitted valid, so no message reaches
-// the server. The server action is covered by send-message.test.ts.
+// Client-side only. No message reaches the server: a valid send is answered
+// in the browser, to check what follows it. The server action is covered by
+// send-message.test.ts.
 
 // A server action is a POST to the page. Any such request means the browser
-// let a message through: it is stopped here, and the test fails after.
+// let a message through: it is stopped here, and the test fails after. A test
+// that answers the send itself (actionReturns) takes the request first.
 let posts: string[] = [];
 
 test.beforeEach(async ({ page }) => {
@@ -102,4 +104,31 @@ test("the newsletter box starts unticked and is named for what it does", async (
   await optIn.focus();
   await page.keyboard.press("Space");
   await expect(optIn).toBeChecked();
+});
+
+// Scanned with reduced motion, as site.spec.ts scans: text mid-fade reads
+// as low contrast.
+test.describe("scanned", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  test("the form, showing its errors, has no axe violations", async ({ page }) => {
+    await page.getByRole("button", { name: "Transmit" }).click();
+    await expect(page.getByText("Write a message.")).toBeVisible();
+
+    expect(await scan(page)).toEqual([]);
+  });
+
+  test("the thank-you note takes focus and has no axe violations", async ({ page }) => {
+    await stubRecaptcha(page);
+    await actionReturns(page, "/contact", { status: "sent", newsletter: "pending" });
+    await page.getByLabel("Name").fill("Ada Lovelace");
+    await page.getByLabel("Email").fill("ada@example.com");
+    await page.getByRole("radio", { name: "Press" }).check();
+    await page.getByLabel("Message").fill("A message long enough to send.");
+    await page.getByRole("button", { name: "Transmit" }).click();
+
+    const note = page.getByRole("heading", { name: "Transmission received" }).locator("..");
+    await expect(note).toBeFocused();
+    expect(await scan(page)).toEqual([]);
+  });
 });

@@ -9,6 +9,10 @@ const baseURL = `http://localhost:${port}`;
 export default defineConfig({
   testDir: "e2e",
   fullyParallel: true,
+  // One `next start` serves every worker. Past two, a busy machine slows its
+  // page changes beyond the tests' waits, and the timing tests fail. CI runs
+  // two as well.
+  workers: 2,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",

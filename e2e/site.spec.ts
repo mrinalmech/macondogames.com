@@ -1,6 +1,14 @@
 import type { Page } from "@playwright/test";
 import { staticRoutes } from "@/lib/static-routes";
-import { blogPostPaths, expect, scan, sitemapPaths, test } from "./fixtures";
+import {
+  actionThrows,
+  blogPostPaths,
+  expect,
+  scan,
+  sitemapPaths,
+  stubRecaptcha,
+  test,
+} from "./fixtures";
 
 // Checks that hold on every page: no axe errors, no Content Security Policy
 // violations, sound metadata, and no broken internal links. The fixed pages
@@ -40,6 +48,79 @@ test.describe("accessibility", () => {
       expect(await scan(page), path).toEqual([]);
     }
   });
+});
+
+// The cookie banner is left out: axe crashes Playwright's Firefox on it over
+// the error page, though the same banner passes the scans above.
+test("a page that throws shows the error page, with no axe violations", async ({ page }) => {
+  await stubRecaptcha(page);
+  // The contact form is the one way to make a page throw from the browser:
+  // a server action that throws rethrows into the page.
+  await actionThrows(page, "/contact", "e2e-digest");
+  await page.goto("/contact");
+  await page.getByLabel("Name").fill("Ada Lovelace");
+  await page.getByLabel("Email").fill("ada@example.com");
+  await page.getByRole("radio", { name: "Press" }).check();
+  await page.getByLabel("Message").fill("A message long enough to send.");
+  await page.getByRole("button", { name: "Transmit" }).click();
+
+  await expect(page.getByRole("heading", { level: 1, name: /ERROR/ })).toBeVisible();
+  await expect(page.getByText("Error reference: e2e-digest")).toBeVisible();
+  expect(await scan(page)).toEqual([]);
+});
+
+// The scans above run at desktop width with reduced motion. A phone lays
+// the pages out apart, with the menu, and full motion ends each reveal on
+// its own last frame.
+test.describe("accessibility on a phone", () => {
+  test.use({ viewport: { width: 375, height: 812 }, reducedMotion: "reduce" });
+
+  for (const path of [...staticRoutes, notFound]) {
+    test(`${path} has no axe violations`, async ({ page }) => {
+      await page.goto(path);
+      await settle(page);
+      expect(await scan(page)).toEqual([]);
+    });
+  }
+
+  test("every blog post has no axe violations", async ({ page }) => {
+    for (const path of await blogPostPaths(page)) {
+      await page.goto(path);
+      await settle(page);
+      expect(await scan(page), path).toEqual([]);
+    }
+  });
+
+  test("the open menu has no axe violations", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Open menu" }).click();
+    await expect(page.getByRole("navigation", { name: "Mobile" })).toBeVisible();
+    expect(await scan(page)).toEqual([]);
+  });
+});
+
+test.describe("accessibility in full motion", () => {
+  test.use({ reducedMotion: "no-preference" });
+
+  for (const path of [...staticRoutes, notFound]) {
+    test(`${path} has no axe violations once its reveals end`, async ({ page }) => {
+      await page.goto(path);
+      await settle(page);
+      // Looping motion never ends, and the navbar's fill follows the scroll,
+      // not the clock, so only the reveals are waited for.
+      await page.waitForFunction(() =>
+        document
+          .getAnimations()
+          .every(
+            (animation) =>
+              animation.playState !== "running" ||
+              !(animation.timeline instanceof DocumentTimeline) ||
+              animation.effect?.getTiming().iterations === Infinity,
+          ),
+      );
+      expect(await scan(page)).toEqual([]);
+    });
+  }
 });
 
 test.describe("content security policy", () => {

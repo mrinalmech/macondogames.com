@@ -30,10 +30,14 @@ $error-leading: 1.15;
     box-shadow: 0 0 $focus-glow glow($signal, $focus-alpha);
   }
 
+  // A field in error keeps its pink border while focused, so focus adds the
+  // site's ring outside it: a pink glow alone barely shows.
   &[aria-invalid="true"] {
     border-color: $chroma;
 
     &:focus-visible {
+      outline: $focus-ring solid $signal;
+      outline-offset: $focus-offset;
       box-shadow: 0 0 $focus-glow glow($chroma, $focus-alpha);
     }
   }

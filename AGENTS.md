@@ -179,7 +179,7 @@ The home hero's opening is the one exception. While the hero is in view on arriv
 
 The hero's screen and Janice's monitor power on like an old CRT (`src/app/styles/_power-on.scss`): a line, then snow, then the picture through the static. Janice's powers on only on the page a visit lands on. The hero's powers on with the wordmark and the copy, and again each time the visitor moves to the home page, since showing the kept-mounted page restarts its animations. On a visit that lands below the hero, both are simply on. Every page change also rolls a channel change over the page and her monitor (`shared/channel-change`).
 
-Every fade, slide, and glow has a `prefers-reduced-motion: reduce` path. With reduced motion, the element shows in its finished state, not its first frame. The grid, for example, holds at the peak of its glow.
+Every fade, slide, and glow has a `prefers-reduced-motion: reduce` path. With reduced motion, the element shows in its finished state, not its first frame. The grid, for example, holds at the peak of its glow. Declare a reveal's transition under `prefers-reduced-motion: no-preference` rather than cancelling it under `reduce`: a state selector such as `.hero[data-intro="copy"] .copy` outweighs a later `transition: none`, and the fade plays anyway. `reveals.spec.ts` records every fade that starts on arrival under reduced motion.
 
 ## Shared motion values
 
@@ -228,6 +228,8 @@ Text painted with a gradient keeps a real `color` and hides it with `-webkit-tex
 
 Text has to survive wider letter, word, and line spacing set by the reader. Do not add `white-space: nowrap` to text that can grow. The chrome titles are the exception that handles it: `ChromeLetters` keeps a title on one line and sets `data-wrap` only when the words are wider than the heading. Do not make a chrome title wrap through CSS alone. Firefox can wrap text that exactly fills its shrink-to-fit box, so THE GOOD broke onto two lines there even though it fit. Check title changes in Firefox as well as Chrome.
 
+Every control's focus indicator changes what it covers by 3:1 or more, and stays inside any box that clips it (the feed's ring is drawn inside each post). Janice's launcher never hides the control that has focus: `scroll-padding-bottom` on `html` in `_theme.scss` keeps a control scrolled into view above her. `focus.spec.ts` checks both on every page.
+
 An overlay such as the mobile menu makes the page behind it `inert`. Escape closes it and returns focus to the control that opened it. The skip link sits above the header (`z-[80]` over the header's `z-[70]`) so it shows when it has focus.
 
 A URL that matches no route goes through `src/app/(site)/[...missing]/page.tsx` to `not-found.tsx`, so the 404 keeps the site layout, `lang`, and a `main`. The site and the Studio have separate root layouts, so without the catch-all Next serves a bare 404. A page that throws gets `src/app/(site)/error.tsx`, in the same layout, and an error in a root layout gets `src/app/global-error.tsx`. The 404 and the error page share `status-page.module.scss`.
@@ -261,12 +263,12 @@ Test features, not lines. A test exists because a visitor, an editor, or a crawl
 
 A unit test sits beside the file it tests as `*.test.ts` and runs in Node. It covers logic with rules: the contact form's validation, reCAPTCHA check, and SES email; the newsletter sign-up and its Kit calls; the chat's knowledge pack, request rules, rate limit, and reply links; the feed's parsing and merge (`parse-feed.ts`); the domain redirects in `proxy.ts`; the API routes; the press zips; how posts get their images; and the cache clearing a Studio publish triggers (`bust-cache.ts`). Fake the edges (`fetch`, `next/headers`, SES, Sanity, the Anthropic SDK) with `vi.mock` and `vi.stubEnv`. Keep code that needs testing out of `"use cache"` functions, as `parse-feed.ts` is kept out of `load-feed.ts`.
 
-An end-to-end test lives in `e2e/` and covers what only a browser shows: forms, consent, the menu, reveals, frames, the chrome titles, and the checks in `site.spec.ts` that run on every page (axe, the CSP, metadata, and internal links). Playwright builds the site and serves it on port 3100, in Chromium and Firefox. `E2E_SKIP_BUILD=1 npm run test:e2e` reuses the last build. Locally a server already on 3100 is reused.
+An end-to-end test lives in `e2e/` and covers what only a browser shows: forms, consent, the menu, reveals, frames, the chrome titles, and the checks in `site.spec.ts` that run on every page (axe at desktop and phone widths and in full motion, the CSP, metadata, and internal links). Axe also scans the open chat, each form's errors and what follows a send, and the error page. `focus.spec.ts` measures every control's focus indicator from screenshots. Playwright builds the site and serves it on port 3100, in Chromium and Firefox. `E2E_SKIP_BUILD=1 npm run test:e2e` reuses the last build. Locally a server already on 3100 is reused.
 
 - Import `test` and `expect` from `e2e/fixtures.ts`. It answers Google Analytics requests itself, so no test reaches Google, and it starts each test with a saved cookie answer. Set `test.use({ consent: "unset" })` to see the banner.
 - The build sets a placeholder `NEXT_PUBLIC_GA_ID`, so the banner and the footer's Cookie settings exist under test.
 - The fixtures also answer `/api/chat` as Janice, so no test reaches the model.
-- Never submit a valid contact form or newsletter sign-up in an end-to-end test. Their server side is covered by the unit tests. `contact.spec.ts` and `newsletter.spec.ts` fail if the form posts at all.
+- Never let a contact form or newsletter sign-up reach the server in an end-to-end test. Their server side is covered by the unit tests. `contact.spec.ts` and `newsletter.spec.ts` fail if the form posts at all. To see what follows a send, answer the action in the browser with `actionReturns` or `actionThrows` from the fixtures.
 - Tests read the live dataset. Find posts through the sitemap (`blogPostPaths`), never by title or slug.
 - A new page is covered by `site.spec.ts` once it is in `src/lib/static-routes.ts`.
 

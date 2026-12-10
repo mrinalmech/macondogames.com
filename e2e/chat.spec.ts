@@ -1,17 +1,19 @@
-import { analyticsEvents, chatReply, chatStream, expect, scan, test } from "./fixtures";
+import {
+  analyticsEvents,
+  chatReply,
+  chatStream,
+  expect,
+  scan,
+  stubRecaptcha,
+  test,
+} from "./fixtures";
 
 // Janice's comms panel, opened and closed from the name plate on her
 // portrait monitor. The fixtures answer /api/chat, so no test reaches
 // the model. The route itself is covered by src/app/api/chat/route.test.ts.
 
 test.beforeEach(async ({ page }) => {
-  // A stand-in for reCAPTCHA, for a build made with a site key.
-  await page.route(/^https:\/\/www\.google\.com\/recaptcha\/api\.js/, (route) =>
-    route.fulfill({
-      contentType: "text/javascript",
-      body: "window.grecaptcha = { ready: (done) => done(), execute: () => Promise.resolve('e2e') };",
-    }),
-  );
+  await stubRecaptcha(page);
   await page.goto("/contact");
 });
 

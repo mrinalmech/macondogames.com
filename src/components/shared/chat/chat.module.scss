@@ -81,9 +81,13 @@ $shadow-fade: 300ms;
     )
     .chat:not([data-moved])
     .portrait {
-    transition:
-      filter $shadow-fade,
-      opacity $intro ease;
+    // Under reduced motion it shows at once. This rule outweighs the
+    // portrait's own, so it says so itself.
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        filter $shadow-fade,
+        opacity $intro ease;
+    }
   }
 
   :global(

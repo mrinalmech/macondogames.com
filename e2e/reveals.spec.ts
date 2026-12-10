@@ -151,6 +151,27 @@ test.describe("reduced motion", () => {
       )
       .toEqual([]);
   });
+
+  // The check above waits for motion to end, so a fade that finishes passes
+  // it. Each fade that starts on the arrival is recorded here instead.
+  test("nothing fades in on arrival", async ({ page }) => {
+    await page.addInitScript(() => {
+      const fades: string[] = [];
+      (window as unknown as { __fades: string[] }).__fades = fades;
+      document.addEventListener("transitionrun", (event) => {
+        if (event.propertyName !== "opacity") return;
+        const target = event.target as Element;
+        fades.push(`${target.tagName.toLowerCase()}.${[...target.classList].join(".")}`);
+      });
+    });
+    await page.goto("/");
+    await expect(page.locator("[data-hero]")).toHaveAttribute("data-intro", "copy");
+    await expect.poll(() => janiceOpacity(page)).toBe("1");
+
+    expect(await page.evaluate(() => (window as unknown as { __fades: string[] }).__fades)).toEqual(
+      [],
+    );
+  });
 });
 
 test.describe("image frames", () => {
