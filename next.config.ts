@@ -169,6 +169,11 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: true,
   partialPrefetching: true,
+  // proxy.ts has to see the _rsc parameter and the rsc header, which Next
+  // otherwise strips before it runs, to keep a page's HTML out of CloudFront's
+  // cache under its RSC address. The site has no rewrites, locales, or
+  // trailing slashes, so nothing else the flag changes applies here.
+  skipProxyUrlNormalize: true,
   experimental: {
     // Remind about security upgrades during dev and build.
     agentUpgrade: "security",

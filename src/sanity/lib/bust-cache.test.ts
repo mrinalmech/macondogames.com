@@ -2,11 +2,13 @@ import { updateTag } from "next/cache";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { bustSanityCache } from "./bust-cache";
 import { sanityCacheTag } from "./cache-tag";
+import { clearEdge } from "./clear-edge";
 
 const fetchDataset = vi.fn();
 
 vi.mock("next/cache", () => ({ updateTag: vi.fn() }));
 vi.mock("next-sanity", () => ({ createClient: () => ({ fetch: fetchDataset }) }));
+vi.mock("./clear-edge", () => ({ clearEdge: vi.fn() }));
 
 // Each publish leaves the dataset a little newer than the last.
 let edits = 0;
@@ -34,6 +36,7 @@ async function publish() {
 beforeEach(() => {
   vi.useFakeTimers();
   vi.mocked(updateTag).mockReset();
+  vi.mocked(clearEdge).mockReset().mockResolvedValue(true);
   fetchDataset.mockReset();
   datasetIsNewer();
   error = vi.spyOn(console, "error").mockImplementation(() => {});
@@ -79,6 +82,33 @@ describe("bustSanityCache", () => {
 
     expect(updateTag).toHaveBeenCalledWith(sanityCacheTag);
     expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("on the live site, also clears the pages CloudFront holds", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    liveSiteAnswers(200);
+    await publish();
+
+    expect(clearEdge).toHaveBeenCalledOnce();
+  });
+
+  // Local dev has no CloudFront key. The live site clears the edge when the
+  // publish reaches its /api/revalidate.
+  it("from local dev, leaves CloudFront to the live site", async () => {
+    liveSiteAnswers(200);
+    await publish();
+
+    expect(clearEdge).not.toHaveBeenCalled();
+  });
+
+  it("leaves CloudFront alone when nothing was published", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    liveSiteAnswers(200);
+    await publish();
+    vi.mocked(clearEdge).mockClear();
+
+    await publish();
+    expect(clearEdge).not.toHaveBeenCalled();
   });
 
   it("from local dev without a secret, leaves the live site alone", async () => {

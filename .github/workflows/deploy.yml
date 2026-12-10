@@ -21,6 +21,8 @@ env:
   # The Lightsail container service, and the one container it runs.
   SERVICE: macondogames
   CONTAINER: web
+  # The CloudFront distribution in front of the service.
+  DISTRIBUTION: E135PA0CHQMLKH
 
 jobs:
   deploy:
@@ -79,7 +81,9 @@ jobs:
       # IAM role, so the container gets a key that may only send mail. Its
       # secrets are named SES_* so they never replace this job's own AWS
       # credentials, and are renamed AWS_* inside the container, where the
-      # SDK finds them.
+      # SDK finds them. A second key, which may only invalidate this
+      # distribution, lets a Studio publish clear the pages CloudFront holds
+      # (src/sanity/lib/clear-edge.ts).
       - name: Deploy
         id: deploy
         env:
@@ -95,6 +99,8 @@ jobs:
           KIT_API_KEY: ${{ secrets.KIT_API_KEY }}
           KIT_FORM_ID: ${{ vars.KIT_FORM_ID }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLOUDFRONT_ACCESS_KEY_ID: ${{ secrets.CLOUDFRONT_ACCESS_KEY_ID }}
+          CLOUDFRONT_SECRET_ACCESS_KEY: ${{ secrets.CLOUDFRONT_SECRET_ACCESS_KEY }}
         # The command answers with the service's whole configuration, secret
         # values included. GitHub masks them only where they match a secret
         # exactly, so print just the new deployment's number.
@@ -113,6 +119,9 @@ jobs:
             --arg kitKey "$KIT_API_KEY" \
             --arg kitForm "$KIT_FORM_ID" \
             --arg anthropic "$ANTHROPIC_API_KEY" \
+            --arg distribution "$DISTRIBUTION" \
+            --arg cdnKey "$CLOUDFRONT_ACCESS_KEY_ID" \
+            --arg cdnSecret "$CLOUDFRONT_SECRET_ACCESS_KEY" \
             '{($name): {
               image: $image,
               ports: {"3000": "HTTP"},
@@ -127,7 +136,10 @@ jobs:
                 AWS_SECRET_ACCESS_KEY: $sesSecret,
                 KIT_API_KEY: $kitKey,
                 KIT_FORM_ID: $kitForm,
-                ANTHROPIC_API_KEY: $anthropic
+                ANTHROPIC_API_KEY: $anthropic,
+                CLOUDFRONT_DISTRIBUTION_ID: $distribution,
+                CLOUDFRONT_ACCESS_KEY_ID: $cdnKey,
+                CLOUDFRONT_SECRET_ACCESS_KEY: $cdnSecret
               }
             }}')
           endpoint=$(jq -n --arg name "$CONTAINER" '{
@@ -178,6 +190,25 @@ jobs:
           done
           echo "Deployment $VERSION did not go live within 15 minutes."
           exit 1
+
+      # CloudFront keeps each page until its s-maxage, and the pages it holds
+      # point at /_next/static files the new container does not have. Drop
+      # them once the new deployment is live, and wait, so the check below
+      # and the next visitor get the new build. This job's role needs
+      # cloudfront:CreateInvalidation and cloudfront:GetInvalidation on the
+      # distribution.
+      - name: Clear CloudFront
+        run: |
+          id=$(aws cloudfront create-invalidation \
+            --distribution-id "$DISTRIBUTION" \
+            --paths "/*" \
+            --query "Invalidation.Id" \
+            --output text)
+          echo "Invalidation $id started."
+          aws cloudfront wait invalidation-completed \
+            --distribution-id "$DISTRIBUTION" \
+            --id "$id"
+          echo "Invalidation $id completed."
 
       - name: Check the live site answers
         run: |

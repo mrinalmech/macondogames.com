@@ -30,6 +30,18 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(target, 301);
   }
 
+  // CloudFront keys pages on the query string, not on the headers that tell
+  // Next to send the page's RSC payload instead of its HTML. Next tags each
+  // payload's address with an _rsc parameter for that reason, but it answers
+  // an _rsc address without the rsc header with HTML. Cached, that HTML would
+  // then answer every navigation to the page. Send such a request to the
+  // plain address, which is not cached because a redirect has no lifetime.
+  if (request.nextUrl.searchParams.has("_rsc") && !request.headers.has("rsc")) {
+    const target = request.nextUrl.clone();
+    target.searchParams.delete("_rsc");
+    return NextResponse.redirect(target, 307);
+  }
+
   return NextResponse.next();
 }
 

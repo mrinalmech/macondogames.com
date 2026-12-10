@@ -58,4 +58,18 @@ describe("proxy", () => {
       location: "https://macondogames.com/contact",
     });
   });
+
+  // A page's HTML cached under its RSC address would break navigation to it.
+  it("sends an RSC address asked for without the rsc header to the plain page", () => {
+    expect(redirect(visit("https://macondogames.com/press?_rsc=abc123&ref=steam"))).toEqual({
+      status: 307,
+      location: "https://macondogames.com/press?ref=steam",
+    });
+  });
+
+  it("serves an RSC address asked for with the rsc header", () => {
+    const response = visit("https://macondogames.com/press?_rsc=abc123", { rsc: "1" });
+    expect(response.headers.get("location")).toBeNull();
+    expect(response.headers.get("x-middleware-next")).toBe("1");
+  });
 });
