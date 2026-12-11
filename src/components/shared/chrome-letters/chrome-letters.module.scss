@@ -183,7 +183,7 @@ $feature-shine-stop: math.percentage(
   }
 }
 
-// Each picture is one frame of the Global Steel shine, on a shared canvas
+// Each sparkle is a frame of the Global Steel shine, drawn on a shared canvas
 // so the sparkle grows in place. --i is that shine frame, so the big star
 // (19–35) leads and the small star (29–46) follows, on the same 2s clock.
 // A line of the logo is 154px and these canvases are nearly that tall.
@@ -221,13 +221,7 @@ $star-scale: 0.5;
 }
 
 .starFrame {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: fill;
   opacity: 0;
-  pointer-events: none;
   animation: feature-star-frame $shine-loop infinite;
   @include frame-delay;
   @include frame-hold-pick(feature-star-frame);

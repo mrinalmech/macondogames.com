@@ -80,6 +80,8 @@ Every time you move to another page, the site "changes the channel". A VHS track
 
 Every page title is set in chrome lettering with a pair of sparkle stars, straight off a toy box. The stars sit on the letters' actual ink – the big one on the top corner of the last glyph, the small one on the bottom corner of the first – so each word carries its own measured offsets in `em`. A pointed corner gets the star on the point; a bevelled corner (like the E and R in ERROR) gets it on the midpoint of the bevel. Behind all of it, a neon grid runs off to the horizon.
 
+**How it's built.** The stars, and the glint that sweeps across the Global Steel wordmark, are hand-drawn frame animations on one 2-second, 24 fps clock. Each one plays from a single sprite sheet: `scripts/shine-sheets.mts` trims every frame in `art/shine` to its ink and packs it into the sheet with a clear gutter, so a resized sheet never bleeds one frame into the next. `shared/held-frames` shows each frame as a window on the sheet, timed by CSS from the frame list in `frames.ts`.
+
 **How it's built.** `ChromeLetters` (`src/components/shared/chrome-letters`) paints the gradient but keeps a real `color` under `-webkit-text-fill-color: transparent`, so contrast checkers still read the text. It keeps a title on one line and only wraps when the words are genuinely wider than the heading – Firefox can wrap text that exactly fills its box, so CSS alone wasn't enough.
 
 ### Frames that arrive whole
@@ -171,6 +173,7 @@ The whole thing runs on a Lightsail Micro (0.25 vCPU, 1 GB) and CloudFront's fre
 
 - **A JavaScript budget.** Lighthouse CI runs on every pull request, and a page that loads more than 300 KB of compressed JavaScript fails the build. The home page was at about 200 KB when the budget was set.
 - **Images in view order.** Pictures in the first view preload; everything else is lazy. Decoration and pictures that only show under the pointer load with `fetchPriority="low"`. Every picture holds its box before it loads, so nothing jumps, and content pictures paint a blurred preview first.
+- **One request per animation.** CloudFront's free plan counts every request, cached or not, and the sparkle and shine frames were 44 separate pictures. As two sprite sheets they are two requests: a visit to the home page went from 86 requests to about 43, and every other page sends 16 fewer.
 - **Big images go through the optimizer.** The hero's console art went from 765 KB to 176 KB, and a phone gets only the middle of the bezel.
 - **Fonts** load through `next/font`, each with a hand-tuned fallback face (`styles/_font-fallbacks.scss`) sized to match it, so nothing moves when the real font arrives.
 
@@ -196,8 +199,8 @@ The site passes axe and WAVE with no errors, and the tests keep it that way.
 
 | Check | What it covers |
 | --- | --- |
-| **Unit tests** (Vitest, 27 files, ~155 tests) | The logic with rules: form validation, the reCAPTCHA check, SES and Kit calls, Janice's knowledge pack, request rules, rate limit and reply links, the feed's parsing and merge, the domain redirects, the API routes, the press zips and the cache clearing on publish. The edges (`fetch`, SES, Sanity, the Anthropic SDK) are faked with `vi.mock`. |
-| **End-to-end tests** (Playwright, 13 specs, ~94 tests, in Chromium and Firefox) | What only a browser shows: axe on every page, the CSP, metadata and internal links, cache headers, the forms, consent, the menu, reveals, frames, the chrome titles' stars, focus rings and the chat. The forms never reach the server and Janice never reaches the model – the fixtures answer for them. |
+| **Unit tests** (Vitest, 29 files, ~200 tests) | The logic with rules: form validation, the reCAPTCHA check, SES and Kit calls, Janice's knowledge pack, request rules, rate limit and reply links, the feed's parsing and merge, the domain redirects, the API routes, the press zips and the cache clearing on publish. The edges (`fetch`, SES, Sanity, the Anthropic SDK) are faked with `vi.mock`. |
+| **End-to-end tests** (Playwright, 13 specs, ~130 tests, in Chromium and Firefox) | What only a browser shows: axe on every page, the CSP, metadata and internal links, cache headers, the forms, consent, the menu, reveals, frames, the chrome titles' stars, focus rings and the chat. The forms never reach the server and Janice never reaches the model – the fixtures answer for them. |
 | **Lighthouse CI** | The 300 KB JavaScript budget and an SEO score of at least 0.9. |
 | **Lint and types** | ESLint with zero warnings, and `tsc` against Next's generated route types. |
 | **Audit** | `npm audit` fails on any critical advisory in what ships. |
@@ -248,8 +251,9 @@ src/
 │   └── site.ts, structured-data.ts, consent.ts
 ├── sanity/                schema, the Publish action, the pair input, client and cache helpers
 └── proxy.ts               domain and legacy-blog redirects
+art/                       source art the scripts cut: Janice's panel, the shine and sparkle frames
 e2e/                       Playwright specs and fixtures
-scripts/                   art cutting, share image, GIF-to-video, chat evaluation
+scripts/                   art cutting and sprite sheets, share image, GIF-to-video, chat evaluation
 ```
 
 Components live by who imports them: a component one page uses sits in that page's folder, nested inside the section that uses it, and moves to `shared/` the moment a second page needs it. [AGENTS.md](AGENTS.md) has the full set of rules.

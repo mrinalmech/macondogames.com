@@ -9,6 +9,7 @@ import {
   smallStarFirstFrame,
   smallStarFrames,
 } from "./stars/frames";
+import { starSheet } from "./stars/star-sheet";
 import styles from "./chrome-letters.module.scss";
 
 function placeStars(letters: HTMLElement) {
@@ -48,9 +49,9 @@ function fitLine(letters: HTMLElement) {
   if (width > heading.clientWidth + 1) letters.setAttribute("data-wrap", "");
 }
 
-// The sparkle frames are about twenty small pictures. Requested with the page,
-// they shared a phone's connection with the first view's frames, and the
-// press page's side tube waited on them. They mount once the page has loaded.
+// The sparkles are one sprite sheet. Requested with the page, it shared a
+// phone's connection with the first view's frames, and the press page's side
+// tube waited on it. The sparkles mount once the page has loaded.
 // The first sparkle is a moment into the shine, so nothing is missed.
 function subscribeToLoad(onLoad: () => void) {
   window.addEventListener("load", onLoad);
@@ -187,7 +188,7 @@ export function ChromeLetters({
     if (!loaded || !letters) return;
     const sweep = letters.querySelector<HTMLElement>("[data-sheen]")?.getAnimations()[0];
     if (!sweep || sweep.startTime === null) return;
-    for (const frame of letters.querySelectorAll<HTMLElement>("[data-sparkle] img")) {
+    for (const frame of letters.querySelectorAll<HTMLElement>("[data-sparkle] > *")) {
       for (const animation of frame.getAnimations()) animation.startTime = sweep.startTime;
     }
   }, [loaded]);
@@ -221,6 +222,7 @@ export function ChromeLetters({
         {/* Each sparkle frame shows for one tick. */}
         {loaded ? (
           <HeldFrames
+            sheet={starSheet}
             frames={bigStarFrames}
             first={bigStarFirstFrame}
             fetchPriority="low"
@@ -235,6 +237,7 @@ export function ChromeLetters({
       >
         {loaded ? (
           <HeldFrames
+            sheet={starSheet}
             frames={smallStarFrames}
             first={smallStarFirstFrame}
             fetchPriority="low"

@@ -1,0 +1,12 @@
+// A frame's window on the sheet. held-frames.tsx places it on the canvas and
+// slides the sheet inside it.
+.window {
+  position: absolute;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sheet {
+  position: absolute;
+  max-width: none;
+}
