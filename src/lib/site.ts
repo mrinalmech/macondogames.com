@@ -17,12 +17,10 @@ export const site = {
 // icon, and the structured data lists them as the studio's sameAs.
 export const socialLinks = [
   { href: site.featuredGame.steamUrl, label: "Steam" },
-  { href: "https://x.com/macondogames_in", label: "X" },
-  { href: "https://www.facebook.com/macondostudios", label: "Facebook" },
+  { href: "https://bsky.app/profile/macondo-games.bsky.social", label: "Bluesky" },
   { href: "https://www.instagram.com/macondogames_in", label: "Instagram" },
   { href: "https://www.youtube.com/channel/UCfYKziK0Ll8UZ9AiMTZT9DA", label: "YouTube" },
   { href: "https://discord.gg/qVBvuy7Ny3", label: "Discord" },
-  { href: "https://www.twitch.tv/macondogames", label: "Twitch" },
 ] as const;
 
 export const navLinks = [

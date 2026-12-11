@@ -105,6 +105,6 @@ describe("the game's Steam page", () => {
   });
 
   it("leaves the studio its other profiles", () => {
-    expect(parsed(organization()).sameAs).toContain("https://x.com/macondogames_in");
+    expect(parsed(organization()).sameAs).toContain("https://bsky.app/profile/macondo-games.bsky.social");
   });
 });
