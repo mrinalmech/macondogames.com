@@ -193,7 +193,7 @@ The site passes axe and WAVE with no errors, and the tests keep it that way.
 - **Least-privilege AWS keys.** The SES user can only send from `contact@macondogames.com`, and the CloudFront user can only create invalidations on one distribution.
 - The visitor's address for rate limiting comes from `src/lib/guard/client-ip.ts`, which skips whatever the visitor wrote into `X-Forwarded-For` themselves.
 - The WAF's core protections are on, and it blocks an address past 2,000 requests in 5 minutes.
-- GitHub Actions are pinned to commit SHAs, the Node base image is pinned by digest, Dependabot keeps them and the npm packages current, `npm audit` gates every PR, and `/.well-known/security.txt` says where to report a problem.
+- GitHub Actions are pinned to commit SHAs, the Node base image is pinned by digest, Dependabot keeps them and the npm packages current, `npm audit` gates every PR, and `/.well-known/security.txt` says where to report a problem. `/.well-known/atproto-did` proves the studio's Bluesky account owns the domain, so its handle is `@macondogames.com`.
 
 ## Testing and CI/CD
 

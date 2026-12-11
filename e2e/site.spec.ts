@@ -330,4 +330,11 @@ test.describe("pages and links", () => {
     expect(robots).toContain("Sitemap: https://macondogames.com/sitemap.xml");
     expect(robots).toMatch(/Disallow: \/admin/);
   });
+
+  test("the Bluesky handle check finds the account's DID as plain text", async ({ request }) => {
+    const response = await request.get("/.well-known/atproto-did");
+    expect(response.status()).toBe(200);
+    expect(response.headers()["content-type"]).toMatch(/^text\/plain/);
+    expect(await response.text()).toMatch(/^did:plc:[a-z2-7]{24}$/);
+  });
 });

@@ -123,6 +123,13 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      {
+        // Proves the studio's Bluesky account owns the domain, so its handle
+        // can be @macondogames.com. The file has no extension, so Next would
+        // send it as a download; Bluesky reads it as plain text.
+        source: "/.well-known/atproto-did",
+        headers: [{ key: "Content-Type", value: "text/plain; charset=utf-8" }],
+      },
     ];
   },
   // A minimal server for the container. public and .next/static are copied
