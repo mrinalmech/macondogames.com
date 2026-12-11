@@ -13,12 +13,10 @@ import styles from "./footer.module.scss";
 
 const brands = {
   Steam: "steam",
-  X: "x",
-  Facebook: "facebook",
+  Bluesky: "bluesky",
   Instagram: "instagram",
   YouTube: "youtube",
   Discord: "discord",
-  Twitch: "twitch",
 } satisfies Record<(typeof socialLinks)[number]["label"], Brand>;
 
 export function Footer({ year }: { year: ReactNode }) {
