@@ -80,3 +80,5 @@ npx sanity dataset import <file> production --replace
 ## Cost
 
 The Lightsail Micro service, with its load balancer and HTTPS, is about $10 a month, and CloudFront's Free plan (WAF included) costs nothing. On top of that, SES and Janice's Haiku calls are billed by use.
+
+The Free plan comes with a monthly allowance of requests. Past it, CloudFront never bills, but it may slow the site down until the month resets. Every request counts, whether the edge answers it or not, and in December 2026 search engines' crawlers made almost half of them. So a page should ask for as few files as it can: the sparkle and shine animations are one sprite sheet each (`scripts/shine-sheets.mts`), not a picture per frame. The distribution's Manage plan panel shows how much of the month's allowance is used, and the WAF dashboard on its Security tab splits the last day's requests into verified bots, other bots and browsers.

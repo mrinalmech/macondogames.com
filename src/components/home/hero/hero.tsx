@@ -4,6 +4,7 @@ import Image, { getImageProps } from "next/image";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { flushSync, preload } from "react-dom";
 import { HeldFrames } from "@/components/shared/held-frames/held-frames";
+import { sheetSizes } from "@/components/shared/held-frames/sprite-sheet";
 import {
   heroHoldCeilingMs,
   heroPhoneHoldCeilingMs,
@@ -15,6 +16,7 @@ import { site } from "@/lib/site";
 import l1 from "./l1.png";
 import l2 from "./l2.png";
 import { logoShineFrames } from "./logo/frames";
+import { logoShineSheet } from "./logo/shine-sheet";
 import logo from "./logo/logo.png";
 import monitor from "./monitor.webp";
 import monitorNarrow from "./monitor-narrow.webp";
@@ -148,6 +150,10 @@ function Bezel() {
 // (73.3vw - 40px), then the header marks (125.2vw - 240px), then the floor.
 const logoSizes =
   "(min-width: 771px) 525px, (min-width: 385px) calc(73.3vw - 40px), (min-width: 288px) calc(125.2vw - 240px), 120px";
+
+// The shine frames are windows on one sheet, which paints wider than the
+// wordmark by the sheet\'s width over a frame\'s.
+const shineSizes = sheetSizes(logoSizes, logoShineSheet.picture, 1024);
 
 // The wall shade is a soft, semi-transparent gradient. The optimizer keeps
 // transparency at full quality, which left it at about 100 KB, the heaviest
@@ -348,9 +354,10 @@ export function Hero() {
           <div className={styles.shine} aria-hidden>
             {intro === "play" ? (
               <HeldFrames
+                sheet={logoShineSheet}
                 frames={logoShineFrames}
                 className={styles.frame}
-                sizes={logoSizes}
+                sizes={shineSizes}
                 loading="lazy"
               />
             ) : null}

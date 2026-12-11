@@ -9,17 +9,38 @@ import {
 import { logoShineFrames } from "@/components/home/hero/logo/frames";
 import { timeline } from "./timeline";
 
-const picture = (name: string) => ({ src: name, width: 1, height: 1 }) as StaticImageData;
+const tile = (x: number) => ({
+  x,
+  y: 0,
+  width: 1,
+  height: 1,
+  left: 0,
+  top: 0,
+  canvasWidth: 1,
+  canvasHeight: 1,
+});
+const sheet = {
+  picture: { src: "sheet.png", width: 3, height: 1 } as StaticImageData,
+  tiles: { a: tile(0), b: tile(1), c: tile(2), blank: null },
+};
 
 describe("timeline", () => {
-  it("starts each picture on the tick after the last one's hold", () => {
-    const [a, b, c] = [picture("a"), picture("b"), picture("c")];
+  it("starts each frame on the tick after the last one's hold", () => {
+    const { a, b, c } = sheet.tiles;
 
-    expect(timeline([a, [b, 3], [c, 2], a])).toEqual([
-      { src: a, tick: 0, ticks: 1 },
-      { src: b, tick: 1, ticks: 3 },
-      { src: c, tick: 4, ticks: 2 },
-      { src: a, tick: 6, ticks: 1 },
+    expect(timeline(sheet, ["a", ["b", 3], ["c", 2], "a"])).toEqual([
+      { tile: a, tick: 0, ticks: 1 },
+      { tile: b, tick: 1, ticks: 3 },
+      { tile: c, tick: 4, ticks: 2 },
+      { tile: a, tick: 6, ticks: 1 },
+    ]);
+  });
+
+  // A blank frame draws nothing, but the frames after it keep their ticks.
+  it("keeps a blank frame's ticks", () => {
+    expect(timeline(sheet, [["blank", 2], "a"])).toEqual([
+      { tile: null, tick: 0, ticks: 2 },
+      { tile: sheet.tiles.a, tick: 2, ticks: 1 },
     ]);
   });
 
