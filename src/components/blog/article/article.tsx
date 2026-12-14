@@ -12,6 +12,14 @@ export function Article({ post }: { post: Post }) {
         <p className={styles.meta}>
           <time dateTime={post.publishedAt}>{formatPublished(post.publishedAt)}</time>
           {post.postedBy ? ` · Posted by ${post.postedBy}` : null}
+          {post.commentCount > 0 ? (
+            <>
+              {" · "}
+              <a href="#comments" className={styles.count}>
+                {post.commentCount} {post.commentCount === 1 ? "comment" : "comments"}
+              </a>
+            </>
+          ) : null}
         </p>
       </header>
       <Body value={post.body} />

@@ -113,7 +113,7 @@ The blog runs on Sanity, and the Studio is mounted inside the site at `/admin`. 
 
 ### Comments, moderated
 
-Under every post is a comment thread that works like a classic blog's: name and email, replies one level deep, and every comment read by the studio before it shows. There are no accounts and no third-party script.
+Under every post is a comment thread that works like a classic blog's: name and email, replies one level deep, and every comment read by the studio before it shows. There are no accounts and no third-party script. Once a post has comments, its count follows the date on the blog index and under the post's title, where it links to the thread.
 
 - **Moderation lives in the Studio.** Comments arrive in a *Waiting for approval* list, with buttons to **Approve**, **Reply** (posted as the studio, with a badge), **Spam** and **Trash**. The studio gets an email for each new comment with a link straight to it. *Comment settings* hold the rules: a link limit, words that hold a comment for review, whether a returning commenter's comment goes up at once, and how many days after publishing a post closes. Each post can also turn comments off or close on a date.
 - **The writer sees their comment while it waits.** Pages are cached for everyone, so a waiting comment exists only in the browser that posted it (`localStorage`, not a cookie). The browser asks `/api/comments/status` where it stands, and lets it go once it's on the page or the studio has trashed it.

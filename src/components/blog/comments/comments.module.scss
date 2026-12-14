@@ -7,6 +7,8 @@
 // same face as the forms.
 .comments {
   min-width: 0;
+  // The count under the post's title links here, below the fixed header.
+  scroll-margin-top: calc(var(--header-block) + #{$page-inset-top});
   padding: 1.25rem 1.4rem 1.5rem;
   border: 2px solid $control-rest;
   background: var(--panel);

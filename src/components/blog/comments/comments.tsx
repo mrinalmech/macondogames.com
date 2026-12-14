@@ -32,7 +32,7 @@ export async function Comments({ post, settings }: { post: Post; settings: Comme
   if (!open && post.comments.length === 0) return null;
 
   return (
-    <section className={styles.comments} aria-labelledby="comments-heading">
+    <section id="comments" className={styles.comments} aria-labelledby="comments-heading">
       <h2 id="comments-heading" className={styles.heading}>
         Comments{post.commentCount > 0 ? ` (${post.commentCount})` : ""}
       </h2>
