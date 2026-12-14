@@ -23,6 +23,7 @@ export const structure: StructureResolver = (S) =>
                     S.documentList()
                       .title(title)
                       .schemaType("comment")
+                      .apiVersion("2026-11-12")
                       .filter('_type == "comment" && status == $status')
                       .params({ status: value })
                       .defaultOrdering([{ field: "_createdAt", direction: "desc" }])
@@ -38,6 +39,7 @@ export const structure: StructureResolver = (S) =>
                   S.documentList()
                     .title("All comments")
                     .schemaType("comment")
+                    .apiVersion("2026-11-12")
                     .filter('_type == "comment"')
                     .defaultOrdering([{ field: "_createdAt", direction: "desc" }])
                     .initialValueTemplates([]),

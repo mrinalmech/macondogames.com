@@ -11,12 +11,16 @@ if (!token) {
   throw new Error("Missing SANITY_API_READ_TOKEN");
 }
 
+// The token goes on the client as well as below: defineLive sends
+// serverToken only with drafts, and comments, whose IDs are private
+// (lib/comments/ids.ts), are served to published reads only with a token.
 const client = createClient({
   projectId,
   dataset,
   apiVersion: "2026-11-12",
   useCdn: true,
   perspective: "published",
+  token,
 });
 
 const live = defineLive({

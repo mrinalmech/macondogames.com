@@ -55,7 +55,7 @@ Two details stop the edge from quietly keeping a copy per visitor:
 
 ## Comments in a public dataset
 
-The Sanity dataset is public (the project is on Sanity's free plan), so anything in it can be queried without a token. Comments hold commenters' email addresses and text nobody has approved, so every comment's document ID starts with `comments.` (`src/lib/comments/ids.ts`): Sanity serves a document whose ID contains a dot only to a request with a token. The site reads comments with its tokens, and the post query asks only for what a reader sees.
+The Sanity dataset is public (the project is on Sanity's free plan), so anything in it can be queried without a token. Comments hold commenters' email addresses and text nobody has approved, so every comment's document ID starts with `comments.` (`src/lib/comments/ids.ts`): Sanity serves a document whose ID contains a dot only to a request with a token. The site reads comments with its tokens, and the post query asks only for what a reader sees. Its read client carries `SANITY_API_READ_TOKEN` for published reads too (`src/sanity/lib/live.ts`): next-sanity sends its server token only with drafts, and without it every post would show no comments.
 
 The site writes comments with `SANITY_API_WRITE_TOKEN`, an Editor token, since the free plan has no narrower role. The Studio's sidebar sorts comments by status, its comment actions write with the editor's own session, and it offers no way to create one by hand, which would get an ID outside `comments.`.
 
