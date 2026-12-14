@@ -15,8 +15,8 @@ import type { CommentStatus } from "@/sanity/schema/comment";
 
 // The buttons on a comment: approve, mark as spam, trash, and reply. They
 // write the published comment directly, since comments are never drafted,
-// and then clear the site's cache. The edge waits a few minutes before it
-// clears, so a run of approvals costs CloudFront one invalidation.
+// and then clear the site's cache, the blog's pages only at the edge, since
+// that is where comments show.
 
 const apiVersion = "2026-11-12";
 
@@ -32,8 +32,8 @@ function current(props: DocumentActionProps) {
   return (props.draft ?? props.published) as StoredComment | null;
 }
 
-function clearSoon() {
-  void bustSanityCache({ soon: true });
+function clearBlog() {
+  void bustSanityCache({ comment: true });
 }
 
 function statusAction(
@@ -58,7 +58,7 @@ function statusAction(
           const transaction = client.transaction().patch(props.id, (patch) => patch.set({ status }));
           if (props.draft) transaction.patch(props.draft._id, (patch) => patch.set({ status }));
           await transaction.commit();
-          clearSoon();
+          clearBlog();
         } finally {
           setBusy(false);
           onComplete();
@@ -109,7 +109,7 @@ const ReplyAction: DocumentActionComponent = (props) => {
         }
       }
       await transaction.commit();
-      clearSoon();
+      clearBlog();
       setText("");
       setOpen(false);
       onComplete();
@@ -166,7 +166,7 @@ function clearingAfter(action: DocumentActionComponent): DocumentActionComponent
       ...original,
       onHandle: () => {
         original.onHandle?.();
-        clearSoon();
+        clearBlog();
       },
     };
   };

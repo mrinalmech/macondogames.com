@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { clearEdge, clearEdgeSoon, edgeWaitMs } from "./clear-edge";
+import { clearEdge } from "./clear-edge";
 
 const send = vi.hoisted(() => vi.fn());
 const clientConfig = vi.hoisted(() => vi.fn());
@@ -87,37 +87,11 @@ describe("clearEdge", () => {
   });
 });
 
-describe("clearEdgeSoon", () => {
-  // Each approval in the Studio asks for a clear. A run of them costs one.
-  it("clears once when the wait ends, however many changes join it", async () => {
-    vi.useFakeTimers();
-    try {
-      clearEdgeSoon();
-      await vi.advanceTimersByTimeAsync(edgeWaitMs / 2);
-      clearEdgeSoon();
-      clearEdgeSoon();
-      expect(send).not.toHaveBeenCalled();
-
-      await vi.advanceTimersByTimeAsync(edgeWaitMs / 2);
-      expect(send).toHaveBeenCalledOnce();
-
-      await vi.advanceTimersByTimeAsync(edgeWaitMs * 2);
-      expect(send).toHaveBeenCalledOnce();
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-
-  // A post published during the wait clears the edge at once, comments and all.
-  it("gives way to a clear that cannot wait", async () => {
-    vi.useFakeTimers();
-    try {
-      clearEdgeSoon();
-      await clearEdge();
-      await vi.advanceTimersByTimeAsync(edgeWaitMs * 2);
-      expect(send).toHaveBeenCalledOnce();
-    } finally {
-      vi.useRealTimers();
-    }
+// Comments show only on the blog, so a comment's change clears its pages
+// alone, at once, and costs one path of AWS's free 1,000 a month.
+describe("clearEdge for a comment", () => {
+  it("drops only the blog's pages, index and posts", async () => {
+    expect(await clearEdge("comments")).toBe(true);
+    expect(sent().InvalidationBatch.Paths).toEqual({ Quantity: 1, Items: ["/blog*"] });
   });
 });

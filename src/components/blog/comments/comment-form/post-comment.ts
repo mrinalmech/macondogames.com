@@ -174,7 +174,7 @@ export async function postComment(_previous: PostState, formData: FormData): Pro
     replyTo: parent?.name ?? null,
   });
 
-  if (decision.status === "approved") await clearSite({ soon: true });
+  if (decision.status === "approved") await clearSite({ comment: true });
 
   return {
     status: "posted",

@@ -72,6 +72,14 @@ describe("the paths cleared from CloudFront", () => {
     }
   });
 
+  // A comment shows on its post and as a count on the blog index.
+  it("cover the blog index and every post, with their navigation data, for a comment", () => {
+    for (const address of ["/blog", "/blog?_rsc=a1b2c", "/blog/any-value", "/blog/any-value?_rsc=a1b2c"]) {
+      expect(covers(edgePaths.comments, address), address).toBe(true);
+    }
+    expect(edgePaths.comments.every((entry) => edgePaths.pages.includes(entry))).toBe(true);
+  });
+
   it("cover every route, metadata file, and public file on a deploy", () => {
     const addresses = [...appAddresses().map(({ address }) => address), ...publicAddresses()];
     expect(addresses).toContain("/press/global-steel-castle.png");
