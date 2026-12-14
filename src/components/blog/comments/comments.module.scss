@@ -1,0 +1,190 @@
+@use "copy" as *;
+@use "field" as *;
+@use "motion" as *;
+@use "tokens" as *;
+
+// The comments under a post: a panel the width of the post's column, in the
+// same face as the forms.
+.comments {
+  min-width: 0;
+  // The count under the post's title links here, below the fixed header.
+  scroll-margin-top: calc(var(--header-block) + #{$page-inset-top});
+  padding: 1.25rem 1.4rem 1.5rem;
+  border: 2px solid $control-rest;
+  background: var(--panel);
+  font-family: $vcr-font;
+  letter-spacing: $vcr-tracking;
+  -webkit-font-smoothing: none;
+  @include reading-copy(1.35);
+}
+
+.heading {
+  margin: 0;
+  color: $signal;
+  font-size: 2rem;
+  font-weight: 400;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.thread {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 1rem;
+  min-width: 0;
+}
+
+.sort {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+// Drawn like the contact form's topic tags.
+.sortButton {
+  padding: 0.4rem 0.75rem 0.3rem;
+  border: 2px solid $control-rest;
+  background: var(--panel);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 1.05rem;
+  line-height: 1;
+  letter-spacing: inherit;
+  text-transform: uppercase;
+  cursor: pointer;
+
+  &:hover {
+    border-color: $signal;
+  }
+
+  &:focus-visible {
+    outline: $focus-ring solid $signal;
+    outline-offset: $focus-offset;
+  }
+
+  &[aria-pressed="true"] {
+    border-color: $signal;
+    background: $signal;
+    color: var(--panel);
+  }
+}
+
+.list,
+.replies {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.replies {
+  margin-left: clamp(1rem, 4vw, 2.5rem);
+}
+
+.comment {
+  min-width: 0;
+  padding: 0.1rem 0 0.1rem 1rem;
+  border-left: 3px solid $control-rest;
+  // Focus lands on the visitor's own comment only by script, after posting.
+  outline: none;
+  scroll-margin-top: calc(var(--header-block) + #{$page-inset-top});
+
+  &[data-studio] {
+    border-left-color: $chroma;
+  }
+
+  // Only its writer sees it, so it reads as not yet part of the thread.
+  &[data-own] {
+    border-left-style: dashed;
+  }
+
+  // A link to one comment marks it.
+  &:target {
+    border-left-color: $signal;
+    background: glow($signal, 0.08);
+  }
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.75rem;
+}
+
+.name {
+  color: $signal;
+  font-size: 1.25rem;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.badge {
+  padding: 0.15rem 0.4rem 0.05rem;
+  background: $chroma;
+  color: var(--panel);
+  font-size: 0.95rem;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.date,
+.permalink {
+  color: $quiet-ink;
+  font-size: 1.05rem;
+}
+
+.permalink {
+  @include inline-link;
+  text-decoration: underline;
+}
+
+.note {
+  margin: 0.5rem 0 0;
+  color: $nav-rest;
+  font-size: 1.05rem;
+}
+
+.reply {
+  @include inline-link;
+  margin-top: 0.4rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: $signal;
+  font: inherit;
+  font-size: 1.05rem;
+  letter-spacing: inherit;
+  text-decoration: underline;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.replyForm {
+  margin-left: clamp(1rem, 4vw, 2.5rem);
+  padding: 1rem 0 0 1rem;
+  border-left: 3px solid $signal;
+}
+
+.empty,
+.closed {
+  margin: 0;
+  color: $nav-rest;
+}
+
+.more {
+  @include submit;
+  justify-self: start;
+}
+
+.newComment {
+  padding-top: 1.25rem;
+  border-top: 2px solid $control-rest;
+}

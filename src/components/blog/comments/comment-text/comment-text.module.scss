@@ -1,0 +1,15 @@
+@use "field" as *;
+
+.text {
+  overflow-wrap: anywhere;
+
+  p {
+    margin: 0.5rem 0 0;
+  }
+}
+
+// Underlined, so a link in a line of text does not pass for text.
+.link {
+  @include inline-link;
+  text-decoration: underline;
+}

@@ -1,0 +1,174 @@
+import type { Page } from "@playwright/test";
+import { actionReturns, blogPostPaths, expect, scan, stubRecaptcha, test } from "./fixtures";
+
+// Client-side only. No comment reaches the server: a valid send is answered
+// in the browser, to check what follows it, and the status of a comment the
+// browser posted is answered here too. The server side is covered by
+// post-comment.test.ts and the status route's test.
+
+const pendingNote = "Waiting for approval. Only you can see this.";
+
+let path = "";
+let posts: string[] = [];
+
+// As in the site's other scans.
+test.use({ reducedMotion: "reduce" });
+
+function commentForm(page: Page) {
+  return page.getByRole("form", { name: "Leave a comment" });
+}
+
+// What the server action answers for a held comment.
+function held(postId: string, change: object = {}) {
+  return {
+    status: "posted",
+    comment: {
+      id: "comments.11111111-1111-4111-8111-111111111111",
+      postId,
+      parentId: null,
+      name: "Ada Lovelace",
+      body: "Love the parallax in the second level.",
+      createdAt: "2026-12-14T10:00:00Z",
+      approved: false,
+      ...change,
+    },
+  };
+}
+
+// Axe crashes Playwright's Firefox on a post page once its comment form has
+// been used, however long the page is left to settle. The post, its comment
+// form included, is scanned in Firefox by site.spec.ts, so these scans of
+// what follows a send run in Chromium alone.
+async function scanUnlessFirefox(page: Page, browserName: string) {
+  if (browserName === "firefox") return [];
+  await page.waitForLoadState("networkidle");
+  return scan(page);
+}
+
+async function postId(page: Page) {
+  return commentForm(page).locator('input[name="postId"]').inputValue();
+}
+
+async function fillAndSend(page: Page) {
+  const form = commentForm(page);
+  await form.getByRole("textbox", { name: "Comment", exact: true }).fill("Love the parallax in the second level.");
+  await form.getByRole("textbox", { name: "Name", exact: true }).fill("Ada Lovelace");
+  await form.getByRole("textbox", { name: "Email", exact: true }).fill("ada@example.com");
+  await form.getByRole("button", { name: "Post comment" }).click();
+}
+
+// Answers the status of every comment the browser asks about.
+async function statusIs(page: Page, status: "pending" | "approved" | "removed") {
+  await page.route(
+    (url) => url.pathname === "/api/comments/status",
+    (route) => {
+      const ids = new URL(route.request().url()).searchParams.get("ids")?.split(",") ?? [];
+      return route.fulfill({
+        json: { statuses: Object.fromEntries(ids.map((id) => [id, status])) },
+      });
+    },
+  );
+}
+
+test.beforeEach(async ({ page }) => {
+  // Any post will do: the live dataset decides which there are.
+  [path] = await blogPostPaths(page);
+  posts = [];
+  await page.route(`**${path}`, (route) => {
+    if (route.request().method() !== "POST") return route.fallback();
+    posts.push(route.request().url());
+    return route.abort();
+  });
+  await stubRecaptcha(page);
+  await page.goto(path);
+  test.skip((await commentForm(page).count()) === 0, "This post takes no comments.");
+});
+
+test.afterEach(() => {
+  expect(posts, "the comment form sent a request to the server").toEqual([]);
+});
+
+test("an empty send shows the errors, focuses the comment, and passes axe", async ({
+  page,
+  browserName,
+}) => {
+  const form = commentForm(page);
+  await form.getByRole("button", { name: "Post comment" }).click();
+
+  await expect(form.getByText("Write a comment.")).toBeVisible();
+  await expect(form.getByText("Enter your name.")).toBeVisible();
+  await expect(form.getByText("Enter your email.")).toBeVisible();
+  await expect(form.getByRole("textbox", { name: "Comment", exact: true })).toBeFocused();
+  expect(await scanUnlessFirefox(page, browserName)).toEqual([]);
+});
+
+test("a held comment shows to its writer, takes focus, and passes axe", async ({
+  page,
+  browserName,
+}) => {
+  await statusIs(page, "pending");
+  await actionReturns(page, path, held(await postId(page)));
+  await fillAndSend(page);
+
+  // The page itself is an article too, so the comment is found by its mark.
+  const comment = page.locator("article[data-own]");
+  await expect(comment).toBeFocused();
+  await expect(comment).toContainText("Love the parallax in the second level.");
+  // The form is blank again for the next one.
+  await expect(commentForm(page).getByRole("textbox", { name: "Comment", exact: true })).toHaveValue("");
+  expect(await scanUnlessFirefox(page, browserName)).toEqual([]);
+});
+
+test("a held comment is still there for its writer on the next visit", async ({ page }) => {
+  await statusIs(page, "pending");
+  await actionReturns(page, path, held(await postId(page)));
+  await fillAndSend(page);
+  await expect(page.getByText(pendingNote)).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByText(pendingNote)).toBeVisible();
+});
+
+test("a comment the studio trashed is let go", async ({ page }) => {
+  await actionReturns(page, path, held(await postId(page)));
+  await fillAndSend(page);
+  await expect(page.getByText(pendingNote)).toBeVisible();
+
+  await statusIs(page, "removed");
+  await page.reload();
+  await expect(commentForm(page)).toBeVisible();
+  await expect(page.getByText(pendingNote)).toBeHidden();
+  expect(await page.evaluate(() => localStorage.getItem("comments-posted"))).toBeNull();
+});
+
+test("an approved comment says it will show for everyone", async ({ page }) => {
+  await statusIs(page, "approved");
+  await actionReturns(page, path, held(await postId(page), { approved: true }));
+  await fillAndSend(page);
+
+  await expect(page.getByText("Approved. Everyone will see it in a few minutes.")).toBeVisible();
+});
+
+test("remembering the author fills the form on the next visit", async ({ page }) => {
+  await statusIs(page, "pending");
+  await actionReturns(page, path, held(await postId(page)));
+  const form = commentForm(page);
+  await form.getByRole("checkbox", { name: /Remember my name/ }).check();
+  await fillAndSend(page);
+  await expect(page.getByText(pendingNote)).toBeVisible();
+
+  await page.reload();
+  await expect(form.getByRole("textbox", { name: "Name", exact: true })).toHaveValue("Ada Lovelace");
+  await expect(form.getByRole("textbox", { name: "Email", exact: true })).toHaveValue("ada@example.com");
+  await expect(form.getByRole("checkbox", { name: /Remember my name/ })).toBeChecked();
+});
+
+test("a refused send says why, without a comment showing", async ({ page }) => {
+  await actionReturns(page, path, { status: "limited" });
+  await fillAndSend(page);
+
+  await expect(commentForm(page).getByRole("alert")).toHaveText(
+    "That's a lot of comments at once. Wait a few minutes and try again.",
+  );
+  await expect(page.getByText(pendingNote)).toBeHidden();
+});

@@ -1,7 +1,8 @@
 import type { PortableTextBlock } from "@portabletext/types";
 import { loadImageAssets, type StoredAsset } from "@/sanity/lib/images";
 import { cachedSanity } from "@/sanity/lib/live";
-import { postQuery, postsQuery, postPathsQuery } from "@/sanity/lib/queries";
+import { readCommentSettings, type StoredCommentSettings } from "@/lib/comments/rules";
+import { commentSettingsQuery, postQuery, postsQuery, postPathsQuery } from "@/sanity/lib/queries";
 import type { Post, PostCard, SanityAsset, SanityImage, SanityVideo } from "@/sanity/types";
 
 type ImageRef = {
@@ -13,9 +14,10 @@ type RawCard = Omit<PostCard, "cover"> & {
   cover: ImageRef | null;
 };
 
-type RawPost = Omit<Post, "cover" | "body"> & {
+type RawPost = Omit<Post, "cover" | "body" | "comments"> & {
   cover: ImageRef | null;
   body: PortableTextBlock[] | null;
+  comments: Post["comments"] | null;
 };
 
 type VideoRef = Omit<SanityVideo, "poster"> & {
@@ -150,7 +152,20 @@ export async function loadPost(slug: string) {
     ...post,
     cover: hydrateImage(post.cover, assets),
     body: hydrateBody(post.body, assets),
+    comments: post.comments ?? [],
   } as Post;
+}
+
+// The rules for new comments. Cached with the posts, so a change in the
+// Studio reaches the pages when it is published.
+export async function loadCommentSettings() {
+  const { data } = await cachedSanity({
+    query: commentSettingsQuery,
+    perspective: "published",
+    stega: false,
+  });
+
+  return readCommentSettings((data ?? null) as StoredCommentSettings);
 }
 
 // Every post's slug and last publish, for the sitemap and the static post pages.

@@ -1,6 +1,7 @@
 // The notice reCAPTCHA asks for wherever its badge is hidden: the contact
-// form, the newsletter sign-up, and the chat. "Google" sits inside the links
-// so they are not named like the site's own privacy policy link.
+// form, the newsletter sign-up, the chat, and the blog's comment form.
+// "Google" sits inside the links so they are not named like the site's own
+// privacy policy link.
 export function RecaptchaNotice({ linkClassName }: { linkClassName?: string }) {
   return (
     <>

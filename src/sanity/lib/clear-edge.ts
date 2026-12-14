@@ -17,6 +17,13 @@ import edgePaths from "./edge-paths.json";
 // clears it when local dev's publish reaches /api/revalidate.
 
 let client: CloudFrontClient | undefined;
+// A clear that waits (clearEdgeSoon), if one is set.
+let waiting: ReturnType<typeof setTimeout> | undefined;
+
+// A comment approved, trashed, or replied to clears the edge after this, so
+// a run of approvals costs one invalidation. The origin shows the change at
+// once; the edge catches up when the wait ends.
+export const edgeWaitMs = 5 * 60 * 1000;
 
 function settings() {
   const distributionId = process.env.CLOUDFRONT_DISTRIBUTION_ID;
@@ -29,6 +36,10 @@ function settings() {
 // Never throws: the publish has already cleared this server's cache, and a
 // failure here only leaves the edge serving the older pages.
 export async function clearEdge() {
+  // This clear covers whatever was waiting.
+  if (waiting) clearTimeout(waiting);
+  waiting = undefined;
+
   const config = settings();
   if (!config) {
     if (process.env.NODE_ENV === "production") {
@@ -59,4 +70,15 @@ export async function clearEdge() {
     console.error("CloudFront: cached pages were not cleared.", error);
     return false;
   }
+}
+
+// Clears the edge once the wait is over. Calls during the wait join it.
+export function clearEdgeSoon() {
+  if (waiting) return;
+  waiting = setTimeout(() => {
+    waiting = undefined;
+    void clearEdge();
+  }, edgeWaitMs);
+  // A server stopping for a deploy does not wait for it: the deploy clears the edge itself.
+  waiting.unref?.();
 }

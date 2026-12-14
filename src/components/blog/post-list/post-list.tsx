@@ -24,6 +24,9 @@ export function PostList({ posts }: { posts: PostCard[] }) {
             <p className={styles.meta}>
               <time dateTime={post.publishedAt}>{formatPublished(post.publishedAt)}</time>
               {post.postedBy ? ` · Posted by ${post.postedBy}` : null}
+              {post.commentCount > 0
+                ? ` · ${post.commentCount} ${post.commentCount === 1 ? "comment" : "comments"}`
+                : null}
             </p>
             {post.excerpt ? <p className={styles.excerpt}>{post.excerpt}</p> : null}
           </Monitor>

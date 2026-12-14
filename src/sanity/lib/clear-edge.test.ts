@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { clearEdge } from "./clear-edge";
+import { clearEdge, clearEdgeSoon, edgeWaitMs } from "./clear-edge";
 
 const send = vi.hoisted(() => vi.fn());
 const clientConfig = vi.hoisted(() => vi.fn());
@@ -84,5 +84,40 @@ describe("clearEdge", () => {
 
     await expect(clearEdge()).resolves.toBe(false);
     expect(error).toHaveBeenCalledOnce();
+  });
+});
+
+describe("clearEdgeSoon", () => {
+  // Each approval in the Studio asks for a clear. A run of them costs one.
+  it("clears once when the wait ends, however many changes join it", async () => {
+    vi.useFakeTimers();
+    try {
+      clearEdgeSoon();
+      await vi.advanceTimersByTimeAsync(edgeWaitMs / 2);
+      clearEdgeSoon();
+      clearEdgeSoon();
+      expect(send).not.toHaveBeenCalled();
+
+      await vi.advanceTimersByTimeAsync(edgeWaitMs / 2);
+      expect(send).toHaveBeenCalledOnce();
+
+      await vi.advanceTimersByTimeAsync(edgeWaitMs * 2);
+      expect(send).toHaveBeenCalledOnce();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  // A post published during the wait clears the edge at once, comments and all.
+  it("gives way to a clear that cannot wait", async () => {
+    vi.useFakeTimers();
+    try {
+      clearEdgeSoon();
+      await clearEdge();
+      await vi.advanceTimersByTimeAsync(edgeWaitMs * 2);
+      expect(send).toHaveBeenCalledOnce();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

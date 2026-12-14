@@ -109,7 +109,17 @@ The blog runs on Sanity, and the Studio is mounted inside the site at `/admin`. 
 - A custom **Publish** action (`src/sanity/actions/publish-with-posted-by.tsx`) adds the author's name and then clears the site's cache.
 - Reads go through `src/sanity/lib/posts.ts` and are cached with the `"sanity"` tag. Publishing calls `bustSanityCache`, which revalidates the tag and invalidates CloudFront. Since anyone could call that server action, it only clears when the published dataset has actually changed since its last clear.
 - `scripts/gifs-to-video.ts` converted the old WordPress post's GIFs into Video blocks, and `proxy.ts` 301-redirects every old `blog.macondogames.com` address to its new home.
-- A GitHub Action exports the published documents every day and keeps 90 days of backups.
+- A GitHub Action exports the published documents every day and keeps 90 days of backups. Comments are left out, since they hold commenters' email addresses.
+
+### Comments, moderated
+
+Under every post is a comment thread that works like a classic blog's: name and email, replies one level deep, and every comment read by the studio before it shows. There are no accounts and no third-party script. Once a post has comments, its count follows the date on the blog index and under the post's title, where it links to the thread.
+
+- **Moderation lives in the Studio.** Comments arrive in a *Waiting for approval* list, with buttons to **Approve**, **Reply** (posted as the studio, with a badge), **Spam** and **Trash**. The studio gets an email for each new comment with a link straight to it. *Comment settings* hold the rules: a link limit, words that hold a comment for review, whether a returning commenter's comment goes up at once, and how many days after publishing a post closes. Each post can also turn comments off or close on a date.
+- **The writer sees their comment while it waits.** Pages are cached for everyone, so a waiting comment exists only in the browser that posted it (`localStorage`, not a cookie). The browser asks `/api/comments/status` where it stands, and lets it go once it's on the page or the studio has trashed it.
+- **Replies by email, if asked.** A commenter can tick a box to hear about replies. Mail goes through SES with a one-click `List-Unsubscribe` header, and the unsubscribe link asks before it acts, because mail scanners open every link.
+- **Private in a public dataset.** The Sanity dataset is public, but every comment's ID starts with `comments.`, and Sanity serves those only to requests with a token. So emails, and comments nobody approved, can't be read through Sanity's API, and the page query never asks for the email.
+- **Cheap on CloudFront.** Approving a comment clears the origin at once, but the edge waits five minutes, so a run of approvals costs one invalidation. Approved comments are prerendered with the post, so search engines see them, and they appear in the post's Schema.org data. Janice and `llms.txt` never read them.
 
 ### The feed
 
@@ -127,7 +137,7 @@ Everything press and creators need is on one page – a factsheet, the game's de
 
 ### Forms and the newsletter
 
-The contact form sends through **Amazon SES**, and the "Mission Briefings" sign-up (on the home page and as a checkbox on the contact form) goes to **Kit**, which handles double opt-in, the list and unsubscribes. Both are protected by score-based reCAPTCHA v3 and a hidden bot trap. Each server action is a thin `"use server"` file over plain, unit-tested modules (`fields.ts`, `deliver.ts`), and the forms come back blank when you return to the page.
+The contact form sends through **Amazon SES**, and the "Mission Briefings" sign-up (on the home page and as a checkbox on the contact form) goes to **Kit**, which handles double opt-in, the list and unsubscribes. They and the blog's comment form are protected by score-based reCAPTCHA v3 and a hidden bot trap. Each server action is a thin `"use server"` file over plain, unit-tested modules (`fields.ts`, `deliver.ts`), and the forms come back blank when you return to the page.
 
 ### Cookies only if you say yes
 
@@ -147,7 +157,7 @@ flowchart LR
     LS --> SES
   end
 
-  LS -->|"posts, Studio"| SAN[(Sanity)]
+  LS -->|"posts, comments, Studio"| SAN[(Sanity)]
   LS -->|"Janice"| ANT[Claude Haiku 5.5]
   LS -->|"newsletter"| KIT[Kit]
   LS -->|"feed"| FEED[Steam · Instagram]
@@ -162,7 +172,7 @@ flowchart LR
 The container runs in Mumbai, which is a long way from most of the world. So the whole design aims at one thing: **almost every request should be answered by CloudFront, not by the origin.**
 
 - **Every page is prerendered whole** (Next.js 16 with `cacheComponents`) and sends an `s-maxage`, so CloudFront caches it with a managed policy. A single request-time hole anywhere on a page (`connection()`, a client hook that suspends) would make Next send `private, no-store`, so the shared layout is kept free of them – even the footer's year is cached until New Year. An end-to-end test checks every page's cache header.
-- **Publishing clears everything.** A Studio publish revalidates the `"sanity"` tag on the server and invalidates `/*` at the edge, using an IAM user that can only create invalidations on that one distribution. A deploy does the same after the rollout.
+- **Publishing clears everything.** A Studio publish revalidates the `"sanity"` tag on the server and invalidates `/*` at the edge, using an IAM user that can only create invalidations on that one distribution. A deploy does the same after the rollout. Approving a comment clears the server at once and the edge five minutes later, so several approvals share one invalidation.
 - **Cookies don't fragment the cache.** A CloudFront Function empties the cookies of GET and HEAD requests, since the managed policy keys on them and an analytics cookie would otherwise give every visitor a copy of their own.
 - **RSC requests stay honest.** That policy keys on the query string but not on the `rsc` header, so `proxy.ts` redirects an `_rsc` address that arrives without the header, which would otherwise cache a page's HTML where its RSC payload belongs.
 - **Deploys are zero-downtime.** Merging to `main` builds an image, pushes it to Lightsail and rolls it out. Lightsail keeps the old deployment serving until the new one passes `/api/health`, which answers without touching any outside service.
@@ -190,6 +200,7 @@ The site passes axe and WAVE with no errors, and the tests keep it that way.
 
 - A strict **Content Security Policy** and security headers are set in `next.config.ts`. Violations post to `/api/csp-report` and land in the container's logs.
 - Any module that reads a secret or calls a paid service starts with `import "server-only"`, so a client component that imports it fails the build instead of shipping the secret.
+- **Comments stay private in a public dataset.** Every comment's document ID sits under `comments.`, which Sanity serves only with a token, so commenters' emails and unapproved comments never leave the server. The daily backup, whose artifacts anyone signed in to GitHub can download, leaves comments out.
 - **Least-privilege AWS keys.** The SES user can only send from `contact@macondogames.com`, and the CloudFront user can only create invalidations on one distribution.
 - The visitor's address for rate limiting comes from `src/lib/guard/client-ip.ts`, which skips whatever the visitor wrote into `X-Forwarded-For` themselves.
 - The WAF's core protections are on, and it blocks an address past 2,000 requests in 5 minutes.
@@ -199,8 +210,8 @@ The site passes axe and WAVE with no errors, and the tests keep it that way.
 
 | Check | What it covers |
 | --- | --- |
-| **Unit tests** (Vitest, 29 files, ~200 tests) | The logic with rules: form validation, the reCAPTCHA check, SES and Kit calls, Janice's knowledge pack, request rules, rate limit and reply links, the feed's parsing and merge, the domain redirects, the API routes, the press zips and the cache clearing on publish. The edges (`fetch`, SES, Sanity, the Anthropic SDK) are faked with `vi.mock`. |
-| **End-to-end tests** (Playwright, 13 specs, ~130 tests, in Chromium and Firefox) | What only a browser shows: axe on every page, the CSP, metadata and internal links, cache headers, the forms, consent, the menu, reveals, frames, the chrome titles' stars, focus rings and the chat. The forms never reach the server and Janice never reaches the model – the fixtures answer for them. |
+| **Unit tests** (Vitest, 39 files, ~270 tests) | The logic with rules: form validation, the reCAPTCHA check, SES and Kit calls, comment moderation, reply emails and unsubscribes, Janice's knowledge pack, request rules, rate limit and reply links, the feed's parsing and merge, the domain redirects, the API routes, the press zips and the cache clearing on publish. The edges (`fetch`, SES, Sanity, the Anthropic SDK) are faked with `vi.mock`. |
+| **End-to-end tests** (Playwright, 14 specs, ~140 tests, in Chromium and Firefox) | What only a browser shows: axe on every page, the CSP, metadata and internal links, cache headers, the forms and comments, consent, the menu, reveals, frames, the chrome titles' stars, focus rings and the chat. The forms and comments never reach the server and Janice never reaches the model – the fixtures answer for them. |
 | **Lighthouse CI** | The 300 KB JavaScript budget and an SEO score of at least 0.9. |
 | **Lint and types** | ESLint with zero warnings, and `tsc` against Next's generated route types. |
 | **Audit** | `npm audit` fails on any critical advisory in what ships. |
@@ -233,23 +244,24 @@ src/
 ├── app/
 │   ├── (site)/            the public site: home, press, blog, contact, privacy, 404 and error pages
 │   ├── (studio)/admin/    Sanity Studio, mounted at /admin
-│   ├── api/               chat, feed, csp-report, revalidate, health
+│   ├── api/               chat, feed, comments (status, unsubscribe), csp-report, revalidate, health
 │   ├── llms.txt/          llms.txt and llms-full.txt for AI tools
 │   └── styles/            shared Sass partials: tokens, motion, power-on, frames, theme
 ├── components/
 │   ├── shared/            what the layout renders or more than one page uses:
 │   │                      navbar, footer, chat, feed, chrome-letters, channel-change, monitor…
 │   ├── home/              hero, features (Steam card), latest intel, newsletter
-│   ├── blog/              article body, post list, title
+│   ├── blog/              article body, comments and their form, post list, title
 │   ├── press/             factsheet, kit
 │   └── contact/ privacy/
 ├── lib/
 │   ├── chat/              Janice: instructions, knowledge pack, request rules
+│   ├── comments/          comment IDs, rules, the write client, emails, reply notices
 │   ├── guard/             reCAPTCHA, client address, rate limit, body limits
 │   ├── first-paint/       scripts inlined before the first paint: frames, arrival, hero opening, consent
 │   ├── form/  llms/
 │   └── site.ts, structured-data.ts, consent.ts
-├── sanity/                schema, the Publish action, the pair input, client and cache helpers
+├── sanity/                schema, Studio sidebar, the Publish and comment actions, the pair input, client and cache helpers
 └── proxy.ts               domain and legacy-blog redirects
 art/                       source art the scripts cut: Janice's panel, the shine and sparkle frames
 e2e/                       Playwright specs and fixtures
@@ -267,7 +279,7 @@ npm ci
 npm run dev          # http://localhost:3000, the Studio at /admin
 ```
 
-Run it through npm rather than `next` directly – `dev` and `build` regenerate the route list first. Every other service is optional locally: without its keys the contact form accepts a message without emailing it, a sign-up is only logged, the feed shows Steam only, and Janice replies that she's offline. [AGENTS.md](AGENTS.md) lists every environment variable and what happens without it.
+Run it through npm rather than `next` directly – `dev` and `build` regenerate the route list first. Every other service is optional locally: without its keys the contact form accepts a message without emailing it, a comment is accepted without being stored, a sign-up is only logged, the feed shows Steam only, and Janice replies that she's offline. [AGENTS.md](AGENTS.md) lists every environment variable and what happens without it.
 
 Local dev reads and writes the same dataset as the live site, so a post published from the local Studio goes live.
 

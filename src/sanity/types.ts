@@ -29,10 +29,27 @@ export type PostCard = {
   excerpt: string | null;
   postedBy: string | null;
   cover: SanityImage | null;
+  // Approved comments, replies included.
+  commentCount: number;
+};
+
+// An approved comment, as every reader sees it.
+export type PostComment = {
+  _id: string;
+  name: string;
+  body: string;
+  byStudio: boolean;
+  // The comment it answers. Threads are one level deep.
+  parentId: string | null;
+  createdAt: string;
 };
 
 export type Post = PostCard & {
   // Sanity's _updatedAt: the last publish.
   updatedAt: string | null;
   body: PortableTextBlock[] | null;
+  // Unset on posts from before comments, which take them.
+  allowComments: boolean | null;
+  commentsCloseAt: string | null;
+  comments: PostComment[];
 };

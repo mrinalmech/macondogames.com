@@ -223,6 +223,21 @@ export const post = defineType({
         }),
       ],
     }),
+    defineField({
+      name: "allowComments",
+      title: "Allow comments",
+      type: "boolean",
+      description: "Off hides the comment form. Approved comments stay on the post.",
+      initialValue: true,
+    }),
+    defineField({
+      name: "commentsCloseAt",
+      title: "Close comments on",
+      type: "datetime",
+      description:
+        "Optional. After this, the post takes no new comments. Comment settings can also close every post a set number of days after it is published.",
+      hidden: ({ document }) => document?.allowComments === false,
+    }),
   ],
   orderings: [
     {
