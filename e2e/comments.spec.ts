@@ -82,8 +82,7 @@ test.beforeEach(async ({ page }) => {
   await stubRecaptcha(page);
   await page.goto(path);
   test.skip((await commentForm(page).count()) === 0, "This post takes no comments.");
-  // The form is swapped for a blank one when the page hydrates. Text typed
-  // before then is lost, as the comment was in CI on a slow run.
+  // Until the page hydrates, a send would post the plain form to the server.
   await expect(commentForm(page)).toHaveAttribute("data-hydrated", "");
 });
 
@@ -174,6 +173,45 @@ test("a refused send says why, without a comment showing", async ({ page }) => {
     "That's a lot of comments at once. Wait a few minutes and try again.",
   );
   await expect(page.getByText(pendingNote)).toBeHidden();
+});
+
+// The form was swapped for a blank one when the page hydrated, so a visitor
+// on a slow phone who had started typing lost their comment.
+test("what is typed before the page hydrates stays, and the remembered author fills the rest", async ({
+  page,
+}) => {
+  await page.evaluate(() =>
+    localStorage.setItem(
+      "comment-author",
+      JSON.stringify({ name: "Ada Lovelace", email: "ada@example.com" }),
+    ),
+  );
+  // The page's scripts wait until the visitor has typed.
+  let wake = () => {};
+  const scripts = new Promise<void>((resolve) => (wake = resolve));
+  await page.route("**/_next/static/chunks/*.js", async (route) => {
+    await scripts;
+    await route.continue();
+  });
+  await page.reload({ waitUntil: "domcontentloaded" });
+
+  const form = commentForm(page);
+  const comment = form.getByRole("textbox", { name: "Comment", exact: true });
+  const name = form.getByRole("textbox", { name: "Name", exact: true });
+  const email = form.getByRole("textbox", { name: "Email", exact: true });
+  const notify = form.getByRole("checkbox", { name: "Email me when someone replies." });
+  await expect(form).not.toHaveAttribute("data-hydrated");
+  await comment.fill("Typed while the page was still waking up.");
+  await name.fill("Grace Hopper");
+  await notify.check();
+
+  wake();
+  await expect(form).toHaveAttribute("data-hydrated", "");
+  await expect(comment).toHaveValue("Typed while the page was still waking up.");
+  await expect(name).toHaveValue("Grace Hopper");
+  await expect(email).toHaveValue("ada@example.com");
+  await expect(notify).toBeChecked();
+  await expect(form.getByRole("checkbox", { name: /Remember my name/ })).toBeChecked();
 });
 
 // What an open post's comments.json answers once someone else's comment is

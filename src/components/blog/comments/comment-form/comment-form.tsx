@@ -7,6 +7,7 @@ import {
   useActionState,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -46,28 +47,49 @@ type FormProps = {
   focusOnMount?: boolean;
 };
 
-// A new comment on the post, or a reply in a thread. The thread remounts it
-// after each post, so it comes back blank but for the remembered author,
-// which fills it once it mounts in the browser.
-export function CommentForm(props: FormProps) {
-  const hydrated = useHydrated();
-  return <Form key={hydrated ? "browser" : "server"} {...props} hydrated={hydrated} />;
+// What a visitor typed into the server's form before the page hydrated. It
+// is read while the form hydrates, before React writes the fields' values
+// over it, so it is found by the fields' ids, which the server and the
+// browser share. A form that mounts in the browser finds none.
+type Typed = Fields & { notify: boolean; remember: boolean };
+
+function typedBefore(id: string): Typed | null {
+  if (typeof document === "undefined") return null;
+  const node = (name: string) =>
+    document.getElementById(`${id}-${name}`) as HTMLInputElement | HTMLTextAreaElement | null;
+  if (!node("comment")) return null;
+  const checked = (name: string) => (node(name) as HTMLInputElement | null)?.checked ?? false;
+  return {
+    comment: node("comment")?.value ?? "",
+    name: node("name")?.value ?? "",
+    email: node("email")?.value ?? "",
+    notify: checked("notify"),
+    remember: checked("remember"),
+  };
 }
 
-function Form({
+// A new comment on the post, or a reply in a thread. The thread remounts it
+// after each post, so it comes back blank but for the remembered author.
+// The remembered author is in the browser alone, so a form the server drew
+// takes it once the page hydrates, into the fields still empty, and keeps
+// what the visitor typed before then.
+export function CommentForm({
   postId,
   parentId = null,
   heading,
   onPosted,
   onCancel,
   focusOnMount = false,
-  hydrated,
-}: FormProps & { hydrated: boolean }) {
+}: FormProps) {
   const id = useId();
-  const [author] = useState(() => (hydrated ? readAuthor() : null));
-  const [values, setValues] = useState<Fields>(() => ({ ...empty, ...author }));
+  const hydrated = useHydrated();
+  const [typed] = useState(() => (hydrated ? null : typedBefore(id)));
+  const [values, setValues] = useState<Fields>(() => ({
+    ...empty,
+    ...(hydrated ? readAuthor() : null),
+  }));
   const [touched, setTouched] = useState<Partial<Record<FieldName, boolean>>>({});
-  const [remember, setRemember] = useState(author !== null);
+  const [remember, setRemember] = useState(() => hydrated && readAuthor() !== null);
   const [state, formAction, sending] = useActionState(postComment, idle);
   const { send, busy, captchaFailed } = useGuardedSubmit(
     recaptchaActions.comment,
@@ -75,6 +97,22 @@ function Form({
     sending,
   );
   const form = useRef<HTMLFormElement>(null);
+  const notifyBox = useRef<HTMLInputElement>(null);
+
+  // Hydrated, the server's form takes back what was typed into it, and the
+  // remembered author fills the fields still empty. It runs before the
+  // browser paints, so the fields never show blank.
+  useLayoutEffect(() => {
+    if (!hydrated || !typed) return;
+    const author = readAuthor();
+    setValues({
+      comment: typed.comment,
+      name: typed.name || author?.name || "",
+      email: typed.email || author?.email || "",
+    });
+    setRemember(typed.remember || author !== null);
+    if (notifyBox.current) notifyBox.current.checked = typed.notify;
+  }, [hydrated, typed]);
 
   useEffect(() => {
     if (focusOnMount) form.current?.querySelector<HTMLElement>('[name="comment"]')?.focus();
@@ -88,7 +126,7 @@ function Form({
   const serverErrors = state.status === "invalid" ? state.errors : {};
   const errorFor = (name: FieldName) =>
     touched[name] ? (errors[name] ?? serverErrors[name]) : undefined;
-  const fieldId = (name: FieldName) => `${id}-${name}`;
+  const fieldId = (name: FieldName | "notify" | "remember") => `${id}-${name}`;
 
   function field(name: FieldName) {
     const error = errorFor(name);
@@ -159,8 +197,7 @@ function Form({
       onFocus={warmRecaptcha}
       aria-labelledby={`${id}-heading`}
       noValidate
-      // The browser's copy replaces the server's, blank, once the page has
-      // hydrated. The end-to-end tests wait for it before they type.
+      // Set once the page has hydrated and the form sends.
       data-hydrated={hydrated ? "" : undefined}
     >
       <h3 id={`${id}-heading`} className={styles.heading}>
@@ -209,12 +246,13 @@ function Form({
       </div>
 
       <label className={styles.check}>
-        <input type="checkbox" name="notify" value="yes" />
+        <input ref={notifyBox} id={fieldId("notify")} type="checkbox" name="notify" value="yes" />
         <span>Email me when someone replies.</span>
       </label>
 
       <label className={styles.check}>
         <input
+          id={fieldId("remember")}
           type="checkbox"
           checked={remember}
           onChange={(event) => setRemember(event.target.checked)}
