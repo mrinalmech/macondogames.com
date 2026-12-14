@@ -6,7 +6,13 @@
   pointer-events: none;
 }
 
+// No long-press menu. iOS Safari counts a picture that has one as something
+// to tap, and a tap that shows something tappable counts as a hover: it waits
+// for a second tap instead of clicking. A window turns from transparent to
+// visible many times a second, so most taps anywhere on the page, Janice's
+// TALK and CLOSE among them, landed on a turn and did nothing.
 .sheet {
   position: absolute;
   max-width: none;
+  -webkit-touch-callout: none;
 }
