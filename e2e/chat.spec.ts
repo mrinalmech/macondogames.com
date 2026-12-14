@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import {
   analyticsEvents,
   chatReply,
@@ -162,37 +163,57 @@ test("the page behind the open chat holds its place, and is there after", async 
   expect(await page.evaluate(() => window.scrollY)).toBe(top);
 });
 
+// No test browser raises a keyboard, so the visible part of the screen
+// (window.visualViewport) is faked, and the tests report it changing.
+async function fakeVisualViewport(page: Page, width: number, height: number) {
+  await page.addInitScript(
+    ({ width, height }) => {
+      const viewport = Object.assign(new EventTarget(), {
+        offsetLeft: 0,
+        offsetTop: 0,
+        pageLeft: 0,
+        pageTop: 0,
+        width,
+        height,
+        scale: 1,
+      });
+      Object.defineProperty(window, "visualViewport", { configurable: true, get: () => viewport });
+      Object.defineProperty(window, "fakeViewport", { value: viewport });
+    },
+    { width, height },
+  );
+}
+
+async function reportViewport(page: Page, { top, height }: { top: number; height: number }) {
+  await page.evaluate(
+    ({ top, height }) => {
+      const viewport = (window as unknown as { fakeViewport: EventTarget & Record<string, number> })
+        .fakeViewport;
+      Object.assign(viewport, { offsetTop: top, pageTop: top, height });
+      viewport.dispatchEvent(new Event("scroll"));
+      viewport.dispatchEvent(new Event("resize"));
+    },
+    { top, height },
+  );
+}
+
+async function panelHeight(page: Page) {
+  return (await page.locator("#chat-panel").boundingBox())!.height;
+}
+
 // The keyboard on an iPhone covered the bottom of the screen, and the panel,
 // sized to the whole screen, went up under the top of it: Janice, her
 // greeting, and the Close button went out of sight. The visible part of the
 // screen is faked here, since no test browser raises a keyboard.
 test("the open panel fits the part of the screen the keyboard leaves", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.addInitScript(() => {
-    const viewport = Object.assign(new EventTarget(), {
-      offsetLeft: 0,
-      offsetTop: 0,
-      pageLeft: 0,
-      pageTop: 0,
-      width: 390,
-      height: 844,
-      scale: 1,
-    });
-    Object.defineProperty(window, "visualViewport", { configurable: true, get: () => viewport });
-    Object.defineProperty(window, "fakeViewport", { value: viewport });
-  });
+  await fakeVisualViewport(page, 390, 844);
   await page.goto("/contact");
   await page.getByRole("button", { name: "Talk to Janice" }).click();
   await expect(page.locator("#chat-panel [data-frame]")).not.toHaveAttribute("data-pending");
 
   const keyboard = { top: 120, height: 420 };
-  await page.evaluate(({ top, height }) => {
-    const viewport = (window as unknown as { fakeViewport: EventTarget & Record<string, number> })
-      .fakeViewport;
-    Object.assign(viewport, { offsetTop: top, pageTop: top, height });
-    viewport.dispatchEvent(new Event("scroll"));
-    viewport.dispatchEvent(new Event("resize"));
-  }, keyboard);
+  await reportViewport(page, keyboard);
 
   const bottom = keyboard.top + keyboard.height;
   const close = page.getByRole("button", { name: "Close chat" });
@@ -233,6 +254,60 @@ test.describe("on a touch screen", () => {
 
     const field = page.getByRole("textbox", { name: "Message Janice" });
     await field.tap();
+    await expect(field).toBeFocused();
+  });
+
+  // Safari reports the keyboard only once it is up, and slid the whole view
+  // to the field meanwhile; it reports the keyboard gone only once it is
+  // down, and the page showed under the short panel until then. The panel
+  // now moves ahead of the keyboard both ways.
+  test("the panel shrinks when the field takes focus, and grows when it lets go", async ({
+    page,
+  }) => {
+    const full = 844;
+    await fakeVisualViewport(page, 390, full);
+    await page.goto("/contact");
+    await page.getByRole("button", { name: "Talk to Janice" }).tap();
+    await expect(page.locator("#chat-panel [data-frame]")).not.toHaveAttribute("data-pending");
+    expect(await panelHeight(page)).toBeCloseTo(full, 0);
+
+    // Before any keyboard is reported, the panel makes room for one.
+    const field = page.getByRole("textbox", { name: "Message Janice" });
+    await field.tap();
+    await expect.poll(() => panelHeight(page)).toBeLessThan(full - 300);
+
+    // Safari reports it, and the panel takes the real height, which the next
+    // open expects.
+    const keyboard = 380;
+    await reportViewport(page, { top: 0, height: full - keyboard });
+    await expect.poll(() => panelHeight(page)).toBeCloseTo(full - keyboard, 0);
+    expect(
+      await page.evaluate(() => Object.values(JSON.parse(localStorage["chat-keyboard"]))),
+    ).toEqual([keyboard]);
+
+    // The field lets go, and the panel grows back while Safari still
+    // reports the keyboard on its way down.
+    await field.evaluate((node) => node.blur());
+    await expect.poll(() => panelHeight(page)).toBeCloseTo(full, 0);
+
+    // The next time, it shrinks straight to the height it saw.
+    await reportViewport(page, { top: 0, height: full });
+    await field.tap();
+    await expect.poll(() => panelHeight(page)).toBeCloseTo(full - keyboard, 0);
+  });
+
+  // A tablet with a hardware keyboard raises none on the screen.
+  test("with no keyboard on the screen, the panel grows back", async ({ page }) => {
+    const full = 844;
+    await fakeVisualViewport(page, 390, full);
+    await page.goto("/contact");
+    await page.getByRole("button", { name: "Talk to Janice" }).tap();
+    await expect(page.locator("#chat-panel [data-frame]")).not.toHaveAttribute("data-pending");
+
+    const field = page.getByRole("textbox", { name: "Message Janice" });
+    await field.tap();
+    await expect.poll(() => panelHeight(page)).toBeLessThan(full - 300);
+    await expect.poll(() => panelHeight(page), { timeout: 3000 }).toBeCloseTo(full, 0);
     await expect(field).toBeFocused();
   });
 });

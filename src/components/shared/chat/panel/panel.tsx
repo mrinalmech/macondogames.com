@@ -19,6 +19,7 @@ import { useEscape } from "@/lib/overlay";
 import { fadeInDelayMs, fadeMs } from "@/components/shared/chat/motion";
 import { RecaptchaNotice } from "@/components/shared/recaptcha-notice/recaptcha-notice";
 import { useReducedMotion } from "@/lib/reduced-motion";
+import { isTouchScreen } from "@/lib/touch-screen";
 import { replyParts } from "./reply-links";
 import { useTyping } from "./typing";
 import screenB from "./screen-b.webp";
@@ -186,8 +187,7 @@ export function Panel({
   // and the suggested questions, so focus goes to the conversation instead,
   // and the keyboard comes up when the visitor taps the field.
   function focusStart() {
-    const touch = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
-    (touch ? log : input).current?.focus();
+    (isTouchScreen() ? log : input).current?.focus();
   }
 
   useLayoutEffect(() => {

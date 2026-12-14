@@ -25,6 +25,10 @@ $min-width: $corner-l + $base + $corner-r;
 // The screen inside the frame, and the corners it is cut with.
 $screen-inset: (top: 48, right: 75, bottom: 82, left: 74);
 $grid-step: 35.75;
+// How the panel grows and shrinks around a phone's keyboard: about as fast
+// as iOS slides the keyboard, starting quick and settling.
+$keyboard-move: 300ms;
+$keyboard-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 $grid-line: 3;
 
 @function px($n) {
@@ -52,7 +56,8 @@ $grid-line: 3;
 
 // It fills what the visitor can see, which a phone's keyboard shortens
 // (--chat-top and --chat-height, chat.tsx). Above the keyboard, it needs no
-// room for the home indicator.
+// room for the home indicator. Its height eases with the keyboard. Its top
+// follows Safari's view at once, so it holds still on the screen.
 .panel {
   position: fixed;
   top: var(--chat-top, 0px);
@@ -78,6 +83,12 @@ $grid-line: 3;
 
   :global([data-chat][data-covered]) & {
     padding-bottom: $chat-inset;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      height $keyboard-move $keyboard-ease,
+      padding-bottom $keyboard-move $keyboard-ease;
   }
 }
 
