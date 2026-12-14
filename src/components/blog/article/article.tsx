@@ -1,5 +1,6 @@
 import { Monitor } from "@/components/shared/monitor/monitor";
 import { Body } from "@/components/blog/article/body/body";
+import { TitleCommentCount } from "@/components/blog/live-comments/comment-count";
 import { formatPublished } from "@/sanity/lib/format";
 import type { Post } from "@/sanity/types";
 import styles from "./article.module.scss";
@@ -12,14 +13,7 @@ export function Article({ post }: { post: Post }) {
         <p className={styles.meta}>
           <time dateTime={post.publishedAt}>{formatPublished(post.publishedAt)}</time>
           {post.postedBy ? ` · Posted by ${post.postedBy}` : null}
-          {post.commentCount > 0 ? (
-            <>
-              {" · "}
-              <a href="#comments" className={styles.count}>
-                {post.commentCount} {post.commentCount === 1 ? "comment" : "comments"}
-              </a>
-            </>
-          ) : null}
+          <TitleCommentCount slug={post.slug} initial={post.commentCount} className={styles.count} />
         </p>
       </header>
       <Body value={post.body} />

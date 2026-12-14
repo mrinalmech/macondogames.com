@@ -18,6 +18,17 @@ const commentCount = `count(*[
   (!defined(parent) || parent->status == "approved")
 ])`;
 
+// A post's approved comments, oldest first, as every reader sees them. Never
+// the email: what this returns reaches every reader's browser.
+const approvedComments = `*[_type == "comment" && post._ref == ^._id && status == "approved"] | order(_createdAt asc) {
+  _id,
+  name,
+  body,
+  "byStudio": coalesce(byStudio, false),
+  "parentId": parent._ref,
+  "createdAt": _createdAt
+}`;
+
 export const postsQuery = `*[_type == "post" && defined(slug.current)] | order(publishedAt desc) {
   _id,
   title,
@@ -45,14 +56,7 @@ export const postQuery = `*[_type == "post" && slug.current == $slug][0] {
   commentsCloseAt,
   "commentCount": ${commentCount},
   cover ${image},
-  "comments": *[_type == "comment" && post._ref == ^._id && status == "approved"] | order(_createdAt asc) {
-    _id,
-    name,
-    body,
-    "byStudio": coalesce(byStudio, false),
-    "parentId": parent._ref,
-    "createdAt": _createdAt
-  },
+  "comments": ${approvedComments},
   body[] {
     ...,
     _type == "image" => {
@@ -106,6 +110,12 @@ export const chatPostsQuery = `*[_type == "post" && defined(slug.current)] | ord
     left { alt, description },
     right { alt, description }
   }
+}`;
+
+// A post's comments alone, for the copy the open page checks every minute
+// (blog/[slug]/comments.json).
+export const postCommentsQuery = `*[_type == "post" && slug.current == $slug][0] {
+  "comments": ${approvedComments}
 }`;
 
 // The rules a new comment meets. The post page reads when comments close.

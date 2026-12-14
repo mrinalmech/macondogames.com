@@ -4,7 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import type { CommentStanding } from "@/app/api/comments/status/route";
 import { CommentForm } from "@/components/blog/comments/comment-form/comment-form";
 import { CommentText } from "@/components/blog/comments/comment-text/comment-text";
-import { forgetPosted, type PostedComment, savePosted, usePosted } from "./posted";
+import { useLiveComments } from "@/components/blog/live-comments/live-comments";
+import { forgetPosted, type PostedComment, postedHere, savePosted, usePosted } from "./posted";
 import { useVisitKey } from "@/lib/form/use-visit-key";
 import { commentAnchor, commentKey } from "@/lib/comments/ids";
 import { formatPublished } from "@/sanity/lib/format";
@@ -12,7 +13,8 @@ import type { PostComment } from "@/sanity/types";
 import styles from "./comments.module.scss";
 
 // The comments under a post, oldest first, a page of threads at a time.
-// Approved comments come with the page. A comment this browser posted that
+// Approved comments come with the page, and new ones join while it is open
+// (live-comments.ts). A comment this browser posted that
 // the page does not have yet is added here, from posted.ts, for its writer
 // alone, and asks the site where it stands: still waiting, approved, or gone.
 
@@ -53,16 +55,24 @@ function useLinkedToComment() {
 
 export function Thread({
   postId,
-  comments,
+  slug,
+  comments: pageComments,
   open,
   closesAt,
 }: {
   postId: string;
+  slug: string;
   comments: PostComment[];
   open: boolean;
   closesAt: string | null;
 }) {
   const visit = useVisitKey();
+  const comments = useLiveComments(slug, pageComments);
+  // What the page came with, so what joins later can be announced.
+  const [atOpen] = useState(() => new Set(pageComments.map((comment) => comment._id)));
+  const arrived = comments.filter(
+    (comment) => !atOpen.has(comment._id) && !postedHere(comment._id),
+  ).length;
   const linked = useLinkedToComment();
   const [order, setOrder] = useState<"oldest" | "newest">("oldest");
   const [pages, setPages] = useState(1);
@@ -217,6 +227,12 @@ export function Thread({
 
   return (
     <div className={styles.thread}>
+      {/* New comments appear in place; a screen reader hears that they did. */}
+      <p className="sr-only" aria-live="polite">
+        {arrived > 0
+          ? `${arrived} new ${arrived === 1 ? "comment" : "comments"} since you opened this page.`
+          : ""}
+      </p>
       {threads.length > 1 ? (
         <div className={styles.sort} role="group" aria-label="Sort comments">
           {(["oldest", "newest"] as const).map((value) => (

@@ -55,6 +55,8 @@ Two details stop the edge from quietly keeping a copy per visitor:
 
 ## Comments in a public dataset
 
+An open post picks up new comments without a reload (`src/components/blog/live-comments`): once a minute, while the tab is visible, it fetches `/blog/<slug>/comments.json`, the post's approved comments as JSON. That route is prerendered and tagged like the post, and sits under `/blog*`, so it is cached at the edge and cleared with the post on every comment change. Readers checking between changes are answered by CloudFront and never reach the small origin or Sanity. The browser asks with `cache: "no-cache"`, so an unchanged list comes back as a short 304.
+
 The Sanity dataset is public (the project is on Sanity's free plan), so anything in it can be queried without a token. Comments hold commenters' email addresses and text nobody has approved, so every comment's document ID starts with `comments.` (`src/lib/comments/ids.ts`): Sanity serves a document whose ID contains a dot only to a request with a token. The site reads comments with its tokens, and the post query asks only for what a reader sees. Its read client carries `SANITY_API_READ_TOKEN` for published reads too (`src/sanity/lib/live.ts`): next-sanity sends its server token only with drafts, and without it every post would show no comments.
 
 The site writes comments with `SANITY_API_WRITE_TOKEN`, an Editor token, since the free plan has no narrower role. The Studio's sidebar sorts comments by status, its comment actions write with the editor's own session, and it offers no way to create one by hand, which would get an ID outside `comments.`.

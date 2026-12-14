@@ -172,3 +172,85 @@ test("a refused send says why, without a comment showing", async ({ page }) => {
   );
   await expect(page.getByText(pendingNote)).toBeHidden();
 });
+
+// What an open post's comments.json answers once someone else's comment is
+// approved: the post's own list, and the new one.
+async function commentArrives(page: Page, comment: object) {
+  await page.route(
+    (url) => url.pathname === `${path}/comments.json`,
+    async (route) => {
+      const { comments } = (await (await route.fetch()).json()) as { comments: object[] };
+      return route.fulfill({ json: { comments: [...comments, comment] } });
+    },
+  );
+}
+
+const arrival = {
+  _id: "comments.22222222-2222-4222-8222-222222222222",
+  name: "Grace Hopper",
+  body: "The boss fight music is great.",
+  byStudio: false,
+  parentId: null,
+  createdAt: "2026-12-14T11:00:00Z",
+};
+
+test("a comment approved while the post is open joins it within a minute, without a reload", async ({
+  page,
+}) => {
+  await page.clock.install();
+  await page.reload();
+  const heading = page.getByRole("heading", { name: /^Comments/ });
+  const before = Number((await heading.textContent())?.match(/\((\d+)\)/)?.[1] ?? 0);
+  await commentArrives(page, arrival);
+
+  await page.clock.fastForward("01:05");
+
+  await expect(page.getByText(arrival.body)).toBeVisible();
+  await expect(heading).toHaveText(`Comments (${before + 1})`);
+  await expect(page.locator('a[href="#comments"]')).toHaveText(
+    `${before + 1} ${before + 1 === 1 ? "comment" : "comments"}`,
+  );
+  await expect(page.locator("[aria-live]").filter({ hasText: "since you opened" })).toHaveText(
+    "1 new comment since you opened this page.",
+  );
+});
+
+test("the visitor's own comment, once approved, takes its place without being announced as new", async ({
+  page,
+}) => {
+  await page.clock.install();
+  await page.reload();
+  await statusIs(page, "pending");
+  const id = await postId(page);
+  await actionReturns(page, path, held(id));
+  await fillAndSend(page);
+  await expect(page.getByText(pendingNote)).toBeVisible();
+
+  const mine = held(id).comment;
+  await commentArrives(page, {
+    _id: mine.id,
+    name: mine.name,
+    body: mine.body,
+    byStudio: false,
+    parentId: null,
+    createdAt: mine.createdAt,
+  });
+  await page.clock.fastForward("01:05");
+
+  await expect(page.getByText(pendingNote)).toBeHidden();
+  await expect(page.getByText(mine.body)).toBeVisible();
+  await expect(page.getByText("since you opened this page")).toHaveCount(0);
+});
+
+// An open post checks its comments.json every minute. CloudFront answers
+// that from its copy, and it reaches every reader's browser.
+test("every post's comments are cached whole, and never carry an email", async ({ page, request }) => {
+  for (const post of await blogPostPaths(page)) {
+    const response = await request.get(`${post}/comments.json`);
+    expect(response.status(), post).toBe(200);
+    expect(response.headers()["cache-control"], post).toMatch(/s-maxage=\d+/);
+    const text = await response.text();
+    expect(Array.isArray((JSON.parse(text) as { comments: unknown }).comments), post).toBe(true);
+    expect(text, post).not.toMatch(/"email"\s*:/);
+  }
+});
