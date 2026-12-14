@@ -144,9 +144,11 @@ export function Chat() {
     // Safari reports the keyboard only once it is all the way up, and
     // reports it gone only once it is all the way down. So the panel moves
     // ahead of it on a touch screen: it shrinks to the keyboard it expects
-    // the moment the field takes focus (keyboard.ts), and grows back the
-    // moment the field lets go. The panel eases between sizes
-    // (panel.module.scss), about as fast as the keyboard moves.
+    // (keyboard.ts) the moment a finger touches the field, and grows back
+    // the moment the field lets go. Safari slides the whole view to a field
+    // the keyboard will cover, and it decides when focus lands, as the
+    // finger lifts: by then the quick shrink has the field clear of the
+    // keyboard. The panel eases between sizes (panel.module.scss).
     const viewport = window.visualViewport;
     const store = (() => {
       try {
@@ -160,8 +162,8 @@ export function Chat() {
       height: window.screen.height,
       landscape: window.matchMedia("(orientation: landscape)").matches,
     });
-    // The keyboard height expected while the field has focus and Safari has
-    // yet to report one. Cleared if none comes: a hardware keyboard.
+    // The keyboard height expected from a touch on the field until Safari
+    // reports one. Cleared if none comes.
     let expected: number | null = null;
     let noKeyboard = 0;
 
@@ -191,6 +193,7 @@ export function Chat() {
       if (covered > 1 && typing()) {
         window.clearTimeout(noKeyboard);
         expected = null;
+        chat.removeAttribute("data-keyboard");
         rememberKeyboard(store, screenNow(), covered);
         return place(viewport.offsetTop, viewport.height);
       }
@@ -202,22 +205,37 @@ export function Chat() {
       unfit();
     };
 
-    const onFocusIn = (event: FocusEvent) => {
-      if (!(event.target instanceof HTMLTextAreaElement) || !isTouchScreen()) return;
-      if (!viewport || Math.abs(viewport.scale - 1) > 0.01) return;
+    // A keyboard is on its way: the panel shrinks for it, quickly, and
+    // waits for Safari to report it. None comes with a hardware keyboard,
+    // or from a touch that never focuses the field, and the panel grows
+    // back.
+    const foresee = () => {
+      if (!chat || !viewport || !isTouchScreen()) return;
+      if (Math.abs(viewport.scale - 1) > 0.01) return;
       if (document.documentElement.clientHeight - viewport.height > 1) return;
-      expected = expectedKeyboard(store, screenNow());
       window.clearTimeout(noKeyboard);
       noKeyboard = window.setTimeout(() => {
         expected = null;
+        chat.removeAttribute("data-keyboard");
         fit();
       }, keyboardWaitMs);
+      if (expected !== null) return;
+      expected = expectedKeyboard(store, screenNow());
+      chat.setAttribute("data-keyboard", "coming");
       fit();
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.pointerType === "touch" && event.target instanceof HTMLTextAreaElement)
+        foresee();
+    };
+    const onFocusIn = (event: FocusEvent) => {
+      if (event.target instanceof HTMLTextAreaElement) foresee();
     };
     const onFocusOut = (event: FocusEvent) => {
       if (!(event.target instanceof HTMLTextAreaElement)) return;
       window.clearTimeout(noKeyboard);
       expected = null;
+      chat?.removeAttribute("data-keyboard");
       // Focus leaves before it lands, so the field has not let go yet.
       queueMicrotask(fit);
     };
@@ -225,6 +243,7 @@ export function Chat() {
     fit();
     viewport?.addEventListener("resize", fit);
     viewport?.addEventListener("scroll", fit);
+    chat?.addEventListener("pointerdown", onPointerDown);
     chat?.addEventListener("focusin", onFocusIn);
     chat?.addEventListener("focusout", onFocusOut);
 
@@ -233,9 +252,11 @@ export function Chat() {
       chat?.style.removeProperty("--scrollbar-gap");
       viewport?.removeEventListener("resize", fit);
       viewport?.removeEventListener("scroll", fit);
+      chat?.removeEventListener("pointerdown", onPointerDown);
       chat?.removeEventListener("focusin", onFocusIn);
       chat?.removeEventListener("focusout", onFocusOut);
       window.clearTimeout(noKeyboard);
+      chat?.removeAttribute("data-keyboard");
       unfit();
     };
   }, [open]);
