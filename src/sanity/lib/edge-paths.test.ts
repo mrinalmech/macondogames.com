@@ -72,9 +72,17 @@ describe("the paths cleared from CloudFront", () => {
     }
   });
 
-  // A comment shows on its post and as a count on the blog index.
-  it("cover the blog index and every post, with their navigation data, for a comment", () => {
-    for (const address of ["/blog", "/blog?_rsc=a1b2c", "/blog/any-value", "/blog/any-value?_rsc=a1b2c"]) {
+  // A comment shows on its post, in the copy an open post checks for new
+  // ones, and as a count on the blog index.
+  it("cover the blog index and every post, with their navigation data and comments, for a comment", () => {
+    expect(appAddresses().map(({ address }) => address)).toContain("/blog/any-value/comments.json");
+    for (const address of [
+      "/blog",
+      "/blog?_rsc=a1b2c",
+      "/blog/any-value",
+      "/blog/any-value?_rsc=a1b2c",
+      "/blog/any-value/comments.json",
+    ]) {
       expect(covers(edgePaths.comments, address), address).toBe(true);
     }
     expect(edgePaths.comments.every((entry) => edgePaths.pages.includes(entry))).toBe(true);

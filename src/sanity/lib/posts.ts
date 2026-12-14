@@ -2,8 +2,14 @@ import type { PortableTextBlock } from "@portabletext/types";
 import { loadImageAssets, type StoredAsset } from "@/sanity/lib/images";
 import { cachedSanity } from "@/sanity/lib/live";
 import { readCommentSettings, type StoredCommentSettings } from "@/lib/comments/rules";
-import { commentSettingsQuery, postQuery, postsQuery, postPathsQuery } from "@/sanity/lib/queries";
-import type { Post, PostCard, SanityAsset, SanityImage, SanityVideo } from "@/sanity/types";
+import {
+  commentSettingsQuery,
+  postCommentsQuery,
+  postQuery,
+  postsQuery,
+  postPathsQuery,
+} from "@/sanity/lib/queries";
+import type { Post, PostCard, PostComment, SanityAsset, SanityImage, SanityVideo } from "@/sanity/types";
 
 type ImageRef = {
   alt: string | null;
@@ -154,6 +160,20 @@ export async function loadPost(slug: string) {
     body: hydrateBody(post.body, assets),
     comments: post.comments ?? [],
   } as Post;
+}
+
+// A post's approved comments, or null for no such post. Cached with the
+// posts, so a comment's change rebuilds them with the page.
+export async function loadPostComments(slug: string) {
+  const { data } = await cachedSanity({
+    query: postCommentsQuery,
+    params: { slug },
+    perspective: "published",
+    stega: false,
+  });
+
+  const post = (data ?? null) as { comments: PostComment[] | null } | null;
+  return post ? (post.comments ?? []) : null;
 }
 
 // The rules for new comments. Cached with the posts, so a change in the

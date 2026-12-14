@@ -1,4 +1,5 @@
 import { cacheLife } from "next/cache";
+import { HeadingCommentCount } from "@/components/blog/live-comments/comment-count";
 import { type CommentSettings, commentsCloseAt, commentsOpen } from "@/lib/comments/rules";
 import type { Post } from "@/sanity/types";
 import { Thread } from "./thread";
@@ -34,9 +35,10 @@ export async function Comments({ post, settings }: { post: Post; settings: Comme
   return (
     <section id="comments" className={styles.comments} aria-labelledby="comments-heading">
       <h2 id="comments-heading" className={styles.heading}>
-        Comments{post.commentCount > 0 ? ` (${post.commentCount})` : ""}
+        Comments
+        <HeadingCommentCount slug={post.slug} initial={post.commentCount} />
       </h2>
-      <Thread postId={post._id} comments={post.comments} open={open} closesAt={closesAt} />
+      <Thread postId={post._id} slug={post.slug} comments={post.comments} open={open} closesAt={closesAt} />
     </section>
   );
 }

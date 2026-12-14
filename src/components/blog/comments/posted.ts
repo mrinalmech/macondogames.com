@@ -79,7 +79,17 @@ function allPosted() {
   return postedFrom(raw(postedKey));
 }
 
+// Every comment this browser has posted, or kept a copy of, during this
+// visit: once one is approved it leaves storage, but it is not news to its
+// writer when the open page picks it up (thread.tsx).
+const seenHere = new Set<string>();
+
+export function postedHere(id: string) {
+  return seenHere.has(id);
+}
+
 export function savePosted(comment: PostedComment) {
+  seenHere.add(comment.id);
   write(postedKey, [...allPosted().filter((entry) => entry.id !== comment.id), comment]);
 }
 
@@ -102,6 +112,7 @@ function postedSnapshot(postId: string) {
   const cached = postedCache.get(postId);
   if (cached && cached.text === text) return cached.list;
   const list = postedFrom(text).filter((comment) => comment.postId === postId);
+  for (const comment of list) seenHere.add(comment.id);
   postedCache.set(postId, { text, list: list.length > 0 ? list : noPosted });
   return postedCache.get(postId)!.list;
 }
