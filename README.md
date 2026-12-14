@@ -211,7 +211,7 @@ The site passes axe and WAVE with no errors, and the tests keep it that way.
 | Check | What it covers |
 | --- | --- |
 | **Unit tests** (Vitest, 38 files, ~270 tests) | The logic with rules: form validation, the reCAPTCHA check, SES and Kit calls, comment moderation, reply emails and unsubscribes, Janice's knowledge pack, request rules, rate limit and reply links, the feed's parsing and merge, the domain redirects, the API routes, the press zips and the cache clearing on publish. The edges (`fetch`, SES, Sanity, the Anthropic SDK) are faked with `vi.mock`. |
-| **End-to-end tests** (Playwright, 13 specs, ~130 tests, in Chromium and Firefox) | What only a browser shows: axe on every page, the CSP, metadata and internal links, cache headers, the forms, consent, the menu, reveals, frames, the chrome titles' stars, focus rings and the chat. The forms never reach the server and Janice never reaches the model – the fixtures answer for them. |
+| **End-to-end tests** (Playwright, 14 specs, ~140 tests, in Chromium and Firefox) | What only a browser shows: axe on every page, the CSP, metadata and internal links, cache headers, the forms and comments, consent, the menu, reveals, frames, the chrome titles' stars, focus rings and the chat. The forms and comments never reach the server and Janice never reaches the model – the fixtures answer for them. |
 | **Lighthouse CI** | The 300 KB JavaScript budget and an SEO score of at least 0.9. |
 | **Lint and types** | ESLint with zero warnings, and `tsc` against Next's generated route types. |
 | **Audit** | `npm audit` fails on any critical advisory in what ships. |
