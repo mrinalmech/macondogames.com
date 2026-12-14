@@ -1,7 +1,7 @@
 "use client";
 
 import { Button, Flex, Stack, Text, TextArea } from "@sanity/ui";
-import { useState } from "react";
+import { cloneElement, isValidElement, useState } from "react";
 import {
   useClient,
   type DocumentActionComponent,
@@ -157,11 +157,39 @@ const ReplyAction: DocumentActionComponent = (props) => {
 };
 ReplyAction.displayName = "ReplyAction";
 
-// Publishing an edit, or deleting, changes what a post shows.
-function clearingAfter(action: DocumentActionComponent): DocumentActionComponent {
+type Confirming = { onConfirm?: (...args: unknown[]) => unknown };
+
+// Publishing an edit, or deleting, changes what a post shows. Publish acts
+// on its click. Delete's click only opens a dialog that asks first, so the
+// clear waits for the confirm: on the click it would find nothing changed,
+// and the deletion itself would never clear the blog.
+export function clearingAfter(action: DocumentActionComponent): DocumentActionComponent {
   const ClearingAfter: DocumentActionComponent = (props) => {
     const original = action(props);
     if (!original) return null;
+    const { dialog } = original;
+    // Delete's dialog is Sanity's own component, which takes the confirm as
+    // a prop: the copy keeps everything else and clears after confirming.
+    if (dialog && dialog.type === "custom" && isValidElement<Confirming>(dialog.component)) {
+      const component = dialog.component;
+      const confirm = component.props.onConfirm;
+      if (typeof confirm === "function") {
+        return {
+          ...original,
+          dialog: {
+            ...dialog,
+            component: cloneElement(component, {
+              // The dialog hands over what it learned (the reference counts).
+              onConfirm: (...args: unknown[]) => {
+                confirm(...args);
+                clearBlog();
+              },
+            }),
+          },
+        };
+      }
+    }
+    if (action.action === "delete") return original;
     return {
       ...original,
       onHandle: () => {
