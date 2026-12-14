@@ -2,11 +2,11 @@ import { revalidateTag } from "next/cache";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { sanityCacheTag } from "@/sanity/lib/cache-tag";
 import { notifyReplies } from "@/lib/comments/notify-replies";
-import { clearEdge, clearEdgeSoon } from "@/sanity/lib/clear-edge";
+import { clearEdge } from "@/sanity/lib/clear-edge";
 import { POST } from "./route";
 
 vi.mock("next/cache", () => ({ revalidateTag: vi.fn() }));
-vi.mock("@/sanity/lib/clear-edge", () => ({ clearEdge: vi.fn(), clearEdgeSoon: vi.fn() }));
+vi.mock("@/sanity/lib/clear-edge", () => ({ clearEdge: vi.fn() }));
 vi.mock("@/lib/comments/notify-replies", () => ({ notifyReplies: vi.fn() }));
 
 function call(secret?: string, query = "") {
@@ -19,7 +19,6 @@ function call(secret?: string, query = "") {
 beforeEach(() => {
   vi.mocked(revalidateTag).mockReset();
   vi.mocked(clearEdge).mockReset().mockResolvedValue(true);
-  vi.mocked(clearEdgeSoon).mockReset();
   vi.mocked(notifyReplies).mockReset().mockResolvedValue(0);
   vi.stubEnv("REVALIDATE_SECRET", "correct-horse");
 });
@@ -32,7 +31,7 @@ describe("POST /api/revalidate", () => {
     expect(await response.json()).toEqual({ revalidated: true, edge: true, notified: 0 });
     expect(revalidateTag).toHaveBeenCalledWith(sanityCacheTag, { expire: 0 });
     // CloudFront would otherwise serve the old pages until New Year.
-    expect(clearEdge).toHaveBeenCalledOnce();
+    expect(clearEdge).toHaveBeenCalledExactlyOnceWith("pages");
   });
 
   it("still clears the server's cache when CloudFront could not be cleared", async () => {
@@ -62,15 +61,15 @@ describe("POST /api/revalidate", () => {
     expect(revalidateTag).not.toHaveBeenCalled();
   });
 
-  // A local Studio approving a comment: the live site's edge waits for the
-  // next few, and the reply it may hold is announced from here.
-  it("lets a comment's change wait for the edge, and announces new replies", async () => {
+  // A local Studio approving a comment: the live site clears its blog at
+  // the edge, and the reply it may hold is announced from here.
+  it("clears the blog's pages for a comment, and announces new replies", async () => {
+    vi.mocked(clearEdge).mockResolvedValue(true);
     vi.mocked(notifyReplies).mockResolvedValue(1);
-    const response = await call("correct-horse", "?soon=1");
+    const response = await call("correct-horse", "?comment=1");
 
-    expect(await response.json()).toEqual({ revalidated: true, edge: "soon", notified: 1 });
-    expect(clearEdgeSoon).toHaveBeenCalledOnce();
-    expect(clearEdge).not.toHaveBeenCalled();
+    expect(await response.json()).toEqual({ revalidated: true, edge: true, notified: 1 });
+    expect(clearEdge).toHaveBeenCalledExactlyOnceWith("comments");
     expect(revalidateTag).toHaveBeenCalledWith(sanityCacheTag, { expire: 0 });
   });
 });

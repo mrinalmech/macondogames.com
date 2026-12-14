@@ -140,7 +140,7 @@ describe("postComment", () => {
     expect(result).toMatchObject({ status: "posted", comment: { approved: true } });
     expect(stored().status).toBe("approved");
     expect(stored()).not.toHaveProperty("heldFor");
-    expect(clearSite).toHaveBeenCalledWith({ soon: true });
+    expect(clearSite).toHaveBeenCalledWith({ comment: true });
   });
 
   it("keeps a reply-email token only when the box is ticked", async () => {

@@ -197,7 +197,7 @@ export function Thread({
           <p className={styles.note}>Waiting for approval. Only you can see this.</p>
         ) : null}
         {comment.own === "approved" ? (
-          <p className={styles.note}>Approved. Everyone will see it in a few minutes.</p>
+          <p className={styles.note}>Approved. Everyone will see it in a minute or so.</p>
         ) : null}
         {canReply && !comment.own ? (
           <button

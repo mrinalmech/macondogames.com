@@ -55,12 +55,12 @@ async function datasetChanged() {
   }
 }
 
-// soon: a comment changed. The edge clears after a short wait, which the
-// next few approvals join (clear-edge.ts). A post clears it at once.
-export async function bustSanityCache({ soon = false }: { soon?: boolean } = {}) {
+// comment: a comment changed, so the edge clears the blog's pages alone
+// (clear-edge.ts). A post clears every page.
+export async function bustSanityCache({ comment = false }: { comment?: boolean } = {}) {
   if (!allow("publish")) return;
 
   await new Promise((resolve) => setTimeout(resolve, settleMs));
   if (!(await datasetChanged())) return;
-  await clearSite({ soon });
+  await clearSite({ comment });
 }

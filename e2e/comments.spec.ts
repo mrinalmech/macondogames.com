@@ -146,7 +146,7 @@ test("an approved comment says it will show for everyone", async ({ page }) => {
   await actionReturns(page, path, held(await postId(page), { approved: true }));
   await fillAndSend(page);
 
-  await expect(page.getByText("Approved. Everyone will see it in a few minutes.")).toBeVisible();
+  await expect(page.getByText("Approved. Everyone will see it in a minute or so.")).toBeVisible();
 });
 
 test("remembering the author fills the form on the next visit", async ({ page }) => {

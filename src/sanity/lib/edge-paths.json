@@ -9,6 +9,9 @@
     "/llms*",
     "/sitemap.xml"
   ],
+  "comments": [
+    "/blog*"
+  ],
   "deployToo": [
     "/robots.txt",
     "/opengraph-image*",

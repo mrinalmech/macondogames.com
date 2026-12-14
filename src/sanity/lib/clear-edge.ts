@@ -15,15 +15,15 @@ import edgePaths from "./edge-paths.json";
 // its own because AWS_ACCESS_KEY_ID is the SES key, which may only send mail.
 // Without them (local dev) a publish leaves the edge alone: the live site
 // clears it when local dev's publish reaches /api/revalidate.
+//
+// A comment approved, trashed, or replied to shows only on the blog, so it
+// clears edgePaths.comments: one wildcard, where a publish clears eight.
+// AWS's free 1,000 paths a month then cover about as many approvals, and
+// each clears at once.
 
 let client: CloudFrontClient | undefined;
-// A clear that waits (clearEdgeSoon), if one is set.
-let waiting: ReturnType<typeof setTimeout> | undefined;
 
-// A comment approved, trashed, or replied to clears the edge after this, so
-// a run of approvals costs one invalidation. The origin shows the change at
-// once; the edge catches up when the wait ends.
-export const edgeWaitMs = 5 * 60 * 1000;
+export type EdgeScope = "pages" | "comments";
 
 function settings() {
   const distributionId = process.env.CLOUDFRONT_DISTRIBUTION_ID;
@@ -35,11 +35,8 @@ function settings() {
 
 // Never throws: the publish has already cleared this server's cache, and a
 // failure here only leaves the edge serving the older pages.
-export async function clearEdge() {
-  // This clear covers whatever was waiting.
-  if (waiting) clearTimeout(waiting);
-  waiting = undefined;
-
+export async function clearEdge(scope: EdgeScope = "pages") {
+  const paths = edgePaths[scope];
   const config = settings();
   if (!config) {
     if (process.env.NODE_ENV === "production") {
@@ -61,7 +58,7 @@ export async function clearEdge() {
         InvalidationBatch: {
           // Unique per request, so CloudFront never treats two as a retry.
           CallerReference: `publish-${Date.now()}-${crypto.randomUUID()}`,
-          Paths: { Quantity: edgePaths.pages.length, Items: edgePaths.pages },
+          Paths: { Quantity: paths.length, Items: paths },
         },
       }),
     );
@@ -70,15 +67,4 @@ export async function clearEdge() {
     console.error("CloudFront: cached pages were not cleared.", error);
     return false;
   }
-}
-
-// Clears the edge once the wait is over. Calls during the wait join it.
-export function clearEdgeSoon() {
-  if (waiting) return;
-  waiting = setTimeout(() => {
-    waiting = undefined;
-    void clearEdge();
-  }, edgeWaitMs);
-  // A server stopping for a deploy does not wait for it: the deploy clears the edge itself.
-  waiting.unref?.();
 }
