@@ -159,6 +159,9 @@ function Form({
       onFocus={warmRecaptcha}
       aria-labelledby={`${id}-heading`}
       noValidate
+      // The browser's copy replaces the server's, blank, once the page has
+      // hydrated. The end-to-end tests wait for it before they type.
+      data-hydrated={hydrated ? "" : undefined}
     >
       <h3 id={`${id}-heading`} className={styles.heading}>
         {heading}

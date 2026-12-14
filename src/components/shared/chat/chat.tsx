@@ -17,6 +17,8 @@ import { ChannelChange } from "@/components/shared/channel-change/channel-change
 import { trackEvent } from "@/lib/analytics";
 import { lockPage } from "@/lib/overlay";
 import { useReducedMotion } from "@/lib/reduced-motion";
+import { isTouchScreen } from "@/lib/touch-screen";
+import { expectedKeyboard, rememberKeyboard } from "./keyboard";
 import { dockEasing, dockMs } from "./motion";
 import {
   closedTile,
@@ -69,6 +71,12 @@ function useMouth(talking: boolean, reduced: boolean) {
 
   return playing && !reduced ? talkLoop[step] : closedTile;
 }
+
+// How long the panel waits, shrunk for a keyboard, for Safari to report one.
+// None comes when a hardware keyboard is in use, and the panel grows back.
+// Safari's report lands once the keyboard is up, under half a second, and a
+// slow phone gets room to spare.
+const keyboardWaitMs = 1500;
 
 // The portrait is 13rem from 64rem ($chat-portrait-full-from) and 8rem below.
 // Her sprite sheet paints at 75/13 of the portrait's width.
@@ -132,33 +140,102 @@ export function Chat() {
     // visual viewport: the portrait stays at the top, the field just above
     // the keyboard, and the conversation between them shrinks. Zoomed in,
     // the panel stays page-sized and the visitor pans around it as usual.
+    //
+    // Safari reports the keyboard only once it is all the way up, and
+    // reports it gone only once it is all the way down. So the panel moves
+    // ahead of it on a touch screen: it shrinks to the keyboard it expects
+    // the moment the field takes focus (keyboard.ts), and grows back the
+    // moment the field lets go. The panel eases between sizes
+    // (panel.module.scss), about as fast as the keyboard moves.
     const viewport = window.visualViewport;
-    const fit = () => {
-      if (!chat || !viewport) return;
-      if (Math.abs(viewport.scale - 1) > 0.01) return unfit();
-      chat.style.setProperty("--chat-top", `${viewport.offsetTop}px`);
-      chat.style.setProperty("--chat-height", `${viewport.height}px`);
-      // Something covers the bottom of the page: the home indicator is
-      // under the keyboard, so the panel needs no room for it.
-      chat.toggleAttribute(
-        "data-covered",
-        viewport.height < document.documentElement.clientHeight - 1,
-      );
+    const store = (() => {
+      try {
+        return window.localStorage;
+      } catch {
+        return null;
+      }
+    })();
+    const screenNow = () => ({
+      width: window.screen.width,
+      height: window.screen.height,
+      landscape: window.matchMedia("(orientation: landscape)").matches,
+    });
+    // The keyboard height expected while the field has focus and Safari has
+    // yet to report one. Cleared if none comes: a hardware keyboard.
+    let expected: number | null = null;
+    let noKeyboard = 0;
+
+    const place = (top: number, height: number) => {
+      chat?.style.setProperty("--chat-top", `${top}px`);
+      chat?.style.setProperty("--chat-height", `${height}px`);
+      // The home indicator is under the keyboard, so the panel needs no
+      // room for it.
+      chat?.setAttribute("data-covered", "");
     };
     const unfit = () => {
       chat?.style.removeProperty("--chat-top");
       chat?.style.removeProperty("--chat-height");
       chat?.removeAttribute("data-covered");
     };
+    const typing = () =>
+      document.activeElement instanceof HTMLTextAreaElement &&
+      chat?.contains(document.activeElement);
+
+    const fit = () => {
+      if (!chat || !viewport) return;
+      if (Math.abs(viewport.scale - 1) > 0.01) return unfit();
+      const full = document.documentElement.clientHeight;
+      const covered = full - viewport.height;
+      // A keyboard Safari has yet to report gone, once the field has let
+      // go, is ignored: the panel is already on its way back.
+      if (covered > 1 && typing()) {
+        window.clearTimeout(noKeyboard);
+        expected = null;
+        rememberKeyboard(store, screenNow(), covered);
+        return place(viewport.offsetTop, viewport.height);
+      }
+      if (covered > 1 && !isTouchScreen()) {
+        // Anything else that covers the page on a desktop.
+        return place(viewport.offsetTop, viewport.height);
+      }
+      if (expected !== null) return place(0, Math.max(0, full - expected));
+      unfit();
+    };
+
+    const onFocusIn = (event: FocusEvent) => {
+      if (!(event.target instanceof HTMLTextAreaElement) || !isTouchScreen()) return;
+      if (!viewport || Math.abs(viewport.scale - 1) > 0.01) return;
+      if (document.documentElement.clientHeight - viewport.height > 1) return;
+      expected = expectedKeyboard(store, screenNow());
+      window.clearTimeout(noKeyboard);
+      noKeyboard = window.setTimeout(() => {
+        expected = null;
+        fit();
+      }, keyboardWaitMs);
+      fit();
+    };
+    const onFocusOut = (event: FocusEvent) => {
+      if (!(event.target instanceof HTMLTextAreaElement)) return;
+      window.clearTimeout(noKeyboard);
+      expected = null;
+      // Focus leaves before it lands, so the field has not let go yet.
+      queueMicrotask(fit);
+    };
+
     fit();
     viewport?.addEventListener("resize", fit);
     viewport?.addEventListener("scroll", fit);
+    chat?.addEventListener("focusin", onFocusIn);
+    chat?.addEventListener("focusout", onFocusOut);
 
     return () => {
       unlock();
       chat?.style.removeProperty("--scrollbar-gap");
       viewport?.removeEventListener("resize", fit);
       viewport?.removeEventListener("scroll", fit);
+      chat?.removeEventListener("focusin", onFocusIn);
+      chat?.removeEventListener("focusout", onFocusOut);
+      window.clearTimeout(noKeyboard);
       unfit();
     };
   }, [open]);

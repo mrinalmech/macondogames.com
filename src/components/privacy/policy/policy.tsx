@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { site } from "@/lib/site";
 import styles from "./policy.module.scss";
 
-const updated = { iso: "2026-12-14", label: "December 14, 2026" };
+const updated = { iso: "2026-12-15", label: "December 15, 2026" };
 
 function Email() {
   return (
@@ -82,8 +82,10 @@ export function Policy() {
           don&apos;t keep the conversation: it lives in your browser tab and is gone when you
           close it, and our server logs only how long each reply was. Anthropic keeps it for a
           limited time under its commercial terms and doesn&apos;t use it to train its
-          models. Please don&apos;t type personal details into the chat. To reach us, use the
-          contact form.
+          models. On a phone or tablet, your browser&apos;s storage keeps how tall your
+          on-screen keyboard is, so the chat can make room for it. That number never leaves
+          your device. Please don&apos;t type personal details into the chat. To reach us,
+          use the contact form.
         </p>
         <h3 className={styles.subheading}>The spam check</h3>
         <p>
