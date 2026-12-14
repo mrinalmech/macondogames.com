@@ -124,11 +124,6 @@
   overflow-wrap: anywhere;
 }
 
-.link {
-  @include inline-link;
-  text-decoration: underline;
-}
-
 .badge {
   padding: 0.15rem 0.4rem 0.05rem;
   background: $chroma;

@@ -37,7 +37,6 @@ export type PostCard = {
 export type PostComment = {
   _id: string;
   name: string;
-  website: string | null;
   body: string;
   byStudio: boolean;
   // The comment it answers. Threads are one level deep.

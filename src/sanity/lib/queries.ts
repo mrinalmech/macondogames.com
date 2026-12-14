@@ -48,7 +48,6 @@ export const postQuery = `*[_type == "post" && slug.current == $slug][0] {
   "comments": *[_type == "comment" && post._ref == ^._id && status == "approved"] | order(_createdAt asc) {
     _id,
     name,
-    website,
     body,
     "byStudio": coalesce(byStudio, false),
     "parentId": parent._ref,

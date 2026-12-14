@@ -77,7 +77,6 @@ describe("a blog post's structured data", () => {
           {
             _id: first,
             name: "Ada",
-            website: "https://ada.example",
             body: "Love the parallax.",
             byStudio: false,
             parentId: null,
@@ -86,7 +85,6 @@ describe("a blog post's structured data", () => {
           {
             _id: reply,
             name: "Macondo Games",
-            website: null,
             body: "Thanks!",
             byStudio: true,
             parentId: first,
@@ -96,7 +94,6 @@ describe("a blog post's structured data", () => {
           {
             _id: orphan,
             name: "Bo",
-            website: null,
             body: "Agreed.",
             byStudio: false,
             parentId: "comments.44444444-4444-4444-8444-444444444444",
@@ -114,7 +111,7 @@ describe("a blog post's structured data", () => {
         url: `${url}#comment-11111111-1111-4111-8111-111111111111`,
         text: "Love the parallax.",
         dateCreated: "2026-12-01T10:00:00Z",
-        author: { "@type": "Person", name: "Ada", url: "https://ada.example" },
+        author: { "@type": "Person", name: "Ada" },
       },
       {
         "@type": "Comment",

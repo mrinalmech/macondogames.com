@@ -24,7 +24,7 @@ const fingerprintQuery = `{
   "count": count(*[_type != "comment"]),
   "latest": *[_type != "comment"] | order(_updatedAt desc)[0]._updatedAt,
   "comments": *[_type == "comment" && status == "approved"] | order(_id) {
-    _id, name, website, body, byStudio, "parent": parent._ref
+    _id, name, body, byStudio, "parent": parent._ref
   }
 }`;
 

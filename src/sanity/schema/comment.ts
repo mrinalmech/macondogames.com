@@ -65,11 +65,6 @@ export const comment = defineType({
       hidden: ({ value }) => !value,
     }),
     defineField({
-      name: "website",
-      type: "url",
-      validation: (rule) => rule.uri({ scheme: ["http", "https"] }),
-    }),
-    defineField({
       name: "body",
       title: "Comment",
       type: "text",

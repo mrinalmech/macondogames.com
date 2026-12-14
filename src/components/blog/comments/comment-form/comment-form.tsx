@@ -27,10 +27,9 @@ import styles from "./comment-form.module.scss";
 
 const hints: Partial<Record<FieldName, string>> = {
   email: "Never shown.",
-  url: "Optional.",
 };
 
-const empty: Fields = { name: "", email: "", url: "", comment: "" };
+const empty: Fields = { name: "", email: "", comment: "" };
 const idle: PostState = { status: "idle" };
 const allTouched = Object.fromEntries(fieldNames.map((name) => [name, true])) as Record<
   FieldName,
@@ -143,7 +142,7 @@ function Form({
     }
 
     saveAuthor(
-      remember ? { name: values.name.trim(), email: values.email.trim(), url: values.url.trim() } : null,
+      remember ? { name: values.name.trim(), email: values.email.trim() } : null,
     );
     await send(event);
   }
@@ -184,7 +183,7 @@ function Form({
         {errorText("comment")}
       </div>
 
-      <div className={styles.trio}>
+      <div className={styles.pair}>
         <div className={styles.field}>
           {label("name", "Name")}
           <input {...field("name")} className={styles.control} type="text" autoComplete="name" required />
@@ -204,19 +203,6 @@ function Form({
           />
           {errorText("email")}
         </div>
-
-        <div className={styles.field}>
-          {label("url", "Website")}
-          <input
-            {...field("url")}
-            className={styles.control}
-            type="url"
-            autoComplete="url"
-            inputMode="url"
-            spellCheck={false}
-          />
-          {errorText("url")}
-        </div>
       </div>
 
       <label className={styles.check}>
@@ -230,7 +216,7 @@ function Form({
           checked={remember}
           onChange={(event) => setRemember(event.target.checked)}
         />
-        <span>Remember my name, email, and website on this device.</span>
+        <span>Remember my name and email on this device.</span>
       </label>
 
       <BotTrap />

@@ -27,7 +27,6 @@ function held(postId: string, change: object = {}) {
       postId,
       parentId: null,
       name: "Ada Lovelace",
-      website: null,
       body: "Love the parallax in the second level.",
       createdAt: "2026-12-14T10:00:00Z",
       approved: false,
@@ -100,16 +99,7 @@ test("an empty send shows the errors, focuses the comment, and passes axe", asyn
   await expect(form.getByText("Enter your name.")).toBeVisible();
   await expect(form.getByText("Enter your email.")).toBeVisible();
   await expect(form.getByRole("textbox", { name: "Comment", exact: true })).toBeFocused();
-  // The website is optional.
-  await expect(form.getByRole("textbox", { name: "Website", exact: true })).not.toHaveAttribute("aria-invalid");
   expect(await scanUnlessFirefox(page, browserName)).toEqual([]);
-});
-
-test("a website that is not a web address is refused", async ({ page }) => {
-  const website = commentForm(page).getByRole("textbox", { name: "Website", exact: true });
-  await website.fill("javascript:alert(1)");
-  await website.press("Tab");
-  await expect(website).toHaveAccessibleDescription(/That website doesn't look right\./);
 });
 
 test("a held comment shows to its writer, takes focus, and passes axe", async ({
@@ -163,7 +153,6 @@ test("remembering the author fills the form on the next visit", async ({ page })
   await statusIs(page, "pending");
   await actionReturns(page, path, held(await postId(page)));
   const form = commentForm(page);
-  await form.getByRole("textbox", { name: "Website", exact: true }).fill("ada.example");
   await form.getByRole("checkbox", { name: /Remember my name/ }).check();
   await fillAndSend(page);
   await expect(page.getByText(pendingNote)).toBeVisible();
@@ -171,7 +160,6 @@ test("remembering the author fills the form on the next visit", async ({ page })
   await page.reload();
   await expect(form.getByRole("textbox", { name: "Name", exact: true })).toHaveValue("Ada Lovelace");
   await expect(form.getByRole("textbox", { name: "Email", exact: true })).toHaveValue("ada@example.com");
-  await expect(form.getByRole("textbox", { name: "Website", exact: true })).toHaveValue("ada.example");
   await expect(form.getByRole("checkbox", { name: /Remember my name/ })).toBeChecked();
 });
 

@@ -54,7 +54,6 @@ function form(change: Record<string, string> = {}) {
     postId: "post-1",
     name: "  Ada Lovelace ",
     email: "Ada@Example.com",
-    url: "",
     comment: "Love the parallax in the second level.",
     "g-recaptcha-response": "token-123",
     ...change,
@@ -103,7 +102,6 @@ describe("postComment", () => {
         postId: "post-1",
         parentId: null,
         name: "Ada Lovelace",
-        website: null,
         body: "Love the parallax in the second level.",
         createdAt: "2026-12-14T10:00:00Z",
         approved: false,
@@ -148,11 +146,6 @@ describe("postComment", () => {
   it("keeps a reply-email token only when the box is ticked", async () => {
     await postComment(idle, form({ notify: "yes" }));
     expect(stored()).toMatchObject({ notify: true, unsubscribeToken: expect.any(String) });
-  });
-
-  it("stores a website typed without its scheme as https", async () => {
-    await postComment(idle, form({ url: "ada.example" }));
-    expect(stored().website).toBe("https://ada.example");
   });
 
   it("files a reply to a reply under the comment that began the thread", async () => {

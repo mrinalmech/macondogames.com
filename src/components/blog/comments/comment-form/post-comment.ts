@@ -11,7 +11,7 @@ import { recaptchaActions } from "@/lib/guard/recaptcha";
 import { passesRecaptcha } from "@/lib/guard/verify-recaptcha";
 import { clearSite } from "@/sanity/lib/clear-site";
 import { decide } from "./moderation";
-import { type FieldErrors, fieldNames, type Fields, normalizeWebsite, validate } from "./fields";
+import { type FieldErrors, fieldNames, type Fields, validate } from "./fields";
 import type { PostedComment } from "@/components/blog/comments/posted";
 
 export type PostState =
@@ -73,7 +73,6 @@ export async function postComment(_previous: PostState, formData: FormData): Pro
   const fields = Object.fromEntries(fieldNames.map((name) => [name, text(name).trim()])) as Fields;
   const errors = validate(fields);
   if (Object.keys(errors).length > 0) return { status: "invalid", errors };
-  fields.url = normalizeWebsite(fields.url);
 
   const postId = text("postId");
   const parentId = text("parentId");
@@ -98,7 +97,6 @@ export async function postComment(_previous: PostState, formData: FormData): Pro
           postId,
           parentId: parentId || null,
           name: fields.name,
-          website: fields.url || null,
           body: fields.comment,
           createdAt: new Date().toISOString(),
           approved: false,
@@ -153,7 +151,6 @@ export async function postComment(_previous: PostState, formData: FormData): Pro
       ...(thread && { parent: { _type: "reference", _ref: thread, _weak: true } }),
       name: fields.name,
       email,
-      ...(fields.url && { website: fields.url }),
       body: fields.comment,
       notify,
       ...(notify && { unsubscribeToken: crypto.randomUUID() }),
@@ -172,7 +169,6 @@ export async function postComment(_previous: PostState, formData: FormData): Pro
     heldFor: decision.heldFor,
     name: fields.name,
     email,
-    website: fields.url || null,
     body: fields.comment,
     post: { title: post.title, slug: post.slug },
     replyTo: parent?.name ?? null,
@@ -187,7 +183,6 @@ export async function postComment(_previous: PostState, formData: FormData): Pro
       postId: post._id,
       parentId: thread,
       name: fields.name,
-      website: fields.url || null,
       body: fields.comment,
       createdAt,
       approved: decision.status === "approved",

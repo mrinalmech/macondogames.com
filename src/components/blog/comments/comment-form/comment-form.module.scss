@@ -6,9 +6,9 @@
 // is small and the error line supplies the rest of the space.
 $field-gap: 0.5rem;
 
-// The fields sit three across when the form has the room, which depends on
-// the blog column rather than the window.
-$trio-wide: 36rem;
+// Name and email sit side by side when the form has the room, which depends
+// on the blog column rather than the window.
+$pair-wide: 28rem;
 
 .form {
   container-type: inline-size;
@@ -26,12 +26,12 @@ $trio-wide: 36rem;
   text-transform: uppercase;
 }
 
-.trio {
+.pair {
   display: grid;
   gap: $field-gap;
 
-  @container (min-width: #{$trio-wide}) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  @container (min-width: #{$pair-wide}) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

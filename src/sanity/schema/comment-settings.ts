@@ -29,7 +29,7 @@ export const commentSettings = defineType({
       type: "array",
       of: [{ type: "string" }],
       description:
-        "A comment whose name, email, website, or text contains one of these words or addresses waits for approval. Matching ignores case.",
+        "A comment whose name, email, or text contains one of these words or addresses waits for approval. Matching ignores case.",
       options: { layout: "tags" },
     }),
     defineField({

@@ -73,11 +73,7 @@ function comment(entry: PostComment, url: string): Thing {
     dateCreated: entry.createdAt,
     author: entry.byStudio
       ? { "@id": organizationId }
-      : {
-          "@type": "Person",
-          name: entry.name,
-          url: entry.website ?? undefined,
-        },
+      : { "@type": "Person", name: entry.name },
     parentItem: entry.parentId ? { "@id": `${url}#${commentAnchor(entry.parentId)}` } : undefined,
   };
 }

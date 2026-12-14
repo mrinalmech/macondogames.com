@@ -35,7 +35,6 @@ const notice: StudioNotice = {
   heldFor: "first comment from this address",
   name: "Ada\r\nBcc: everyone@example.com",
   email: "ada@example.com",
-  website: null,
   body: "Love the parallax.",
   post: { title: "Playing with nostalgia", slug: "playing-with-nostalgia" },
   replyTo: null,

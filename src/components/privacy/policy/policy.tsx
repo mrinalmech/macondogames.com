@@ -53,17 +53,17 @@ export function Policy() {
         </p>
         <h3 className={styles.subheading}>Blog comments</h3>
         <p>
-          When you comment on a blog post, we receive your name, your email address, your
-          website if you give one, and your comment. Your name, website, and comment are shown
-          on the post once we approve it, and the date with them. Your email address is never
+          When you comment on a blog post, we receive your name, your email address, and your
+          comment. Your name and comment are shown on the post once we approve it, and the date
+          with them. Your email address is never
           shown. We use it to tell one commenter from another, to approve comments from people
           whose earlier comments we approved, and, only if you tick the box, to email you when
           someone replies to your comment. Every reply email has a link to stop them.
         </p>
         <p>
           Until we approve it, your comment is kept in your browser&apos;s storage, so you can
-          see it while it waits. If you tick &quot;Remember my name, email, and website&quot;,
-          those are kept there too, to fill in the form next time. Neither is a cookie, neither
+          see it while it waits. If you tick &quot;Remember my name and email&quot;, those
+          are kept there too, to fill in the form next time. Neither is a cookie, neither
           is sent to us again, and clearing your browser&apos;s site data removes both.
         </p>
         <h3 className={styles.subheading}>Studio news</h3>

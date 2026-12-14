@@ -12,15 +12,14 @@ export type PostedComment = {
   postId: string;
   parentId: string | null;
   name: string;
-  website: string | null;
   body: string;
   createdAt: string;
   // Went up at once. It shows for everyone once the page is rebuilt.
   approved: boolean;
 };
 
-// The name, email, and website kept when the visitor ticks "Remember me".
-export type Author = { name: string; email: string; url: string };
+// The name and email kept when the visitor ticks "Remember me".
+export type Author = { name: string; email: string };
 
 const postedKey = "comments-posted";
 const authorKey = "comment-author";
@@ -119,7 +118,7 @@ export function usePosted(postId: string) {
 function authorFrom(text: string | null): Author | null {
   const author = parse<Partial<Author>>(text);
   return author && typeof author.name === "string" && typeof author.email === "string"
-    ? { name: author.name, email: author.email, url: typeof author.url === "string" ? author.url : "" }
+    ? { name: author.name, email: author.email }
     : null;
 }
 

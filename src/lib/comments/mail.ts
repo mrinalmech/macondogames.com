@@ -68,7 +68,6 @@ export type StudioNotice = {
   heldFor: string | null;
   name: string;
   email: string;
-  website: string | null;
   body: string;
   post: { title: string; slug: string };
   replyTo: string | null;
@@ -100,7 +99,6 @@ export async function tellStudio(comment: StudioNotice) {
       comment.replyTo ? `In reply to: ${comment.replyTo}` : null,
       `Name: ${oneLine(comment.name)}`,
       `Email: ${comment.email}`,
-      comment.website ? `Website: ${comment.website}` : null,
       "",
       comment.body,
       "",

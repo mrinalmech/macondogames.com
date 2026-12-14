@@ -6,7 +6,6 @@ import { countLinks, decide, holdReason } from "./moderation";
 const fields: Fields = {
   name: "Ada",
   email: "ada@example.com",
-  url: "",
   comment: "Great post.",
 };
 const settings = { ...defaultCommentSettings, holdWords: ["casino", "spam@example.com"] };

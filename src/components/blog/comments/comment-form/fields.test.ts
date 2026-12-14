@@ -1,20 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { commentMax, type Fields, isWebsite, nameMax, normalizeWebsite, validate } from "./fields";
+import { commentMax, type Fields, nameMax, validate } from "./fields";
 
 const good: Fields = {
   name: "Ada Lovelace",
   email: "ada@example.com",
-  url: "",
   comment: "Love the parallax in the second level.",
 };
 
 describe("a comment's fields", () => {
-  it("accepts a comment with no website", () => {
+  it("accepts a name, an email, and a comment", () => {
     expect(validate(good)).toEqual({});
   });
 
   it("asks for a name, an email, and some words", () => {
-    expect(validate({ name: " ", email: "", url: "", comment: " " })).toEqual({
+    expect(validate({ name: " ", email: "", comment: " " })).toEqual({
       name: "Enter your name.",
       email: "Enter your email.",
       comment: "Write a comment.",
@@ -31,21 +30,5 @@ describe("a comment's fields", () => {
 
   it("refuses an email that is not one", () => {
     expect(validate({ ...good, email: "ada@" }).email).toBe("That email doesn't look right.");
-  });
-
-  it("takes a website typed without its scheme", () => {
-    expect(validate({ ...good, url: "ada.example/blog" })).toEqual({});
-    expect(normalizeWebsite(" ada.example/blog ")).toBe("https://ada.example/blog");
-    expect(normalizeWebsite("http://ada.example")).toBe("http://ada.example");
-  });
-
-  // The name links to the website on every reader's screen.
-  it("refuses a website that would run script or is not on the web", () => {
-    expect(isWebsite(normalizeWebsite("javascript:alert(1)"))).toBe(false);
-    expect(isWebsite(normalizeWebsite("data:text/html,hi"))).toBe(false);
-    expect(isWebsite(normalizeWebsite("localhost"))).toBe(false);
-    expect(validate({ ...good, url: "javascript:alert(1)" }).url).toBe(
-      "That website doesn't look right.",
-    );
   });
 });

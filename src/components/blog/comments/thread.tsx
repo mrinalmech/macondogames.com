@@ -29,7 +29,6 @@ function fromPosted(comment: PostedComment, standing: CommentStanding | undefine
   return {
     _id: comment.id,
     name: comment.name,
-    website: comment.website,
     body: comment.body,
     byStudio: false,
     parentId: comment.parentId,
@@ -178,15 +177,7 @@ export function Thread({
         tabIndex={comment.own ? -1 : undefined}
       >
         <header className={styles.meta}>
-          <span className={styles.name}>
-            {comment.website ? (
-              <a href={comment.website} rel="nofollow ugc noopener" className={styles.link}>
-                {comment.name}
-              </a>
-            ) : (
-              comment.name
-            )}
-          </span>
+          <span className={styles.name}>{comment.name}</span>
           {comment.byStudio ? <span className={styles.badge}>Studio</span> : null}
           <time className={styles.date} dateTime={comment.createdAt}>
             {formatPublished(comment.createdAt)}

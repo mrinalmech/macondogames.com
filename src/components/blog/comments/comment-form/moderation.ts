@@ -18,7 +18,7 @@ export function holdReason(fields: Fields, settings: CommentSettings) {
     return `${links} links, more than ${settings.maxLinks}`;
   }
 
-  const text = [fields.name, fields.email, fields.url, fields.comment].join("\n").toLowerCase();
+  const text = [fields.name, fields.email, fields.comment].join("\n").toLowerCase();
   const word = settings.holdWords.find((entry) => text.includes(entry));
   if (word) return `contains "${word}"`;
 
