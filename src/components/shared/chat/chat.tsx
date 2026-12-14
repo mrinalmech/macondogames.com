@@ -78,6 +78,10 @@ function useMouth(talking: boolean, reduced: boolean) {
 // slow phone gets room to spare.
 const keyboardWaitMs = 1500;
 
+// How far a finger can drift on the field and still be tapping it, in CSS
+// pixels. Further, and it is a scroll.
+const tapSlopPx = 10;
+
 // The portrait is 13rem from 64rem ($chat-portrait-full-from) and 8rem below.
 // Her sprite sheet paints at 75/13 of the portrait's width.
 const portraitSizes = "(min-width: 64rem) 13rem, 8rem";
@@ -224,9 +228,37 @@ export function Chat() {
       chat.setAttribute("data-keyboard", "coming");
       fit();
     };
-    const onPointerDown = (event: PointerEvent) => {
-      if (event.pointerType === "touch" && event.target instanceof HTMLTextAreaElement)
-        foresee();
+    // The shrink moves the field up from under the finger, so the tap would
+    // land on the scrim as it lifts, and close the chat. So a tap that
+    // starts on the field, while it does not have focus, is taken over:
+    // its own click is cancelled, and the field takes focus as the finger
+    // lifts, which still raises the keyboard. A touch that moves, a scroll,
+    // is left alone. A tap on the field once it has focus places the caret
+    // as usual.
+    let tap: { field: HTMLTextAreaElement; x: number; y: number } | null = null;
+    const onTouchStart = (event: TouchEvent) => {
+      const field = event.target;
+      tap = null;
+      if (!(field instanceof HTMLTextAreaElement) || field === document.activeElement) return;
+      if (event.touches.length !== 1) return;
+      const { clientX, clientY } = event.touches[0];
+      tap = { field, x: clientX, y: clientY };
+      foresee();
+    };
+    const onTouchMove = (event: TouchEvent) => {
+      const touch = event.touches[0];
+      if (!tap || !touch) return;
+      if (Math.hypot(touch.clientX - tap.x, touch.clientY - tap.y) > tapSlopPx) tap = null;
+    };
+    const onTouchCancel = () => {
+      tap = null;
+    };
+    const onTouchEnd = (event: TouchEvent) => {
+      if (!tap) return;
+      const { field } = tap;
+      tap = null;
+      event.preventDefault();
+      field.focus();
     };
     const onFocusIn = (event: FocusEvent) => {
       if (event.target instanceof HTMLTextAreaElement) foresee();
@@ -243,7 +275,10 @@ export function Chat() {
     fit();
     viewport?.addEventListener("resize", fit);
     viewport?.addEventListener("scroll", fit);
-    chat?.addEventListener("pointerdown", onPointerDown);
+    chat?.addEventListener("touchstart", onTouchStart, { passive: true });
+    chat?.addEventListener("touchmove", onTouchMove, { passive: true });
+    chat?.addEventListener("touchend", onTouchEnd, { passive: false });
+    chat?.addEventListener("touchcancel", onTouchCancel);
     chat?.addEventListener("focusin", onFocusIn);
     chat?.addEventListener("focusout", onFocusOut);
 
@@ -252,7 +287,10 @@ export function Chat() {
       chat?.style.removeProperty("--scrollbar-gap");
       viewport?.removeEventListener("resize", fit);
       viewport?.removeEventListener("scroll", fit);
-      chat?.removeEventListener("pointerdown", onPointerDown);
+      chat?.removeEventListener("touchstart", onTouchStart);
+      chat?.removeEventListener("touchmove", onTouchMove);
+      chat?.removeEventListener("touchend", onTouchEnd);
+      chat?.removeEventListener("touchcancel", onTouchCancel);
       chat?.removeEventListener("focusin", onFocusIn);
       chat?.removeEventListener("focusout", onFocusOut);
       window.clearTimeout(noKeyboard);

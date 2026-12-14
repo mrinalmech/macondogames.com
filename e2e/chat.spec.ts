@@ -298,22 +298,65 @@ test.describe("on a touch screen", () => {
 
   // Safari slides the whole view to a field the keyboard will cover, and
   // decides as focus lands. Shrinking on focus was too late: the panel was
-  // still easing, the field still low, and the view lurched anyway.
-  test("a finger on the field shrinks the panel before focus lands", async ({ page }) => {
-    const full = 844;
-    await fakeVisualViewport(page, 390, full);
+  // still easing, the field still low, and the view lurched anyway. So it
+  // shrinks as the finger comes down, and the finger is held here, through
+  // Chromium's own touch input, to see what happens before it lifts.
+  async function touch(page: Page) {
+    const cdp = await page.context().newCDPSession(page);
+    const point = (x: number, y: number) => [{ x, y }];
+    return {
+      down: (x: number, y: number) =>
+        cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: point(x, y) }),
+      move: (x: number, y: number) =>
+        cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: point(x, y) }),
+      up: () => cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }),
+    };
+  }
+
+  async function openOnPhone(page: Page) {
+    await fakeVisualViewport(page, 390, 844);
     await page.goto("/contact");
     await page.getByRole("button", { name: "Talk to Janice" }).tap();
     await expect(page.locator("#chat-panel [data-frame]")).not.toHaveAttribute("data-pending");
-
-    // The finger comes down; it has not lifted, so nothing has focus yet.
     const field = page.getByRole("textbox", { name: "Message Janice" });
-    await field.dispatchEvent("pointerdown", { pointerType: "touch", isPrimary: true });
+    const box = (await field.boundingBox())!;
+    return { field, x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  }
+
+  // The shrink moved the field out from under the finger, so the tap
+  // landed on the scrim as it lifted, and closed the chat on an iPhone.
+  test("a tap on the field shrinks the panel before it lifts, and focuses the field", async ({
+    page,
+  }) => {
+    const full = 844;
+    const { field, x, y } = await openOnPhone(page);
+    const finger = await touch(page);
+
+    await finger.down(x, y);
     await expect.poll(() => panelHeight(page)).toBeLessThan(full - 300);
     await expect(field).not.toBeFocused();
+    // The finger lifts where the field was, over the scrim now.
+    await finger.up();
 
-    // It never lifts onto the field, so no keyboard comes, and the panel
-    // grows back.
+    await expect(field).toBeFocused();
+    await expect(page.getByRole("dialog", { name: "Janice Summers" })).toBeAttached();
+    await expect(page.locator("#chat-panel")).toBeVisible();
+  });
+
+  test("a touch that scrolls from the field leaves it be, and the panel grows back", async ({
+    page,
+  }) => {
+    const full = 844;
+    const { field, x, y } = await openOnPhone(page);
+    const finger = await touch(page);
+
+    await finger.down(x, y);
+    await expect.poll(() => panelHeight(page)).toBeLessThan(full - 300);
+    await finger.move(x, y - 60);
+    await finger.up();
+
+    await expect(field).not.toBeFocused();
+    await expect(page.locator("#chat-panel")).toBeVisible();
     await expect.poll(() => panelHeight(page), { timeout: 3000 }).toBeCloseTo(full, 0);
   });
 
