@@ -239,7 +239,7 @@ Text has to survive wider letter, word, and line spacing set by the reader. Do n
 
 Every control's focus indicator changes what it covers by 3:1 or more, and stays inside any box that clips it (the feed's ring is drawn inside each post). Janice's launcher never hides the control that has focus: `scroll-padding-bottom` on `html` in `_theme.scss` keeps a control scrolled into view above her. `focus.spec.ts` checks both on every page.
 
-An overlay such as the mobile menu makes the page behind it `inert`. Escape closes it and returns focus to the control that opened it. The skip link sits above the header (`z-[80]` over the header's `z-[70]`) so it shows when it has focus.
+An overlay such as the mobile menu makes the page behind it `inert`, and holds it still with `lockPage` (`lib/overlay.ts`), which also stops iOS Safari from scrolling it under the overlay. Do not pin the body with `position: fixed` to do that: the header and the grid are sticky, and would go with it. Escape closes it and returns focus to the control that opened it. The skip link sits above the header (`z-[80]` over the header's `z-[70]`) so it shows when it has focus.
 
 A URL that matches no route goes through `src/app/(site)/[...missing]/page.tsx` to `not-found.tsx`, so the 404 keeps the site layout, `lang`, and a `main`. The site and the Studio have separate root layouts, so without the catch-all Next serves a bare 404. A page that throws gets `src/app/(site)/error.tsx`, in the same layout, and an error in a root layout gets `src/app/global-error.tsx`. The 404 and the error page share `status-page.module.scss`.
 

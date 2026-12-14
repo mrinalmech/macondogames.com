@@ -50,15 +50,18 @@ $grid-line: 3;
   }
 }
 
+// It fills what the visitor can see, which a phone's keyboard shortens
+// (--chat-top and --chat-height, chat.tsx). Above the keyboard, it needs no
+// room for the home indicator.
 .panel {
   position: fixed;
-  top: 0;
+  top: var(--chat-top, 0px);
   // Where the scrollbar was, while the open chat has taken it away.
   right: var(--scrollbar-gap, 0px);
-  bottom: 0;
   z-index: 75;
   display: flex;
   width: min(100%, $chat-width);
+  height: var(--chat-height, 100%);
   padding: $chat-inset $chat-inset calc(#{$chat-inset} + env(safe-area-inset-bottom));
   container-type: inline-size;
   // Only the two monitors are drawn. A click beside them lands on the scrim
@@ -71,6 +74,10 @@ $grid-line: 3;
 
   @media (max-width: $compact) {
     width: 100%;
+  }
+
+  :global([data-chat][data-covered]) & {
+    padding-bottom: $chat-inset;
   }
 }
 

@@ -142,6 +142,101 @@ test("the open panel, mid-conversation, has no axe violations", async ({ page })
   expect(await scan(page)).toEqual([]);
 });
 
+// On an iPhone the page behind the open chat scrolled under it, and a
+// visitor came back to a different place than they left.
+test("the page behind the open chat holds its place, and is there after", async ({ page }) => {
+  await page.evaluate(() => window.scrollTo(0, 400));
+  const top = await page.evaluate(() => window.scrollY);
+  expect(top).toBeGreaterThan(0);
+
+  await page.getByRole("button", { name: "Talk to Janice" }).click();
+  await expect(page.locator("#chat-panel")).toBeVisible();
+  await page.mouse.wheel(0, 600);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(top);
+  // The header is sticky, and stays at the top of the held page.
+  expect((await page.locator("header").boundingBox())?.y).toBe(0);
+
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#chat-panel")).toBeHidden();
+  expect(await page.evaluate(() => window.scrollY)).toBe(top);
+});
+
+// The keyboard on an iPhone covered the bottom of the screen, and the panel,
+// sized to the whole screen, went up under the top of it: Janice, her
+// greeting, and the Close button went out of sight. The visible part of the
+// screen is faked here, since no test browser raises a keyboard.
+test("the open panel fits the part of the screen the keyboard leaves", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => {
+    const viewport = Object.assign(new EventTarget(), {
+      offsetLeft: 0,
+      offsetTop: 0,
+      pageLeft: 0,
+      pageTop: 0,
+      width: 390,
+      height: 844,
+      scale: 1,
+    });
+    Object.defineProperty(window, "visualViewport", { configurable: true, get: () => viewport });
+    Object.defineProperty(window, "fakeViewport", { value: viewport });
+  });
+  await page.goto("/contact");
+  await page.getByRole("button", { name: "Talk to Janice" }).click();
+  await expect(page.locator("#chat-panel [data-frame]")).not.toHaveAttribute("data-pending");
+
+  const keyboard = { top: 120, height: 420 };
+  await page.evaluate(({ top, height }) => {
+    const viewport = (window as unknown as { fakeViewport: EventTarget & Record<string, number> })
+      .fakeViewport;
+    Object.assign(viewport, { offsetTop: top, pageTop: top, height });
+    viewport.dispatchEvent(new Event("scroll"));
+    viewport.dispatchEvent(new Event("resize"));
+  }, keyboard);
+
+  const bottom = keyboard.top + keyboard.height;
+  const close = page.getByRole("button", { name: "Close chat" });
+  const greeting = page.getByRole("list", { name: "Conversation" }).getByRole("listitem").first();
+  const field = page.getByRole("textbox", { name: "Message Janice" });
+  await expect(async () => {
+    const panel = (await page.locator("#chat-panel").boundingBox())!;
+    expect(panel.y).toBeCloseTo(keyboard.top, 0);
+    expect(panel.y + panel.height).toBeCloseTo(bottom, 0);
+    for (const control of [close, greeting, field]) {
+      const box = (await control.boundingBox())!;
+      expect(box.y).toBeGreaterThanOrEqual(keyboard.top);
+      expect(box.y + box.height).toBeLessThanOrEqual(bottom);
+    }
+  }).toPass();
+});
+
+test.describe("on a touch screen", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+  // Firefox has no mobile emulation.
+  test.skip(({ browserName }) => browserName === "firefox");
+
+  // Focusing the field raised the keyboard over Janice's greeting and the
+  // suggested questions the moment the panel opened.
+  test("opening the chat leaves the keyboard down until the field is tapped", async ({
+    page,
+  }) => {
+    await page.getByRole("button", { name: "Talk to Janice" }).tap();
+    const log = page.getByRole("list", { name: "Conversation" });
+    await expect(log).toBeFocused();
+
+    await page
+      .getByRole("list", { name: "Suggested questions" })
+      .getByRole("button", { name: "Where's the press kit?" })
+      .tap();
+    await expect(log).toContainText(chatReply);
+    await expect(log).toBeFocused();
+
+    const field = page.getByRole("textbox", { name: "Message Janice" });
+    await field.tap();
+    await expect(field).toBeFocused();
+  });
+});
+
 // On a phone the launcher covered the footer's links, which sit at the end
 // of the page and cannot scroll out from under it.
 test("on a phone, the footer's links end above the launcher", async ({ page }) => {

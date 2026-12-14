@@ -61,6 +61,8 @@ The panel types her reply out at reading speed rather than as fast as it arrives
 
 Her portrait monitor powers on with the home page and rolls with the channel change between pages, so she feels like part of the same TV set.
 
+On a phone the panel takes the whole screen. Opening it on a touch screen moves focus into the conversation instead of the message field, so the keyboard stays down until the visitor taps the field, and her greeting and the starter questions stay in view. Once the keyboard is up, the panel fits the part of the screen above it (`chat.tsx` follows the visual viewport): the portrait stays at the top, the field sits just above the keyboard, and the conversation shrinks between them. The page behind doesn't scroll while the panel is open, even on iOS, which scrolls a page with `overflow: hidden` anyway (`lib/overlay.ts`).
+
 ## Checking her
 
 `npm run chat:eval` (`scripts/chat-eval.mts`) asks her a fixed set of questions through the local dev server – what visitors ask, things the site doesn't say, and attempts to make her break her rules – and prints her answers to read through. I run it before any change to her instructions or model goes live. A run costs about a cent.
