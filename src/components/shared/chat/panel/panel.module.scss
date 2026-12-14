@@ -29,6 +29,10 @@ $grid-step: 35.75;
 // as iOS slides the keyboard, starting quick and settling.
 $keyboard-move: 300ms;
 $keyboard-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+// Shrinking for a keyboard on its way is quicker: it starts as a finger
+// touches the field and has to be all but done when the finger lifts, a
+// tenth of a second or so later, for Safari to find the field clear.
+$keyboard-foresee: 120ms;
 $grid-line: 3;
 
 @function px($n) {
@@ -89,6 +93,10 @@ $grid-line: 3;
     transition:
       height $keyboard-move $keyboard-ease,
       padding-bottom $keyboard-move $keyboard-ease;
+
+    :global([data-chat][data-keyboard="coming"]) & {
+      transition-duration: $keyboard-foresee;
+    }
   }
 }
 

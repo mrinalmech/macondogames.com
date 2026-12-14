@@ -296,6 +296,27 @@ test.describe("on a touch screen", () => {
     await expect.poll(() => panelHeight(page)).toBeCloseTo(full - keyboard, 0);
   });
 
+  // Safari slides the whole view to a field the keyboard will cover, and
+  // decides as focus lands. Shrinking on focus was too late: the panel was
+  // still easing, the field still low, and the view lurched anyway.
+  test("a finger on the field shrinks the panel before focus lands", async ({ page }) => {
+    const full = 844;
+    await fakeVisualViewport(page, 390, full);
+    await page.goto("/contact");
+    await page.getByRole("button", { name: "Talk to Janice" }).tap();
+    await expect(page.locator("#chat-panel [data-frame]")).not.toHaveAttribute("data-pending");
+
+    // The finger comes down; it has not lifted, so nothing has focus yet.
+    const field = page.getByRole("textbox", { name: "Message Janice" });
+    await field.dispatchEvent("pointerdown", { pointerType: "touch", isPrimary: true });
+    await expect.poll(() => panelHeight(page)).toBeLessThan(full - 300);
+    await expect(field).not.toBeFocused();
+
+    // It never lifts onto the field, so no keyboard comes, and the panel
+    // grows back.
+    await expect.poll(() => panelHeight(page), { timeout: 3000 }).toBeCloseTo(full, 0);
+  });
+
   // A tablet with a hardware keyboard raises none on the screen.
   test("with no keyboard on the screen, the panel grows back", async ({ page }) => {
     const full = 844;
