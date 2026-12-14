@@ -82,6 +82,9 @@ test.beforeEach(async ({ page }) => {
   await stubRecaptcha(page);
   await page.goto(path);
   test.skip((await commentForm(page).count()) === 0, "This post takes no comments.");
+  // The form is swapped for a blank one when the page hydrates. Text typed
+  // before then is lost, as the comment was in CI on a slow run.
+  await expect(commentForm(page)).toHaveAttribute("data-hydrated", "");
 });
 
 test.afterEach(() => {
