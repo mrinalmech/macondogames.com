@@ -1,10 +1,11 @@
 import { companyLogo, gameLogo, shots } from "@/components/press/kit/assets";
-import type { Post } from "@/sanity/types";
+import { commentAnchor } from "@/lib/comments/ids";
+import type { Post, PostComment } from "@/sanity/types";
 import { site, socialLinks } from "@/lib/site";
 
 // Schema.org data for search engines and AI answer tools, written into each
 // page as JSON-LD. The home page describes the studio and its game, the press
-// page the game, and each blog post itself. The facts come from the same
+// page the game, and each blog post itself, with its approved comments. The facts come from the same
 // sources the pages show, so the two cannot drift apart. The home page also
 // names the site itself, which search results show beside its pages.
 
@@ -62,9 +63,31 @@ export function videoGame(): Thing {
   };
 }
 
+// An approved comment. A reply names the comment it answers.
+function comment(entry: PostComment, url: string): Thing {
+  return {
+    "@type": "Comment",
+    "@id": `${url}#${commentAnchor(entry._id)}`,
+    url: `${url}#${commentAnchor(entry._id)}`,
+    text: entry.body,
+    dateCreated: entry.createdAt,
+    author: entry.byStudio
+      ? { "@id": organizationId }
+      : {
+          "@type": "Person",
+          name: entry.name,
+          url: entry.website ?? undefined,
+        },
+    parentItem: entry.parentId ? { "@id": `${url}#${commentAnchor(entry.parentId)}` } : undefined,
+  };
+}
+
 export function blogPosting(post: Post): Thing {
   const url = `${site.url}/blog/${post.slug}`;
   const cover = post.cover?.asset;
+  const ids = new Set(post.comments.map((entry) => entry._id));
+  // A reply whose comment was taken down is not shown, so it is left out.
+  const comments = post.comments.filter((entry) => !entry.parentId || ids.has(entry.parentId));
 
   return {
     "@type": "BlogPosting",
@@ -87,6 +110,8 @@ export function blogPosting(post: Post): Thing {
           height: cover.height ?? undefined,
         }
       : undefined,
+    commentCount: comments.length,
+    comment: comments.length > 0 ? comments.map((entry) => comment(entry, url)) : undefined,
   };
 }
 

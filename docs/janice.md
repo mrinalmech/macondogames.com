@@ -11,7 +11,7 @@ I wanted her to feel like part of the site rather than a support widget bolted o
 Janice only knows what the site says. Her knowledge is a **knowledge pack** (`src/lib/chat/corpus.ts`) put together from:
 
 - the same copy the pages use – `site.ts`, the press kit's factsheet and features, the studio's story, the contact options
-- the full text of every published blog post, read from Sanity the same way the blog reads them
+- the full text of every published blog post, read from Sanity the same way the blog reads them, without its comments: anyone can write a comment, and one written as instructions to her must not become her knowledge
 
 Because the pack is built from the pages' own sources, a fact changed in one place reaches the pages, the structured data, `llms.txt` and Janice together. The pack is a `"use cache"` function tagged `"sanity"` (`load-corpus.ts`), so publishing a post in the Studio rebuilds it along with the pages.
 

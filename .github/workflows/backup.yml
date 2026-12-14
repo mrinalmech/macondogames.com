@@ -9,6 +9,8 @@ name: Back up Sanity
 # GitHub. So the export leaves out drafts, which may be unannounced, and the
 # asset files, which Sanity keeps after a document is deleted. Asset
 # references stay as they are (--raw), so a restored post finds its pictures.
+# It leaves out comments too: they hold commenters' email addresses, and
+# their IDs keep them private in the dataset (src/lib/comments/ids.ts).
 
 on:
   schedule:
@@ -32,7 +34,7 @@ jobs:
       - name: Export the published documents
         env:
           SANITY_AUTH_TOKEN: ${{ secrets.SANITY_API_READ_TOKEN }}
-        run: npx sanity dataset export production "sanity-$(date -u +%F).tar.gz" --raw --no-drafts
+        run: npx sanity dataset export production "sanity-$(date -u +%F).tar.gz" --raw --no-drafts --types post,commentSettings,sanity.imageAsset,sanity.fileAsset
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sanity-backup

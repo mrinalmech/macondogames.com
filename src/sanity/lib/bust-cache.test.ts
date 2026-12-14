@@ -2,13 +2,15 @@ import { updateTag } from "next/cache";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { bustSanityCache } from "./bust-cache";
 import { sanityCacheTag } from "./cache-tag";
-import { clearEdge } from "./clear-edge";
+import { notifyReplies } from "@/lib/comments/notify-replies";
+import { clearEdge, clearEdgeSoon } from "./clear-edge";
 
 const fetchDataset = vi.fn();
 
 vi.mock("next/cache", () => ({ updateTag: vi.fn() }));
 vi.mock("next-sanity", () => ({ createClient: () => ({ fetch: fetchDataset }) }));
-vi.mock("./clear-edge", () => ({ clearEdge: vi.fn() }));
+vi.mock("./clear-edge", () => ({ clearEdge: vi.fn(), clearEdgeSoon: vi.fn() }));
+vi.mock("@/lib/comments/notify-replies", () => ({ notifyReplies: vi.fn() }));
 
 // Each publish leaves the dataset a little newer than the last.
 let edits = 0;
@@ -27,8 +29,8 @@ function liveSiteAnswers(status: number) {
 }
 
 // Runs a publish through the wait for Content Lake to settle.
-async function publish() {
-  const done = bustSanityCache();
+async function publish(options?: { soon?: boolean }) {
+  const done = bustSanityCache(options);
   await vi.advanceTimersByTimeAsync(3000);
   await done;
 }
@@ -37,6 +39,8 @@ beforeEach(() => {
   vi.useFakeTimers();
   vi.mocked(updateTag).mockReset();
   vi.mocked(clearEdge).mockReset().mockResolvedValue(true);
+  vi.mocked(clearEdgeSoon).mockReset();
+  vi.mocked(notifyReplies).mockReset().mockResolvedValue(0);
   fetchDataset.mockReset();
   datasetIsNewer();
   error = vi.spyOn(console, "error").mockImplementation(() => {});
@@ -159,6 +163,36 @@ describe("bustSanityCache", () => {
     expect(updateTag).toHaveBeenCalledWith(sanityCacheTag);
   });
 
+  // A run of comment approvals costs CloudFront one invalidation.
+  it("on the live site, lets a comment's change wait for the edge", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    liveSiteAnswers(200);
+    await publish({ soon: true });
+
+    expect(updateTag).toHaveBeenCalledWith(sanityCacheTag);
+    expect(clearEdgeSoon).toHaveBeenCalledOnce();
+    expect(clearEdge).not.toHaveBeenCalled();
+  });
+
+  it("on the live site, announces the replies just approved", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    liveSiteAnswers(200);
+    await publish({ soon: true });
+
+    expect(notifyReplies).toHaveBeenCalledOnce();
+  });
+
+  it("from local dev, asks the live site to wait too, and leaves the email to it", async () => {
+    const fetch = liveSiteAnswers(200);
+    await publish({ soon: true });
+
+    expect(fetch).toHaveBeenCalledWith(
+      "https://macondogames.com/api/revalidate?soon=1",
+      expect.objectContaining({ method: "POST" }),
+    );
+    expect(notifyReplies).not.toHaveBeenCalled();
+  });
+
   it("stops checking past 30 calls a minute", async () => {
     liveSiteAnswers(200);
     fetchDataset.mockClear();
@@ -170,4 +204,5 @@ describe("bustSanityCache", () => {
     expect(fetchDataset.mock.calls.length).toBeLessThanOrEqual(30);
     expect(fetchDataset.mock.calls.length).toBeGreaterThan(0);
   });
+
 });

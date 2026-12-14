@@ -20,6 +20,7 @@ export const recaptchaActions = {
   contact: "contact",
   newsletter: "newsletter",
   chat: "chat",
+  comment: "comment",
 } as const;
 export type RecaptchaAction = (typeof recaptchaActions)[keyof typeof recaptchaActions];
 

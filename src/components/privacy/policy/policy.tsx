@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { site } from "@/lib/site";
 import styles from "./policy.module.scss";
 
-const updated = { iso: "2026-12-10", label: "December 10, 2026" };
+const updated = { iso: "2026-12-14", label: "December 14, 2026" };
 
 function Email() {
   return (
@@ -37,8 +37,8 @@ export function Policy() {
           The short version: there are no accounts and no ad trackers. If you accept cookies,
           Google Analytics counts your visit. If you don&apos;t, it never loads. The only
           personal information we collect directly is what you choose to send us through the
-          contact form, your email address if you sign up for studio news, and what you type
-          to Janice, the site&apos;s chat.
+          contact form, what you write in a comment on the blog, your email address if you sign
+          up for studio news, and what you type to Janice, the site&apos;s chat.
         </p>
       </section>
 
@@ -50,6 +50,21 @@ export function Policy() {
           pick, and your message. We use them only to read your message and reply to it. We
           don&apos;t add you to a mailing list unless you tick the box for studio news, and we
           don&apos;t sell or share your details for marketing.
+        </p>
+        <h3 className={styles.subheading}>Blog comments</h3>
+        <p>
+          When you comment on a blog post, we receive your name, your email address, your
+          website if you give one, and your comment. Your name, website, and comment are shown
+          on the post once we approve it, and the date with them. Your email address is never
+          shown. We use it to tell one commenter from another, to approve comments from people
+          whose earlier comments we approved, and, only if you tick the box, to email you when
+          someone replies to your comment. Every reply email has a link to stop them.
+        </p>
+        <p>
+          Until we approve it, your comment is kept in your browser&apos;s storage, so you can
+          see it while it waits. If you tick &quot;Remember my name, email, and website&quot;,
+          those are kept there too, to fill in the form next time. Neither is a cookie, neither
+          is sent to us again, and clearing your browser&apos;s site data removes both.
         </p>
         <h3 className={styles.subheading}>Studio news</h3>
         <p>
@@ -72,8 +87,8 @@ export function Policy() {
         </p>
         <h3 className={styles.subheading}>The spam check</h3>
         <p>
-          The contact form, the studio news sign-up, and the chat use Google reCAPTCHA to stop
-          automated spam. To do that, Google
+          The contact form, the comment form, the studio news sign-up, and the chat use Google
+          reCAPTCHA to stop automated spam. To do that, Google
           collects information about your device and how you use the page, including your IP
           address. We only receive a score of how likely you are to be a person.{" "}
           <External href="https://policies.google.com/privacy">Google&apos;s Privacy Policy</External>{" "}
@@ -112,8 +127,9 @@ export function Policy() {
         <p>These services handle information on our behalf or load in your browser:</p>
         <ul className={styles.list}>
           <li>
-            <strong>Amazon Web Services</strong> hosts the site and delivers contact form
-            messages by email, from its Mumbai, India region.
+            <strong>Amazon Web Services</strong> hosts the site and sends its emails: contact
+            form messages, notes to us about new comments, and reply emails you ask for. It
+            does so from its Mumbai, India region.
           </li>
           <li>
             <strong>Zoho Mail</strong> and <strong>Gmail</strong> hold the studio inbox where
@@ -129,7 +145,7 @@ export function Policy() {
           </li>
           <li>
             <strong>Google reCAPTCHA</strong> runs the spam check on the contact form, the
-            studio news sign-up, and the chat.
+            comment form, the studio news sign-up, and the chat.
           </li>
           <li>
             <strong>Google Analytics</strong> measures visits, only if you accept cookies.
@@ -137,8 +153,9 @@ export function Policy() {
             outside India and the EU, including in the United States.
           </li>
           <li>
-            <strong>Sanity</strong> stores our blog posts. Your browser connects to Sanity to
-            pick up new posts, and some blog images load from Sanity&apos;s servers.
+            <strong>Sanity</strong> stores our blog posts and their comments, including
+            commenters&apos; email addresses, which it keeps private. Your browser connects to
+            Sanity to pick up new posts, and some blog images load from Sanity&apos;s servers.
           </li>
           <li>
             <strong>Steam</strong> provides the store widget on the home page. It loads from
@@ -161,6 +178,11 @@ export function Policy() {
           <li>
             <strong>Your messages</strong> are used to answer you, which is what you asked us
             to do by writing.
+          </li>
+          <li>
+            <strong>Comments</strong> are published because you asked us to publish them.
+            Reply emails are sent only with your consent, which you withdraw with the link in
+            each one.
           </li>
           <li>
             <strong>Chat messages</strong> are used to answer you, which is what you asked
@@ -191,7 +213,8 @@ export function Policy() {
           </li>
           <li>
             <strong>Google reCAPTCHA</strong> may set its own cookie when you use the contact
-            form, the studio news sign-up, or the chat, as part of the spam check.
+            form, the comment form, the studio news sign-up, or the chat, as part of the spam
+            check.
           </li>
           <li>
             <strong>The Steam widget</strong> on the home page may set Valve&apos;s own
@@ -208,7 +231,11 @@ export function Policy() {
         <h2 className={styles.heading}>How long we keep it</h2>
         <p>
           We keep your messages for as long as we need them to answer you and continue the
-          conversation, and delete them when you ask. We keep your studio news subscription
+          conversation, and delete them when you ask. We keep a comment for as long as its post
+          is up, and delete it, or remove your email address from it, when you ask. A comment
+          we don&apos;t approve is never shown: we keep it, marked as spam or trash, so we can
+          recognize repeat spam, and delete it when you ask. We keep your studio news
+          subscription
           until you unsubscribe or ask us to delete it. Google Analytics keeps visit data for two
           months and then deletes it. Server logs are kept for a limited time and then
           deleted.

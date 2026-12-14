@@ -28,6 +28,7 @@ The catch is that a single request-time hole anywhere on a page – `connection(
 
 - The footer's copyright year is cached until New Year (`footer/year-life.ts`) instead of read at request time.
 - The Steam and Instagram feed is never prerendered (the build has no Instagram token). The browser fetches it from `/api/feed` once per visit and keeps it in a store, so it doesn't punch a hole in the page.
+- Blog comments are prerendered with their post. A comment that is still waiting for approval shows only to the browser that posted it, which keeps a copy in `localStorage` and asks `/api/comments/status` about it after hydration. A post that closes on a date keeps its open answer cached until that moment, so the page is rebuilt without its form when it closes.
 - Anything that varies per visitor before the first paint – the cookie answer, whether a visit landed below the hero, which frames are still loading – is done by small scripts inlined in `<head>` (`src/lib/first-paint`), not on the server.
 
 Only the catch-all 404 keeps a hole, in `[...missing]/not-found.tsx`, so it renders on the server with a real 404 status.
@@ -41,6 +42,8 @@ The edge keeps a page until its `s-maxage`, so both kinds of change clear it exp
 - **A deploy.** `deploy.yml` invalidates `/*` after the rollout, with its own IAM role.
 - **A Studio publish.** The custom Publish action calls `bustSanityCache`, which revalidates the `"sanity"` cache tag on the server and creates a CloudFront invalidation (`src/sanity/lib/clear-edge.ts`). The IAM user behind it can only create invalidations on this one distribution. Since `bustSanityCache` is a server action anyone could call, it only clears when the published dataset has actually changed since its last clear. A publish from the local Studio only clears the local server, so `bustSanityCache` also calls the live site's `/api/revalidate`, guarded by a shared secret, which clears production and its edge the same way.
 
+- **A comment.** Approving, trashing or replying in the Studio calls `bustSanityCache({ soon: true })`, and so does a returning commenter's comment, which goes up at once. The server clears at once, but the CloudFront invalidation waits five minutes (`clearEdgeSoon`), and every change in that time joins it, so a run of approvals costs one invalidation. A post published meanwhile clears the edge at once and takes the waiting clear with it. Whether "the dataset has changed" counts comments only by what the pages show of approved ones, so a comment that is waiting, or a visitor calling the action after posting one, clears nothing. After a clear, the live site emails the commenters who asked to hear about a newly approved reply (`src/lib/comments/notify-replies.ts`).
+
 Everything that reads Sanity – the blog pages, the post list on the home page, the knowledge pack Janice reads, `llms.txt` – is cached with that same tag, so one publish refreshes all of it.
 
 ## Keeping the cache shared
@@ -49,6 +52,12 @@ Two details stop the edge from quietly keeping a copy per visitor:
 
 - **Cookies.** The managed policy includes cookies in the cache key, so a visitor's analytics cookie would give them a copy of every page of their own. A CloudFront Function on the default behavior empties the cookies of GET and HEAD requests. No page reads a cookie on the server; one that did would need an exception there.
 - **RSC payloads.** Next fetches a page's React Server Components payload from the same address with an `_rsc` query and an `rsc` header. The policy keys on the query string but not on that header, so a request with `_rsc` and no header would cache the page's HTML where its RSC payload belongs. `proxy.ts` (with `skipProxyUrlNormalize`) redirects such a request.
+
+## Comments in a public dataset
+
+The Sanity dataset is public (the project is on Sanity's free plan), so anything in it can be queried without a token. Comments hold commenters' email addresses and text nobody has approved, so every comment's document ID starts with `comments.` (`src/lib/comments/ids.ts`): Sanity serves a document whose ID contains a dot only to a request with a token. The site reads comments with its tokens, and the post query asks only for what a reader sees.
+
+The site writes comments with `SANITY_API_WRITE_TOKEN`, an Editor token, since the free plan has no narrower role. The Studio's sidebar sorts comments by status, its comment actions write with the editor's own session, and it offers no way to create one by hand, which would get an ID outside `comments.`.
 
 ## Hosts and redirects
 
@@ -71,7 +80,7 @@ Running the workflow by hand redeploys `main`, which is how a changed secret goe
 
 ## Backups
 
-`.github/workflows/backup.yml` exports the published Sanity documents every day and keeps 90 days as workflow artifacts. The repository is public, so the export leaves out drafts and asset files. A restore is one command:
+`.github/workflows/backup.yml` exports the published Sanity documents every day and keeps 90 days as workflow artifacts. The repository is public, so the export leaves out drafts and asset files, and it takes only posts, the comment settings and asset records: comments hold commenters' email addresses, so they are not backed up. Sanity's own document history is all there is for them. A restore is one command:
 
 ```bash
 npx sanity dataset import <file> production --replace
@@ -79,6 +88,6 @@ npx sanity dataset import <file> production --replace
 
 ## Cost
 
-The Lightsail Micro service, with its load balancer and HTTPS, is about $10 a month, and CloudFront's Free plan (WAF included) costs nothing. On top of that, SES and Janice's Haiku calls are billed by use.
+The Lightsail Micro service, with its load balancer and HTTPS, is about $10 a month, and CloudFront's Free plan (WAF included) costs nothing. On top of that, SES and Janice's Haiku calls are billed by use. Comments add an SES email per comment, and their invalidations share CloudFront's free 1,000 paths a month with publishes (8 paths each), which the five-minute wait keeps in reach.
 
 The Free plan comes with a monthly allowance of requests. Past it, CloudFront never bills, but it may slow the site down until the month resets. Every request counts, whether the edge answers it or not, and in December 2026 search engines' crawlers made almost half of them. So a page should ask for as few files as it can: the sparkle and shine animations are one sprite sheet each (`scripts/shine-sheets.mts`), not a picture per frame. The distribution's Manage plan panel shows how much of the month's allowance is used, and the WAF dashboard on its Security tab splits the last day's requests into verified bots, other bots and browsers.

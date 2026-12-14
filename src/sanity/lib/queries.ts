@@ -11,6 +11,13 @@ const video = `{
   poster { asset { _ref } }
 }`;
 
+// The post's approved comments, as many as show. A reply shows only under
+// its comment, so one whose comment was taken down is not counted.
+const commentCount = `count(*[
+  _type == "comment" && post._ref == ^._id && status == "approved" &&
+  (!defined(parent) || parent->status == "approved")
+])`;
+
 export const postsQuery = `*[_type == "post" && defined(slug.current)] | order(publishedAt desc) {
   _id,
   title,
@@ -18,9 +25,14 @@ export const postsQuery = `*[_type == "post" && defined(slug.current)] | order(p
   publishedAt,
   excerpt,
   postedBy,
-  cover ${image}
+  cover ${image},
+  "commentCount": ${commentCount}
 }`;
 
+// A post with its approved comments. Comments have private IDs
+// (lib/comments/ids.ts) and are read with the token like the rest, so a
+// commenter's email is never asked for here: what this returns reaches every
+// reader's browser.
 export const postQuery = `*[_type == "post" && slug.current == $slug][0] {
   _id,
   title,
@@ -29,7 +41,19 @@ export const postQuery = `*[_type == "post" && slug.current == $slug][0] {
   "updatedAt": _updatedAt,
   excerpt,
   postedBy,
+  allowComments,
+  commentsCloseAt,
+  "commentCount": ${commentCount},
   cover ${image},
+  "comments": *[_type == "comment" && post._ref == ^._id && status == "approved"] | order(_createdAt asc) {
+    _id,
+    name,
+    website,
+    body,
+    "byStudio": coalesce(byStudio, false),
+    "parentId": parent._ref,
+    "createdAt": _createdAt
+  },
   body[] {
     ...,
     _type == "image" => {
@@ -83,4 +107,12 @@ export const chatPostsQuery = `*[_type == "post" && defined(slug.current)] | ord
     left { alt, description },
     right { alt, description }
   }
+}`;
+
+// The rules a new comment meets. The post page reads when comments close.
+export const commentSettingsQuery = `*[_id == "commentSettings"][0] {
+  autoApprove,
+  maxLinks,
+  holdWords,
+  closeAfterDays
 }`;

@@ -22,6 +22,10 @@ const post: Post = {
     },
   },
   body: null,
+  commentCount: 0,
+  allowComments: null,
+  commentsCloseAt: null,
+  comments: [],
 };
 
 // What a crawler reads back out of the page.
@@ -59,6 +63,76 @@ describe("a blog post's structured data", () => {
 
     expect(text).not.toContain("<");
     expect(JSON.parse(text).headline).toBe("</script><script>alert(1)</script>");
+  });
+
+  it("carries the approved comments, threaded, with the studio's replies as the studio", () => {
+    const first = "comments.11111111-1111-4111-8111-111111111111";
+    const reply = "comments.22222222-2222-4222-8222-222222222222";
+    const orphan = "comments.33333333-3333-4333-8333-333333333333";
+    const url = "https://macondogames.com/blog/playing-with-nostalgia";
+    const data = parsed(
+      blogPosting({
+        ...post,
+        comments: [
+          {
+            _id: first,
+            name: "Ada",
+            website: "https://ada.example",
+            body: "Love the parallax.",
+            byStudio: false,
+            parentId: null,
+            createdAt: "2026-12-01T10:00:00Z",
+          },
+          {
+            _id: reply,
+            name: "Macondo Games",
+            website: null,
+            body: "Thanks!",
+            byStudio: true,
+            parentId: first,
+            createdAt: "2026-12-01T11:00:00Z",
+          },
+          // Its comment was trashed, so the page does not show it.
+          {
+            _id: orphan,
+            name: "Bo",
+            website: null,
+            body: "Agreed.",
+            byStudio: false,
+            parentId: "comments.44444444-4444-4444-8444-444444444444",
+            createdAt: "2026-12-01T12:00:00Z",
+          },
+        ],
+      }),
+    );
+
+    expect(data.commentCount).toBe(2);
+    expect(data.comment).toEqual([
+      {
+        "@type": "Comment",
+        "@id": `${url}#comment-11111111-1111-4111-8111-111111111111`,
+        url: `${url}#comment-11111111-1111-4111-8111-111111111111`,
+        text: "Love the parallax.",
+        dateCreated: "2026-12-01T10:00:00Z",
+        author: { "@type": "Person", name: "Ada", url: "https://ada.example" },
+      },
+      {
+        "@type": "Comment",
+        "@id": `${url}#comment-22222222-2222-4222-8222-222222222222`,
+        url: `${url}#comment-22222222-2222-4222-8222-222222222222`,
+        text: "Thanks!",
+        dateCreated: "2026-12-01T11:00:00Z",
+        author: { "@id": organization()["@id"] },
+        parentItem: { "@id": `${url}#comment-11111111-1111-4111-8111-111111111111` },
+      },
+    ]);
+  });
+
+  it("counts no comments and lists none on a post without them", () => {
+    const data = parsed(blogPosting(post));
+
+    expect(data.commentCount).toBe(0);
+    expect(data).not.toHaveProperty("comment");
   });
 });
 

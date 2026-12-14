@@ -1,11 +1,8 @@
 "use server";
 
-import { updateTag } from "next/cache";
 import { createClient, type SanityClient } from "next-sanity";
-import { site } from "@/lib/site";
 import { createRateLimit } from "@/lib/guard/rate-limit";
-import { sanityCacheTag } from "@/sanity/lib/cache-tag";
-import { clearEdge } from "@/sanity/lib/clear-edge";
+import { clearSite } from "@/sanity/lib/clear-site";
 import { dataset, projectId } from "@/sanity/env";
 
 // The Studio's Publish button calls this, so anyone who reads the Studio's
@@ -19,10 +16,16 @@ const settleMs = 3000;
 // Checks per minute on this server. An editor publishes a few times at most.
 const allow = createRateLimit({ limit: 30, windowMs: 60 * 1000 });
 
-// A publish, an unpublish, or a delete changes one of these.
+// A publish, an unpublish, or a delete changes one of these. Comments count
+// only once approved, and only by what the pages show of them: a comment
+// that waits, or a reply's notifiedAt mark, changes nothing on the site, so
+// a visitor who comments and then calls this gets nothing for it either.
 const fingerprintQuery = `{
-  "count": count(*),
-  "latest": * | order(_updatedAt desc)[0]._updatedAt
+  "count": count(*[_type != "comment"]),
+  "latest": *[_type != "comment"] | order(_updatedAt desc)[0]._updatedAt,
+  "comments": *[_type == "comment" && status == "approved"] | order(_id) {
+    _id, name, website, body, byStudio, "parent": parent._ref
+  }
 }`;
 
 let client: SanityClient | undefined;
@@ -52,33 +55,12 @@ async function datasetChanged() {
   }
 }
 
-export async function bustSanityCache() {
+// soon: a comment changed. The edge clears after a short wait, which the
+// next few approvals join (clear-edge.ts). A post clears it at once.
+export async function bustSanityCache({ soon = false }: { soon?: boolean } = {}) {
   if (!allow("publish")) return;
 
   await new Promise((resolve) => setTimeout(resolve, settleMs));
   if (!(await datasetChanged())) return;
-  updateTag(sanityCacheTag);
-
-  // This server is the live site in production, so it also clears the pages
-  // CloudFront holds. The request below is how a local publish clears the
-  // copy cached on macondogames.com, which then clears CloudFront itself.
-  if (process.env.NODE_ENV !== "development") {
-    await clearEdge();
-    return;
-  }
-  const secret = process.env.REVALIDATE_SECRET;
-  if (!secret) return;
-
-  try {
-    const response = await fetch(`${site.url}/api/revalidate`, {
-      method: "POST",
-      headers: { "x-revalidate-secret": secret },
-      cache: "no-store",
-    });
-    if (!response.ok && response.status !== 404) {
-      console.error(`Live site cache was not cleared (${response.status}).`);
-    }
-  } catch {
-    console.error("Live site cache was not cleared.");
-  }
+  await clearSite({ soon });
 }

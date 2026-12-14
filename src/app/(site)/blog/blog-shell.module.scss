@@ -28,6 +28,13 @@ $blog-column-max: 52rem;
   min-width: 0;
 }
 
+// A post's column: the post, then its comments.
+.column {
+  display: grid;
+  gap: $stack-gap;
+  min-width: 0;
+}
+
 // Stacked, the tube is the full one, centered under the column. The layout
 // in front outranks the holder's own narrow width.
 .layout > .tube {
