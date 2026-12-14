@@ -137,11 +137,12 @@ $shadow-fade: 300ms;
 
   // Open, it keeps its size and moves up to the top of the panel. Without
   // the scrollbar the page is wider, so it keeps clear of where that was. It
-  // is part of the chat then, over the held page, so its shadow goes.
+  // is part of the chat then, over the held page, so its shadow goes. It
+  // docks at the top of what the visitor can see (--chat-top, chat.tsx).
   .chat[data-open] & {
     filter: drop-shadow(0 2px 2px transparent)
       drop-shadow(0 10px 16px transparent);
-    top: $chat-inset;
+    top: calc(var(--chat-top, 0px) + #{$chat-inset});
     right: calc(#{$chat-portrait-right} + var(--scrollbar-gap, 0px));
     bottom: auto;
     z-index: 76;

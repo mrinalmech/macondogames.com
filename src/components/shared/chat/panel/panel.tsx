@@ -181,9 +181,17 @@ export function Panel({
     returnFocus();
   }
 
-  // Focus goes to the message field whenever the panel opens.
+  // Focus goes to the message field whenever the panel opens. On a touch
+  // screen, focusing the field raises the keyboard over Janice's greeting
+  // and the suggested questions, so focus goes to the conversation instead,
+  // and the keyboard comes up when the visitor taps the field.
+  function focusStart() {
+    const touch = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+    (touch ? log : input).current?.focus();
+  }
+
   useLayoutEffect(() => {
-    if (open) input.current?.focus();
+    if (open) focusStart();
   }, [open]);
 
   // Escape closes the panel, from anywhere in it.
@@ -283,9 +291,9 @@ export function Panel({
   }
 
   // A starter question is sent as if typed. The buttons go with it, so focus
-  // moves to the message field.
+  // moves to the message field, or on a touch screen to the conversation.
   function ask(text: string) {
-    input.current?.focus();
+    focusStart();
     void send(text, "starter");
   }
 

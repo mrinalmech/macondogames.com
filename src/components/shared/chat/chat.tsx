@@ -126,9 +126,40 @@ export function Chat() {
     // The scrollbar goes, and the chat keeps its place with the page.
     if (gap > 0) chat?.style.setProperty("--scrollbar-gap", `${gap}px`);
 
+    // The panel fits the part of the screen the visitor can see. On a phone
+    // the keyboard covers the bottom of the page, and iOS pans the view to
+    // the field rather than shrink the page, so the panel follows the
+    // visual viewport: the portrait stays at the top, the field just above
+    // the keyboard, and the conversation between them shrinks. Zoomed in,
+    // the panel stays page-sized and the visitor pans around it as usual.
+    const viewport = window.visualViewport;
+    const fit = () => {
+      if (!chat || !viewport) return;
+      if (Math.abs(viewport.scale - 1) > 0.01) return unfit();
+      chat.style.setProperty("--chat-top", `${viewport.offsetTop}px`);
+      chat.style.setProperty("--chat-height", `${viewport.height}px`);
+      // Something covers the bottom of the page: the home indicator is
+      // under the keyboard, so the panel needs no room for it.
+      chat.toggleAttribute(
+        "data-covered",
+        viewport.height < document.documentElement.clientHeight - 1,
+      );
+    };
+    const unfit = () => {
+      chat?.style.removeProperty("--chat-top");
+      chat?.style.removeProperty("--chat-height");
+      chat?.removeAttribute("data-covered");
+    };
+    fit();
+    viewport?.addEventListener("resize", fit);
+    viewport?.addEventListener("scroll", fit);
+
     return () => {
       unlock();
       chat?.style.removeProperty("--scrollbar-gap");
+      viewport?.removeEventListener("resize", fit);
+      viewport?.removeEventListener("scroll", fit);
+      unfit();
     };
   }, [open]);
 
