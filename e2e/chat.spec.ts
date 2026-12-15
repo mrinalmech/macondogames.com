@@ -335,6 +335,12 @@ test.describe("on a touch screen", () => {
     await finger.down(x, y);
     await expect.poll(() => panelHeight(page)).toBeLessThan(full - 300);
     await expect(field).not.toBeFocused();
+    // Where the keyboard is coming, the page does not show through.
+    expect(
+      await page
+        .locator("#chat-panel")
+        .evaluate((panel) => getComputedStyle(panel, "::after").visibility),
+    ).toBe("visible");
     // The finger lifts where the field was, over the scrim now.
     await finger.up();
 

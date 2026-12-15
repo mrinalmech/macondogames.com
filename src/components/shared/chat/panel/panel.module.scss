@@ -89,6 +89,24 @@ $grid-line: 3;
     padding-bottom: $chat-inset;
   }
 
+  // Below the shortened panel, where the keyboard is coming or going, the
+  // page would show through the scrim. It is filled instead, so the shrink
+  // reads as making room for the keyboard. It passes taps to the scrim.
+  &::after {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    height: 100lvh;
+    background: map.get($colors, "panel");
+    content: "";
+    visibility: hidden;
+
+    :global([data-chat][data-covered]) & {
+      visibility: visible;
+    }
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     transition:
       height $keyboard-move $keyboard-ease,
