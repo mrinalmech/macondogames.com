@@ -26,13 +26,15 @@ $min-width: $corner-l + $base + $corner-r;
 $screen-inset: (top: 48, right: 75, bottom: 82, left: 74);
 $grid-step: 35.75;
 // How the panel grows and shrinks around a phone's keyboard: about as fast
-// as iOS slides the keyboard, starting quick and settling.
-$keyboard-move: 300ms;
-$keyboard-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+// as iOS slides the keyboard, and like it, starting gently. A curve that
+// starts steeply put a fifth of the move into the first frame, and the
+// field lunged.
+$keyboard-move: 250ms;
+$keyboard-ease: cubic-bezier(0.4, 0, 0.2, 1);
 // Shrinking for a keyboard on its way is quicker: it starts as a finger
 // touches the field and has to be all but done when the finger lifts, a
-// tenth of a second or so later, for Safari to find the field clear.
-$keyboard-foresee: 120ms;
+// sixth of a second or so later, for Safari to find the field clear.
+$keyboard-foresee: 150ms;
 $grid-line: 3;
 
 @function px($n) {
@@ -91,7 +93,8 @@ $grid-line: 3;
 
   // Below the shortened panel, where the keyboard is coming or going, the
   // page would show through the scrim. It is filled instead, so the shrink
-  // reads as making room for the keyboard. It passes taps to the scrim.
+  // reads as making room for the keyboard, until the panel has grown back
+  // over the place the keyboard leaves. It passes taps to the scrim.
   &::after {
     position: absolute;
     top: 100%;
@@ -102,7 +105,8 @@ $grid-line: 3;
     content: "";
     visibility: hidden;
 
-    :global([data-chat][data-covered]) & {
+    :global([data-chat][data-covered]) &,
+    :global([data-chat][data-keyboard="going"]) & {
       visibility: visible;
     }
   }

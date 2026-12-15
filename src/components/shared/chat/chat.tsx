@@ -179,9 +179,27 @@ export function Chat() {
       chat?.setAttribute("data-covered", "");
     };
     const unfit = () => {
-      chat?.style.removeProperty("--chat-top");
-      chat?.style.removeProperty("--chat-height");
-      chat?.removeAttribute("data-covered");
+      if (!chat) return;
+      const covered = chat.hasAttribute("data-covered");
+      chat.style.removeProperty("--chat-top");
+      chat.style.removeProperty("--chat-height");
+      chat.removeAttribute("data-covered");
+      if (!covered) return;
+      // The panel grows back over the place the keyboard leaves, which
+      // stays filled (panel.module.scss) until it has.
+      chat.setAttribute("data-keyboard", "going");
+      const gone = () => {
+        if (chat.getAttribute("data-keyboard") === "going") chat.removeAttribute("data-keyboard");
+      };
+      const grow = chat
+        .querySelector("#chat-panel")
+        ?.getAnimations()
+        .find(
+          (animation) =>
+            animation instanceof CSSTransition && animation.transitionProperty === "height",
+        );
+      if (!grow) return gone();
+      grow.finished.then(gone, gone);
     };
     const typing = () =>
       document.activeElement instanceof HTMLTextAreaElement &&
@@ -297,8 +315,8 @@ export function Chat() {
       chat?.removeEventListener("focusin", onFocusIn);
       chat?.removeEventListener("focusout", onFocusOut);
       window.clearTimeout(noKeyboard);
-      chat?.removeAttribute("data-keyboard");
       unfit();
+      chat?.removeAttribute("data-keyboard");
     };
   }, [open]);
 
