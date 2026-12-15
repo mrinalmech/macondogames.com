@@ -347,6 +347,18 @@ test.describe("on a touch screen", () => {
     await expect(field).toBeFocused();
     await expect(page.getByRole("dialog", { name: "Janice Summers" })).toBeAttached();
     await expect(page.locator("#chat-panel")).toBeVisible();
+
+    // Letting go, the panel grows back, and the fill below it goes once it
+    // has.
+    await field.blur();
+    await expect.poll(() => panelHeight(page)).toBeCloseTo(full, 0);
+    await expect
+      .poll(() =>
+        page
+          .locator("#chat-panel")
+          .evaluate((panel) => getComputedStyle(panel, "::after").visibility),
+      )
+      .toBe("hidden");
   });
 
   test("a touch that scrolls from the field leaves it be, and the panel grows back", async ({
