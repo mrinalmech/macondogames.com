@@ -258,7 +258,10 @@ export function Chat() {
       const { field } = tap;
       tap = null;
       event.preventDefault();
-      field.focus();
+      // iOS scrolls the page to a field that takes focus inside a fixed
+      // panel, even one well clear of the keyboard, and the page lock then
+      // snaps it back: the view lurched as the keyboard opened.
+      field.focus({ preventScroll: true });
     };
     const onFocusIn = (event: FocusEvent) => {
       if (event.target instanceof HTMLTextAreaElement) foresee();
