@@ -4,12 +4,21 @@ const featuredGame = {
   steamUrl: "https://store.steampowered.com/app/1073970/",
 } as const;
 
+const studio = "Macondo Games is an independent game studio in India.";
+
 export const site = {
   name: "Macondo Games",
+  // The name as one word, as the address and the studio's handles write it.
+  // Search engines read it, so a search for it finds the studio.
+  alternateName: "macondogames",
+  legalName: "Macondo Games Private Limited",
+  founded: "2015",
+  tagline: "Purveyors of the finest gaming wares",
   url: "https://macondogames.com",
   // The one address the site shows. press@ is an alias of the same mailbox.
   email: "info@macondogames.com",
-  description: `Macondo Games is an independent game studio in India. ${featuredGame.description}`,
+  studio,
+  description: `${studio} ${featuredGame.description}`,
   featuredGame,
 } as const;
 

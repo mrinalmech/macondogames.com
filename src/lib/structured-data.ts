@@ -23,6 +23,7 @@ export function webSite(): Thing {
     "@type": "WebSite",
     "@id": websiteId,
     name: site.name,
+    alternateName: site.alternateName,
     url: site.url,
     publisher: { "@id": organizationId },
   };
@@ -33,6 +34,11 @@ export function organization(): Thing {
     "@type": "Organization",
     "@id": organizationId,
     name: site.name,
+    alternateName: site.alternateName,
+    legalName: site.legalName,
+    description: site.studio,
+    foundingDate: site.founded,
+    address: { "@type": "PostalAddress", addressCountry: "IN" },
     url: site.url,
     email: site.email,
     logo: {
