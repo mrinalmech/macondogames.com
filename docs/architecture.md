@@ -66,7 +66,7 @@ The site writes comments with `SANITY_API_WRITE_TOKEN`, an Editor token, since t
 CloudFront serves `macondogames.com`, `www` and `blog`, and every behavior forwards the viewer's `Host` (`AllViewer`). The container service needs it (each host is a custom domain on it, with a Lightsail certificate), and so does `proxy.ts`:
 
 - `www.macondogames.com` → the apex, permanently.
-- `blog.macondogames.com` was the old WordPress blog. Its one post's permalink redirects to the post's new address, and every other path – home, categories, tags, dates, the feed – redirects to `/blog`.
+- `blog.macondogames.com` was the old WordPress blog. Its one post's permalink redirects to the post's new address, and every other path – home, categories, tags, dates, the feed – redirects to `/blog`. The blog was hacked to serve fake shop pages, and Google indexed them, so those addresses (`/products/…`, `?goods/…`, `?b=` and a long number) answer 410 Gone, which tells it to drop them.
 
 ## Deploys
 

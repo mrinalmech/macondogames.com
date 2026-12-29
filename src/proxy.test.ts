@@ -37,6 +37,29 @@ describe("proxy", () => {
     },
   );
 
+  it.each([
+    "/?goods/detail/G26636106934",
+    "/?goods%2Fdetail%2FG26636106934",
+    "/?shop/c/c60551001886/",
+    "/?b=48385411",
+    "/?m=60571916181",
+    "/products/detail/60592541361",
+    "/shop/customer/bookmark.php?products/detail/60571511897",
+  ])("tells search engines the hacked blog's spam page %s is gone", (path) => {
+    const response = visit(`https://blog.macondogames.com${path}`);
+    expect(redirect(response)).toEqual({ status: 410, location: null });
+  });
+
+  it.each(["/?p=12", "/?m=202204", "/?s=animation", "/?utm_source=steam", "/tag/shop"])(
+    "still sends the old blog's own address %s to the blog",
+    (path) => {
+      expect(redirect(visit(`https://blog.macondogames.com${path}`))).toEqual({
+        status: 301,
+        location: "https://macondogames.com/blog",
+      });
+    },
+  );
+
   it("lets old WordPress image files 404 instead of redirecting", () => {
     const response = visit("https://blog.macondogames.com/wp-content/uploads/2022/04/still.png");
     expect(response.headers.get("location")).toBeNull();

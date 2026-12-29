@@ -108,7 +108,7 @@ The blog runs on Sanity, and the Studio is mounted inside the site at `/admin`. 
 
 - A custom **Publish** action (`src/sanity/actions/publish-with-posted-by.tsx`) adds the author's name and then clears the site's cache.
 - Reads go through `src/sanity/lib/posts.ts` and are cached with the `"sanity"` tag. Publishing calls `bustSanityCache`, which revalidates the tag and invalidates CloudFront. Since anyone could call that server action, it only clears when the published dataset has actually changed since its last clear.
-- `scripts/gifs-to-video.ts` converted the old WordPress post's GIFs into Video blocks, and `proxy.ts` 301-redirects every old `blog.macondogames.com` address to its new home.
+- `scripts/gifs-to-video.ts` converted the old WordPress post's GIFs into Video blocks, and `proxy.ts` 301-redirects the old `blog.macondogames.com` addresses to their new home. The fake shop pages a hack left in Google's index get a 410 Gone instead.
 - A GitHub Action exports the published documents every day and keeps 90 days of backups. Comments are left out, since they hold commenters' email addresses.
 
 ### Comments, moderated
@@ -211,7 +211,7 @@ The site passes axe and WAVE with no errors, and the tests keep it that way.
 
 | Check | What it covers |
 | --- | --- |
-| **Unit tests** (Vitest, 41 files, ~275 tests) | The logic with rules: form validation, the reCAPTCHA check, SES and Kit calls, comment moderation, reply emails and unsubscribes, Janice's knowledge pack, request rules, rate limit and reply links, the chat's keyboard guess, the feed's parsing and merge, the domain redirects, the API routes, the press zips and the cache clearing on publish. The edges (`fetch`, SES, Sanity, the Anthropic SDK) are faked with `vi.mock`. |
+| **Unit tests** (Vitest, 41 files, ~285 tests) | The logic with rules: form validation, the reCAPTCHA check, SES and Kit calls, comment moderation, reply emails and unsubscribes, Janice's knowledge pack, request rules, rate limit and reply links, the chat's keyboard guess, the feed's parsing and merge, the domain redirects and the old blog's spam addresses, the API routes, the press zips and the cache clearing on publish. The edges (`fetch`, SES, Sanity, the Anthropic SDK) are faked with `vi.mock`. |
 | **End-to-end tests** (Playwright, 14 specs, ~140 tests, in Chromium and Firefox) | What only a browser shows: axe on every page, the CSP, metadata and internal links, cache headers, the forms and comments, consent, the menu, reveals, frames, the chrome titles' stars, focus rings and the chat. The forms and comments never reach the server and Janice never reaches the model – the fixtures answer for them. |
 | **Lighthouse CI** | The 300 KB JavaScript budget and an SEO score of at least 0.9. |
 | **Lint and types** | ESLint with zero warnings, and `tsc` against Next's generated route types. |
