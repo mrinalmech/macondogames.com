@@ -7,6 +7,13 @@ const apex = "https://macondogames.com";
 // index of that same post: home, category, tags, author, dates, and the feed.
 const legacyPost = "/2022/04/20/80s-animation-deep-dive";
 
+// The old WordPress blog was hacked to serve fake shop pages, and Google
+// still knows about hundreds of thousands of them: /products/detail/605…,
+// ?goods/detail/G266…, and ?b=101833711 under many letters. WordPress's own
+// numbered addresses (?p=12, ?m=202204) are shorter than seven digits.
+const spamPath = /^\/(?:goods|products|shop)(?:\/|$)/i;
+const spamQuery = /^\?(?:(?:goods|products|shop)(?:\/|%2F)|[a-z]=\d{7})/i;
+
 function hostname(request: NextRequest) {
   const forwarded = request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? "";
   return forwarded.split(",")[0].trim().split(":")[0].toLowerCase();
@@ -19,6 +26,12 @@ export function proxy(request: NextRequest) {
   if (host === "blog.macondogames.com") {
     // Old image files have no page. Let them 404 instead of returning HTML.
     if (path.startsWith("/wp-content")) return NextResponse.next();
+
+    // Gone, not redirected, so Google drops them instead of reading them as
+    // old addresses of /blog.
+    if (spamPath.test(path) || spamQuery.test(request.nextUrl.search)) {
+      return new NextResponse("Gone", { status: 410 });
+    }
 
     const target =
       path === legacyPost ? `${apex}/blog/80s-animation-deep-dive` : `${apex}/blog`;
