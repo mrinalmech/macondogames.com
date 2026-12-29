@@ -158,6 +158,13 @@ describe("a page's graph", () => {
     for (const url of game.image) expect(url).toMatch(/^https:\/\/macondogames\.com\/press\/.+\.png$/);
   });
 
+  // A search for the address's spelling should still find the studio.
+  it("gives the site and the studio their one-word name", () => {
+    for (const thing of [webSite(), organization()]) {
+      expect(parsed(thing)).toMatchObject({ name: "Macondo Games", alternateName: "macondogames" });
+    }
+  });
+
   it("names the site as the studio", () => {
     expect(parsed(webSite())).toMatchObject({
       "@type": "WebSite",
